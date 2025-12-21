@@ -1,0 +1,50 @@
+import { AutoGetProfileUrlUseCase } from '@application/auto-get-profile-url/auto-get-profile-url-usecase';
+import { AutoLoadResourceUseCase } from '@application/auto-load-resource/auto-load-resource-usecase';
+import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-proxy-block-usecase';
+import { GetUuidUserUseCase } from '@application/get-uuid-user/get-uuid-user-usecase';
+import { ShareLinkExecuteCommentUseCase } from '@application/share-link-execute-comment/share-link-execute-comment.usecase';
+import { UpdatePostIdV1UseCase } from '@application/update-post-id-v1/update-post-id-v1-usecase';
+import { Controller } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
+
+@Controller()
+export class CronjobControler {
+  constructor(
+    private readonly shareLinkExecuteCommentUseCase: ShareLinkExecuteCommentUseCase,
+    private readonly autoGetProfileUrlUseCase: AutoGetProfileUrlUseCase,
+    private readonly checkProxyBlockUseCase: CheckProxyBlockUseCase,
+    private readonly getUuidUserUseCase: GetUuidUserUseCase,
+    private readonly updatePostIdV1UseCase: UpdatePostIdV1UseCase,
+    private readonly autoLoadResourceUseCase: AutoLoadResourceUseCase,
+  ) {}
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  shareLinkExecuteComment() {
+    return this.shareLinkExecuteCommentUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_5_SECONDS)
+  handleGetProfileUrl() {
+    return this.autoGetProfileUrlUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_5_SECONDS)
+  checkProxy() {
+    return this.checkProxyBlockUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_5_SECONDS)
+  async updateUUIDUser() {
+    return this.getUuidUserUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  updatePostId() {
+    return this.updatePostIdV1UseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  autoLoadResource() {
+    return this.autoLoadResourceUseCase.execute();
+  }
+}

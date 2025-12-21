@@ -1,0 +1,177 @@
+import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
+import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
+import { extractFacebookId } from '@common/utils/helper';
+import { LinkType } from '@domain/entities/links.entity';
+import { LinkRepository } from '@infrastructure/repositories/link-repository';
+import { FacebookService } from '@infrastructure/services/facebook-service';
+import { Injectable, Logger } from '@nestjs/common';
+
+const MAX_RETRY_GET_INFO = 5;
+const RETRY_DELAY_MS = 300;
+const DEFAULT_DELAY_TIME = 10;
+
+@Injectable()
+export class AutoGetProfileUrlUseCase {
+  private readonly logger = new Logger(AutoGetProfileUrlUseCase.name);
+
+  isRunning: boolean = false;
+  constructor(
+    private linkRepository: LinkRepository,
+    private facebookService: FacebookService,
+    private getInfoUseCase: GetInfoLinkUseCase,
+    private getCommentPublicUseCase: GetCommentPublicUseCase,
+  ) {}
+
+  async execute(): Promise<void> {
+    if (this.isRunning) return;
+
+    this.isRunning = true;
+
+    try {
+      const links = await this.linkRepository.getLinksWithoutProfile();
+      this.logger.debug({
+        message: `Có ${links.length} link chưa lấy info`,
+      });
+      if (!links.length) return;
+
+      for (const link of links) {
+        await this.handleLink(link);
+      }
+    } catch (error) {
+      console.error('[AutoGetProfileUrlUseCase] execute error:', error);
+    } finally {
+      this.isRunning = false;
+    }
+  }
+
+  private async handleLink(link: any): Promise<void> {
+    try {
+      const profile = await this.resolveProfile(link.linkUrl);
+      if (profile?.type == LinkType.DIE) {
+        await this.markDie(link);
+        return;
+      }
+
+      if (!profile?.postId) {
+        await this.markUndefined(link);
+        return;
+      }
+
+      const isDuplicate = await this.isDuplicateLink(
+        profile.postId,
+        link.userId,
+      );
+
+      if (isDuplicate) {
+        await this.linkRepository.deleteLinkById(link.id);
+        return;
+      }
+
+      this.updateLinkEntity(link, profile);
+      await this.linkRepository.save(link);
+    } catch (error) {
+      console.error(
+        `[AutoGetProfileUrlUseCase] handleLink error (linkId=${link.id})`,
+        error,
+      );
+    }
+  }
+
+  async resolveProfile(url: string) {
+    const postId = extractFacebookId(url);
+
+    if (!postId) {
+      this.logger.error({
+        message: 'Không tìm được postId',
+        url,
+      });
+      return { type: LinkType.UNDEFINED };
+    }
+
+    const info = await this.retryGetLinkInfo(postId);
+    this.logger.debug({
+      message: 'Thông tin bài viết',
+      info,
+    });
+    if (!info?.id) {
+      return { type: info?.linkType ?? LinkType.UNDEFINED };
+    }
+
+    const hasPublicComment = await this.hasPublicComment(info.id);
+
+    return {
+      type: hasPublicComment ? LinkType.PUBLIC : LinkType.PRIVATE,
+      name: info.linkName,
+      postId: info.id,
+      content: info.content,
+      pageId: info.pageId,
+    };
+  }
+
+  private async retryGetLinkInfo(postId: string) {
+    let info: any = null;
+
+    for (let attempt = 1; attempt <= MAX_RETRY_GET_INFO; attempt++) {
+      info = await this.getInfoUseCase.getInfoLink(postId);
+
+      if (info?.linkType !== 'Die') {
+        return info;
+      }
+
+      await this.sleep(RETRY_DELAY_MS);
+    }
+
+    return info;
+  }
+
+  private async hasPublicComment(postId: string): Promise<boolean> {
+    const response = await this.getCommentPublicUseCase.getCmtPublic(postId);
+
+    return Boolean(response?.hasData);
+  }
+
+  private updateLinkEntity(link: any, profile: any): void {
+    if (!link.linkName) {
+      link.linkName = profile.name;
+    }
+
+    link.type = profile.type;
+    link.process = profile.type !== LinkType.UNDEFINED;
+    link.postId = profile.postId;
+    link.content = profile.content;
+
+    if (profile.type !== LinkType.UNDEFINED) {
+      link.delayTime = DEFAULT_DELAY_TIME;
+    }
+
+    if (profile.type === LinkType.PUBLIC && profile.postId) {
+      link.postIdV1 = this.facebookService.getPostIdPublicV1(link.linkUrl);
+    }
+    if (profile.type === LinkType.PRIVATE && profile.postId) {
+      link.postIdV1 = this.facebookService.getPostIdPrivateV1(link.linkUrl);
+    }
+  }
+
+  private async isDuplicateLink(
+    postId: string,
+    userId: number,
+  ): Promise<boolean> {
+    return Boolean(await this.linkRepository.getLinkByUser(postId, userId));
+  }
+
+  private async markUndefined(link: any): Promise<void> {
+    link.type = LinkType.UNDEFINED;
+    link.process = false;
+    await this.linkRepository.save(link);
+  }
+
+  private async markDie(link: any): Promise<void> {
+    link.type = LinkType.DIE;
+    link.process = false;
+    await this.linkRepository.save(link);
+  }
+
+  private sleep(ms: number): Promise<void> {
+    return new Promise((r) => setTimeout(r, ms));
+  }
+}
