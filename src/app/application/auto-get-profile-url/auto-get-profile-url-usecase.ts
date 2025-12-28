@@ -34,8 +34,22 @@ export class AutoGetProfileUrlUseCase {
       });
       if (!links.length) return;
 
-      for (const link of links) {
-        await this.handleLink(link);
+      const CONCURRENCY = 10;
+
+      for (let i = 0; i < links.length; i += CONCURRENCY) {
+        const batch = links.slice(i, i + CONCURRENCY);
+
+        await Promise.all(
+          batch.map((link) =>
+            this.handleLink(link).catch((err) => {
+              this.logger.error({
+                message: 'handleLink error',
+                linkId: link.id,
+                error: err,
+              });
+            }),
+          ),
+        );
       }
     } catch (error) {
       console.error('[AutoGetProfileUrlUseCase] execute error:', error);
