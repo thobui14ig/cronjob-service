@@ -16,7 +16,6 @@ export class ShareLinkExecuteCommentUseCase {
     const vpsLive = await this.vpsRepository.getVpsLive();
 
     const postsStarted = await this.linkRepository.getPostStarted();
-    console.log(postsStarted.length);
     if (!postsStarted?.length) return;
 
     const chunkSize = Math.ceil(postsStarted.length / vpsLive.length);
@@ -29,10 +28,9 @@ export class ShareLinkExecuteCommentUseCase {
       stt = stt + 1;
     }
 
-    const resSetRdis = await this.redisService.setJson(
+    return await this.redisService.setJson(
       'share-link:execute-comment',
       linkVps,
     );
-    console.log(resSetRdis);
   }
 }
