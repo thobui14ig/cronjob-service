@@ -7,6 +7,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   DataSource,
+  DeepPartial,
   In,
   IsNull,
   MoreThanOrEqual,
@@ -51,6 +52,7 @@ export class LinkRepository {
         delayTime: true,
         linkUrl: true,
         type: true,
+        isLinkGroup: true,
       },
     });
   }
@@ -89,7 +91,7 @@ export class LinkRepository {
     return this.repo.delete(id);
   }
 
-  save(link: Partial<LinkEntity>) {
+  save(link: DeepPartial<LinkEntity[]>) {
     return this.repo.save(link);
   }
 }

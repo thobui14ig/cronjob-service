@@ -58,8 +58,11 @@ export class LinkEntity {
   @Column({ default: false, name: 'is_deleted' })
   isDelete: boolean;
 
+  @Column({ default: false, name: 'is_link_group' })
+  isLinkGroup?: boolean;
+
   @CreateDateColumn({
     name: 'created_at',
   })
-  createdAt: Date;
+  createdAt: string;
 }

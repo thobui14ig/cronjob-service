@@ -9,6 +9,7 @@ import { ProxyEntity } from '@domain/entities/proxy.entity';
 import { TokenEntity } from '@domain/entities/token.entity';
 import { CookieEntity } from '@domain/entities/cookie.entity';
 import { CommentEntity } from '@domain/entities/comment.entity';
+import { GroupEntity } from '@domain/entities/group.entity';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { CommentEntity } from '@domain/entities/comment.entity';
           TokenEntity,
           CookieEntity,
           CommentEntity,
+          GroupEntity,
         ],
       }),
     }),

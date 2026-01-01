@@ -6,6 +6,7 @@ import { CronjobControler } from './cronjob.controller';
 import { GetUuidUserUseCaseModule } from '@application/get-uuid-user/get-uuid-user-usecase.module';
 import { UpdatePostIdV1UseCaseModule } from '@application/update-post-id-v1/update-post-id-v1-usecase.module';
 import { AutoLoadResourceUseCaseModule } from '@application/auto-load-resource/auto-load-resource-usecase.module';
+import { SyncNewPostGroupUseCaseModule } from '@application/sync-new-post-group/sync-new-post-group.usecase.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { AutoLoadResourceUseCaseModule } from '@application/auto-load-resource/a
     GetUuidUserUseCaseModule,
     UpdatePostIdV1UseCaseModule,
     AutoLoadResourceUseCaseModule,
+    SyncNewPostGroupUseCaseModule,
   ],
   controllers: [CronjobControler],
 })
