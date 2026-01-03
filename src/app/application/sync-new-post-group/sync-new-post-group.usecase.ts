@@ -135,7 +135,6 @@ export class SyncNewPostGroupUseCase {
         })
           .then(async (response) => {
             const text = await response.text();
-            await writeFile('a.json', text, 'utf-8');
             if (typeof text === 'string') {
               const lines = text.trim().split('\n');
               const dataJson = JSON.parse(lines[0]);
@@ -144,6 +143,7 @@ export class SyncNewPostGroupUseCase {
                 return null;
               }
               const posts = this.extractPosts(dataJson);
+              console.log(posts);
               await this.insertLinks(posts);
             }
           })

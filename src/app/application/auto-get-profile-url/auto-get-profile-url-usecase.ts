@@ -29,9 +29,9 @@ export class AutoGetProfileUrlUseCase {
 
     try {
       const links = await this.linkRepository.getLinksWithoutProfile();
-      this.logger.debug({
-        message: `Có ${links.length} link chưa lấy info`,
-      });
+      // this.logger.debug({
+      //   message: `Có ${links.length} link chưa lấy info`,
+      // });
       if (!links.length) return;
 
       const CONCURRENCY = 10;
