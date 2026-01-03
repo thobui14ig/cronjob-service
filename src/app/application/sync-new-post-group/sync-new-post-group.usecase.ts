@@ -151,7 +151,7 @@ export class SyncNewPostGroupUseCase {
       } catch (error) {
         this.logger.error(JSON.stringify(error));
       } finally {
-        await delay(5000);
+        await delay(60000);
       }
     }
   }
