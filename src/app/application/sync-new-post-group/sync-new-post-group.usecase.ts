@@ -143,7 +143,6 @@ export class SyncNewPostGroupUseCase {
                 return null;
               }
               const posts = this.extractPosts(dataJson);
-              console.log(posts);
               await this.insertLinks(posts);
             }
           })
