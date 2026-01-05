@@ -30,7 +30,9 @@ export class AutoGetProfileUrlUseCase {
     try {
       const links = await this.linkRepository.getLinksWithoutProfile();
       if (!links.length) return;
-
+      this.logger.error({
+        message: `Có ${links.length} link chưa lấy info`,
+      });
       const CONCURRENCY = 10;
 
       for (let i = 0; i < links.length; i += CONCURRENCY) {
