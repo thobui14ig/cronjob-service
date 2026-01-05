@@ -38,12 +38,19 @@ export class AutoGetProfileUrlUseCase {
 
         await Promise.all(
           batch.map((link) =>
-            this.handleLink(link).catch((err) => {
+            this.handleLink(link).catch(async (err) => {
               this.logger.error({
                 message: 'handleLink error',
                 linkId: link.id,
                 error: err,
               });
+              if (
+                err.message.includes(
+                  'duplicate key value violates unique constraint',
+                )
+              ) {
+                return await this.linkRepository.deleteLinkById(link.id);
+              }
             }),
           ),
         );
