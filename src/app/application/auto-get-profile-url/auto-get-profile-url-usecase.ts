@@ -93,8 +93,14 @@ export class AutoGetProfileUrlUseCase {
     } catch (error) {
       console.error(
         `[AutoGetProfileUrlUseCase] handleLink error (linkId=${link.id})`,
-        error,
+        error.message,
       );
+      if (
+        error.message.includes('duplicate key value violates unique constraint')
+      ) {
+        console.log('delete link', link.id);
+        await this.linkRepository.deleteLinkById(link.id);
+      }
     }
   }
 
