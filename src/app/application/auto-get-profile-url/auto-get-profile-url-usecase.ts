@@ -29,9 +29,6 @@ export class AutoGetProfileUrlUseCase {
 
     try {
       const links = await this.linkRepository.getLinksWithoutProfile();
-      // this.logger.debug({
-      //   message: `Có ${links.length} link chưa lấy info`,
-      // });
       if (!links.length) return;
 
       const CONCURRENCY = 10;
@@ -103,10 +100,6 @@ export class AutoGetProfileUrlUseCase {
     }
 
     const info = await this.retryGetLinkInfo(postId);
-    this.logger.debug({
-      message: 'Thông tin bài viết',
-      info,
-    });
     if (!info?.id) {
       return { type: info?.linkType ?? LinkType.UNDEFINED };
     }
