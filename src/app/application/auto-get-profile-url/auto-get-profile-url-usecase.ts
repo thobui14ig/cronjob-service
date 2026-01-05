@@ -42,13 +42,14 @@ export class AutoGetProfileUrlUseCase {
               this.logger.error({
                 message: 'handleLink error',
                 linkId: link.id,
-                error: err,
+                error: err.message,
               });
               if (
                 err.message.includes(
                   'duplicate key value violates unique constraint',
                 )
               ) {
+                console.log('delete link', link.id);
                 return await this.linkRepository.deleteLinkById(link.id);
               }
             }),
