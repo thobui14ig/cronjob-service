@@ -50,7 +50,7 @@ export class CronjobControler {
     return this.autoLoadResourceUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  // @Cron(CronExpression.EVERY_MINUTE)
   syncPostGroup() {
     return this.syncNewPostGroupUseCase.execute();
   }
