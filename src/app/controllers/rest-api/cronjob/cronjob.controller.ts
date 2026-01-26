@@ -20,37 +20,37 @@ export class CronjobControler {
     private readonly syncNewPostGroupUseCase: SyncNewPostGroupUseCase,
   ) {}
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   shareLinkExecuteComment() {
     return this.shareLinkExecuteCommentUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  // @Cron(CronExpression.EVERY_5_SECONDS)
   handleGetProfileUrl() {
     return this.autoGetProfileUrlUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  // @Cron(CronExpression.EVERY_5_SECONDS)
   checkProxy() {
     return this.checkProxyBlockUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  // @Cron(CronExpression.EVERY_5_SECONDS)
   async updateUUIDUser() {
     return this.getUuidUserUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   updatePostId() {
     return this.updatePostIdV1UseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   autoLoadResource() {
     return this.autoLoadResourceUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  // @Cron(CronExpression.EVERY_MINUTE)
   syncPostGroup() {
     return this.syncNewPostGroupUseCase.execute();
   }

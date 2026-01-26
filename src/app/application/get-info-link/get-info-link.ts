@@ -24,9 +24,9 @@ export class GetInfoLinkUseCase {
     const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
 
     if (!proxy || !token) {
-      this.logger.debug({
-        message: 'Không còn proxy hoặc token',
-      });
+      // this.logger.debug({
+      //   message: 'Không còn proxy hoặc token',
+      // });
       return {
         linkType: LinkType.UNDEFINED,
       };

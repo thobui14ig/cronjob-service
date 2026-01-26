@@ -10,7 +10,9 @@ import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
+import puppeteer, { Browser } from 'puppeteer';
 import { firstValueFrom } from 'rxjs';
+import { IAutoCommentParams } from './facebook-service.i';
 
 @Injectable()
 export class FacebookService {
@@ -165,7 +167,7 @@ export class FacebookService {
             'sec-fetch-site': 'same-origin',
             'sec-fetch-user': '?1',
             'upgrade-insecure-requests': '1',
-            'viewport-width': '856'
+            'viewport-width': '856',
           },
           httpsAgent,
         }),
@@ -346,6 +348,94 @@ export class FacebookService {
         }
       }
       return null;
+    }
+  }
+
+  private parseCookieString(cookieStr: string) {
+    return cookieStr
+      .split(';')
+      .map((c) => {
+        const [name, ...rest] = c.trim().split('=');
+        return {
+          name,
+          value: rest.join('='),
+          domain: '.facebook.com',
+          path: '/',
+        };
+      })
+      .filter((c) => c.name && c.value);
+  }
+
+  async autoComment(params: IAutoCommentParams): Promise<boolean> {
+    const { cookie, postUrl, content } = params;
+
+    let browser: Browser | null = null;
+
+    try {
+      browser = await puppeteer.launch({
+        headless: true,
+        defaultViewport: null,
+        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      });
+
+      const page = await browser.newPage();
+      await page.bringToFront();
+
+      // 1️⃣ Vào Facebook
+      await page.goto('https://www.facebook.com', {
+        waitUntil: 'networkidle2',
+      });
+
+      // 2️⃣ Set cookie
+      const cookies = this.parseCookieString(cookie);
+      await page.setCookie(...cookies);
+
+      // 3️⃣ Reload cho cookie có hiệu lực
+      await page.reload({ waitUntil: 'networkidle2' });
+
+      // 4️⃣ Mở link bài viết
+      await page.goto(postUrl, { waitUntil: 'networkidle2' });
+
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      this.logger.log('✅ Đã vào bài viết bằng cookie');
+
+      // 5️⃣ Scroll để hiện comment box
+      await page.evaluate(() => {
+        window.scrollBy(0, window.innerHeight);
+      });
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+
+      // 6️⃣ Selector textbox (class + notranslate)
+      const selector = 'div.xzsf02u.x1a2a7pz.x1n2onr6.x14wi4xw.notranslate';
+
+      await page.waitForSelector(selector, { timeout: 20000 });
+      await page.click(selector);
+
+      // 7️⃣ Force focus (bắt buộc với Lexical editor)
+      await page.evaluate((selector) => {
+        const el = document.querySelector(selector) as HTMLElement;
+        if (el) {
+          el.focus();
+          el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+          el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+        }
+      }, selector);
+
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      // 8️⃣ Gõ nội dung
+      await page.keyboard.type(content, { delay: 80 });
+      await page.keyboard.press('Enter');
+
+      this.logger.log('✅ Comment thành công');
+      return true;
+    } catch (error) {
+      this.logger.error('❌ Comment Facebook thất bại', error);
+      return false;
+    } finally {
+      if (browser) {
+        await browser.close();
+      }
     }
   }
 }
