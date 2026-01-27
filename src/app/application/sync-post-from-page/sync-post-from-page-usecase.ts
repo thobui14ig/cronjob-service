@@ -151,6 +151,8 @@ export class SyncPostFromPageUseCase {
       console.log(links)
 
       return await this.linkRepository.save(links);
-    } catch (_) {}
+    } catch (_) {
+      console.log(_)
+    }
   }
 }
