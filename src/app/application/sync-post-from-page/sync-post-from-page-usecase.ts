@@ -49,11 +49,9 @@ export class SyncPostFromPageUseCase {
     while (true) {
       try {
         const isExist = this.pageIdsRunning.includes(pageId);
-        console.log(111111)
         if (!isExist) break;
         const proxy = await this.proxyRepository.getRandomProxy();
         const httpsAgent = getHttpAgent(proxy);
-        console.log(2222)
         const response = await fetch('https://www.facebook.com/api/graphql/', {
           agent: httpsAgent,
           headers: {
@@ -89,7 +87,6 @@ export class SyncPostFromPageUseCase {
             return [];
           }
           const link = this.extractPosts(dataJson);
-          console.log(link)
           await this.insertLinks([link], userId, groupId);
         }
       } catch (error) {
@@ -129,8 +126,8 @@ export class SyncPostFromPageUseCase {
 
   async insertLinks(
     posts: { postId: string; url: string; content: string; pageName: string }[],
-    groupId: number,
     userId: number,
+    groupId: number,
   ) {
     try {
       const links = posts.map((item) => {
@@ -148,11 +145,8 @@ export class SyncPostFromPageUseCase {
           groupId,
         };
       });
-      console.log(links)
 
       return await this.linkRepository.save(links);
-    } catch (_) {
-      console.log(_)
-    }
+    } catch (_) {}
   }
 }
