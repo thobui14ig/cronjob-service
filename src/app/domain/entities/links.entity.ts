@@ -49,6 +49,9 @@ export class LinkEntity {
   @Column({ default: 'pending' })
   status: LinkStatus;
 
+  @Column({ name: 'group_id' })
+  groupId: number;
+
   @Column()
   type: LinkType;
 

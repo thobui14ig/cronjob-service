@@ -10,6 +10,7 @@ import { TokenEntity } from '@domain/entities/token.entity';
 import { CookieEntity } from '@domain/entities/cookie.entity';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { GroupEntity } from '@domain/entities/group.entity';
+import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/sync-post-from-page-usecase.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { GroupEntity } from '@domain/entities/group.entity';
     }),
     ScheduleModule.forRoot(),
     RestApiModule,
+    SyncPostFromPageUseCaseModule,
   ],
   controllers: [],
   providers: [],
