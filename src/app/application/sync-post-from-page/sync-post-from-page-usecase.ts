@@ -92,7 +92,7 @@ export class SyncPostFromPageUseCase {
       } catch (error) {
         this.logger.error(JSON.stringify(error));
       } finally {
-        await delay(5000);
+        await delay(30000);
       }
     }
   }
