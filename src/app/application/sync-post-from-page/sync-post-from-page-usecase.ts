@@ -88,7 +88,6 @@ export class SyncPostFromPageUseCase {
             return [];
           }
           const link = this.extractPosts(dataJson);
-
           await this.insertLinks([link], userId, groupId);
         }
       } catch (error) {
@@ -147,6 +146,7 @@ export class SyncPostFromPageUseCase {
           groupId,
         };
       });
+      console.log(links)
 
       return await this.linkRepository.save(links);
     } catch (_) {}
