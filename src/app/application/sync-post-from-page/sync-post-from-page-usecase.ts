@@ -5,6 +5,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import fetch from 'node-fetch';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
+import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
 export class SyncPostFromPageUseCase {
@@ -15,10 +16,9 @@ export class SyncPostFromPageUseCase {
     private readonly linkRepository: LinkRepository,
     private readonly proxyRepository: ProxyRepository,
     private connection: DataSource,
-  ) {
-    this.execute();
-  }
+  ) {}
 
+  @Cron(CronExpression.EVERY_10_SECONDS)
   async execute() {
     const res = await this.connection.query(`
       SELECT
@@ -45,6 +45,7 @@ export class SyncPostFromPageUseCase {
   }
 
   async crawl(pageId: string, userId: number, groupId: number) {
+    console.log(pageId)
     while (true) {
       try {
         const isExist = this.pageIdsRunning.includes(pageId);
