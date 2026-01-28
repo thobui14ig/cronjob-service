@@ -58,7 +58,7 @@ export class SyncPostFromPageUseCase {
   async crawl(pageId: string, userId: number, groupId: number) {
     console.log(1111, pageId);
     let args = ['--no-sandbox', '--disable-setuid-sandbox'];
-    const proxy = { proxyAddress: '103.245.97.228:8889:phong:cui' };
+    const proxy = { proxyAddress: 'ip.mproxy.vn:12484:thobui:X6UNaVW1WHH3aqW' };
     if (proxy) {
       const [host, port] = proxy.proxyAddress.split(':');
       args = [
