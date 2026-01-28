@@ -57,15 +57,33 @@ export class SyncPostFromPageUseCase {
 
   async crawl(pageId: string, userId: number, groupId: number) {
     console.log(1111, pageId);
+    let args = ['--no-sandbox', '--disable-setuid-sandbox'];
+    const proxy = await this.proxyRepository.getRandomProxy();
+    if (proxy) {
+      const [host, port] = proxy.proxyAddress.split(':');
+      args = [
+        `--proxy-server=http://${host}:${port}`,
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+      ];
+    }
     const browser = await puppeteer.launch({
-      headless: true,
       executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
-      args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      headless: true,
+      args,
     });
 
     try {
       console.log('Dang tao page');
+
       const page = await browser.newPage();
+      if (proxy) {
+        const [host, port, username, password] = proxy.proxyAddress.split(':');
+        await page.authenticate({
+          username,
+          password,
+        });
+      }
 
       // 👉 Vào facebook trước
       await page.goto('https://www.facebook.com', {
