@@ -134,6 +134,7 @@ export class SyncPostFromPageUseCase {
         document.cookie.includes('c_user'),
       );
       console.log('Logged in:', isLoggedIn);
+      console.log(proxy)
 
       // 🚀 VÀO GRAPH API
       await page.goto(
