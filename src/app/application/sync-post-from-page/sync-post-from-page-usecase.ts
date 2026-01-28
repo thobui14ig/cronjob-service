@@ -58,7 +58,7 @@ export class SyncPostFromPageUseCase {
   async crawl(pageId: string, userId: number, groupId: number) {
     console.log(1111, pageId);
     let args = ['--no-sandbox', '--disable-setuid-sandbox'];
-    const proxy = await this.proxyRepository.getRandomProxy();
+    const proxy = { proxyAddress: '103.245.97.228:8889:phong:cui' };
     if (proxy) {
       const [host, port] = proxy.proxyAddress.split(':');
       args = [
@@ -134,7 +134,7 @@ export class SyncPostFromPageUseCase {
         document.cookie.includes('c_user'),
       );
       console.log('Logged in:', isLoggedIn);
-      console.log(proxy)
+      console.log(proxy);
 
       // 🚀 VÀO GRAPH API
       await page.goto(
