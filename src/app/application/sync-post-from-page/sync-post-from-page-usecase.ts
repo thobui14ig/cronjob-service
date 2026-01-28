@@ -57,94 +57,50 @@ export class SyncPostFromPageUseCase {
 
   async crawl(pageId: string, userId: number, groupId: number) {
     console.log(1111, pageId);
-    let args = ['--no-sandbox', '--disable-setuid-sandbox'];
-    const proxy = { proxyAddress: 'ip.mproxy.vn:12484:thobui:X6UNaVW1WHH3aqW' };
-    if (proxy) {
-      const [host, port] = proxy.proxyAddress.split(':');
-      args = [
-        `--proxy-server=http://${host}:${port}`,
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-      ];
-    }
-    const browser = await puppeteer.launch({
-      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
-      headless: true,
-      args,
-    });
+    // let args = ['--no-sandbox', '--disable-setuid-sandbox'];
+    // const proxy = { proxyAddress: 'ip.mproxy.vn:12484:thobui:X6UNaVW1WHH3aqW' };
+    // if (proxy) {
+    //   const [host, port] = proxy.proxyAddress.split(':');
+    //   args = [
+    //     `--proxy-server=http://${host}:${port}`,
+    //     '--no-sandbox',
+    //     '--disable-setuid-sandbox',
+    //   ];
+    // }
+    // const browser = await puppeteer.launch({
+    //   executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
+    //   headless: true,
+    //   args,
+    // });
 
     try {
       console.log('Dang tao page');
-
-      const page = await browser.newPage();
-      if (proxy) {
-        const [host, port, username, password] = proxy.proxyAddress.split(':');
-        await page.authenticate({
-          username,
-          password,
-        });
-      }
-
-      // 👉 Vào facebook trước
-      await page.goto('https://www.facebook.com', {
-        waitUntil: 'domcontentloaded',
-      });
-
-      const cookies = [
-        {
-          name: 'datr',
-          value: 'p99QaS3UUJvgupGMg5-GDA44',
-          domain: '.facebook.com',
-        },
-        {
-          name: 'sb',
-          value: 's99Qab9MKEYpU6mACBnWxl25',
-          domain: '.facebook.com',
-        },
-        { name: 'ps_l', value: '1', domain: '.facebook.com' },
-        { name: 'ps_n', value: '1', domain: '.facebook.com' },
-        { name: 'c_user', value: '61586861332974', domain: '.facebook.com' },
-        { name: 'wd', value: '532x812', domain: '.facebook.com' },
-        {
-          name: 'presence',
-          value: 'C{"t3":[],"utc3":1769613303643,"v":1}',
-          domain: '.facebook.com',
-        },
-        {
-          name: 'fr',
-          value:
-            '1h5hc7GsIg2ieMUgH.AWfpg6ssnBhCi_qUUN3U_zECt7OLPb6hR7luzxQlTV6W9mn0wyg.Bpeilc..AAA.0.0.Bpeilc.AWf9nvCG5kFGoDsGLFOSOcFIZNU',
-          domain: '.facebook.com',
-        },
-        {
-          name: 'xs',
-          value:
-            '10:jAyuMP6GTs2EFw:2:1769612376:-1:-1::AcxpCTGEwnM2cN_lZiNyrYg8fvD6whvfbfdeWFs4IA',
-          domain: '.facebook.com',
-        },
-      ];
-
-      await page.setCookie(...cookies);
-
-      // 🔄 Reload để FB nhận cookie
-      await page.reload({ waitUntil: 'networkidle2' });
-
-      // ✅ Check login
-      const isLoggedIn = await page.evaluate(() =>
-        document.cookie.includes('c_user'),
-      );
-      console.log('Logged in:', isLoggedIn);
-      console.log(proxy);
-
-      // 🚀 VÀO GRAPH API
-      await page.goto(
+      const result = await fetch(
         `https://graph.facebook.com/${pageId}/posts?access_token=EAAGNO4a7r2wBQlzjN0iqpalPlR24SnrdfWZA9aLXmFLoU6B88DNQorrxtvSCxrIkITXhDJIKGpOhoSn89JLKsj9EBQr0cGqUF63hZB0uhaWKAh8CXQiv4BZCrxziptO3ZCbD8QIArKrRGYFyqAnkiSzNcaP4jRnWw8o4XSRfZBcG0DYCmLsZBE5ZBQRjjaLTQZDZD`,
-        { waitUntil: 'networkidle2' },
+        {
+          headers: {
+            accept:
+              'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+            'accept-language': 'en-US,en;q=0.9',
+            'cache-control': 'max-age=0',
+            priority: 'u=0, i',
+            'sec-ch-ua':
+              '"Not(A:Brand";v="8", "Chromium";v="144", "Google Chrome";v="144"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"macOS"',
+            'sec-fetch-dest': 'document',
+            'sec-fetch-mode': 'navigate',
+            'sec-fetch-site': 'none',
+            'sec-fetch-user': '?1',
+            'upgrade-insecure-requests': '1',
+            cookie:
+              'datr=p99QaS3UUJvgupGMg5-GDA44; sb=s99Qab9MKEYpU6mACBnWxl25; ps_l=1; ps_n=1; c_user=61586861332974; wd=1440x812; presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1769618018445%2C%22v%22%3A1%7D; fr=142iJb0aerwam9YPQ.AWchkw6YFwc1xxz7HxmwjY1y-uAAXI7tWXcs4lPn2WjAqMI721I.Bpejs3..AAA.0.0.Bpejs3.AWfRZvwm4TPFp0YlTcQAgZ1Usjg; xs=10%3AjAyuMP6GTs2EFw%3A2%3A1769612376%3A-1%3A-1%3A%3AAcx5AwIWRDwHA4dKH6_080jDW9cnnHI5QTg2OakIlYg; ar_debug=1',
+          },
+          body: null,
+          method: 'GET',
+        },
       );
-
-      const result = await page.evaluate(() => document.body.innerText);
-
-      const item = JSON.parse(result)?.data[0];
+      const item = (await result.json())?.data?.[0];
       const link = {
         postId: item.object_id,
         content: item?.description || item?.message,
@@ -152,12 +108,13 @@ export class SyncPostFromPageUseCase {
         pageName: item?.from?.name,
       };
       console.log(link);
-
-      await this.insertLinks([link], userId, groupId);
+      if (item) {
+        await this.insertLinks([link], userId, groupId);
+      }
     } catch (error) {
       this.logger.error(JSON.stringify(error));
     } finally {
-      await browser.close();
+      // await browser.close();
       await delay(10000);
     }
   }
