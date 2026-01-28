@@ -49,19 +49,20 @@ export class SyncPostFromPageUseCase {
         await this.crawl(item.pageId, item.userId, item.groupId);
       }
     } catch (_) {
-      console.log(_)
+      console.log(_);
     } finally {
       this.isRunning = false;
     }
   }
 
   async crawl(pageId: string, userId: number, groupId: number) {
-    console.log(pageId);
+    console.log(1111, pageId);
     const browser = await puppeteer.launch({
       headless: true,
     });
 
     try {
+      console.log('Dang tao page');
       const page = await browser.newPage();
 
       // 👉 Vào facebook trước
