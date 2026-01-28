@@ -49,6 +49,7 @@ export class SyncPostFromPageUseCase {
         await this.crawl(item.pageId, item.userId, item.groupId);
       }
     } catch (_) {
+      console.log(_)
     } finally {
       this.isRunning = false;
     }
