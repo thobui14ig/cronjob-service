@@ -86,6 +86,7 @@ export class SyncPostFromPageUseCase {
         );
 
         const liveId = match ? match[1] : null;
+        console.log('liveId', liveId);
 
         if (liveId) {
           const link = {
