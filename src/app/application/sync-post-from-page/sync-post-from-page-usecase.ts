@@ -4,7 +4,6 @@ import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import puppeteer from 'puppeteer';
 import { DataSource } from 'typeorm';
 
 @Injectable()
@@ -76,7 +75,7 @@ export class SyncPostFromPageUseCase {
     try {
       console.log('Dang tao page');
       const result = await fetch(
-        `https://graph.facebook.com/${pageId}/posts?access_token=EAAGNO4a7r2wBQlzjN0iqpalPlR24SnrdfWZA9aLXmFLoU6B88DNQorrxtvSCxrIkITXhDJIKGpOhoSn89JLKsj9EBQr0cGqUF63hZB0uhaWKAh8CXQiv4BZCrxziptO3ZCbD8QIArKrRGYFyqAnkiSzNcaP4jRnWw8o4XSRfZBcG0DYCmLsZBE5ZBQRjjaLTQZDZD`,
+        `https://graph.facebook.com/${pageId}/posts?access_token=EAAGNO4a7r2wBQgtSjgfBZAFg0OONCsgVF9kO8xAQYXFoqzNpQFHuVNmiWHZBqyIUQ1UE62ihnJKVXvlRqt8E0ViSgwhj4KprNbNuC8pTL5VYkXlcSrHAb8cZByKpUZAiOzZBNFfYfSJLRSuxf45wdyRywrfv4DHJkuIahUTNkqupkwQeD0VCE4jZCJ8kZBeZCAZDZD`,
         {
           headers: {
             accept:
@@ -94,7 +93,7 @@ export class SyncPostFromPageUseCase {
             'sec-fetch-user': '?1',
             'upgrade-insecure-requests': '1',
             cookie:
-              'datr=p99QaS3UUJvgupGMg5-GDA44; sb=s99Qab9MKEYpU6mACBnWxl25; ps_l=1; ps_n=1; c_user=61586861332974; wd=1440x812; presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1769618018445%2C%22v%22%3A1%7D; fr=142iJb0aerwam9YPQ.AWchkw6YFwc1xxz7HxmwjY1y-uAAXI7tWXcs4lPn2WjAqMI721I.Bpejs3..AAA.0.0.Bpejs3.AWfRZvwm4TPFp0YlTcQAgZ1Usjg; xs=10%3AjAyuMP6GTs2EFw%3A2%3A1769612376%3A-1%3A-1%3A%3AAcx5AwIWRDwHA4dKH6_080jDW9cnnHI5QTg2OakIlYg; ar_debug=1',
+              'datr=p99QaS3UUJvgupGMg5-GDA44;sb=s99Qab9MKEYpU6mACBnWxl25;ps_l=1;ps_n=1;wd=1440x812;c_user=61586861332974;fr=1mk1lVPCwZwEwN8Xp.AWcMZBAcFNkdQDD-HyNniGfgxDZJpaqYCmnTCQcMb5sbq6wHsGg.Bpe2PJ..AAA.0.0.Bpe2PJ.AWeGq8gvFmbhMZZAQIRRH7_yKw4;xs=30%3ABwmdjoW3k9owcA%3A2%3A1769694149%3A-1%3A-1%3A%3AAcxfexs5PWuZu-Zcc3Tdys8TeQlrCPuU8we3T6xANA;presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1769694152795%2C%22v%22%3A1%7D;',
           },
           body: null,
           method: 'GET',
