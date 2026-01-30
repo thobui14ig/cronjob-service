@@ -6,6 +6,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { DataSource } from 'typeorm';
 import fetch from 'node-fetch';
+import * as fs from 'fs';
 
 @Injectable()
 export class SyncPostFromPageUseCase {
@@ -53,7 +54,6 @@ export class SyncPostFromPageUseCase {
         const proxy = await this.proxyRepository.getRandomProxy();
         const httpsAgent = getHttpAgent(proxy);
         const result = await fetch(`https://www.facebook.com/${pageId}`, {
-          httpsAgent,
           headers: {
             accept:
               'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
@@ -76,15 +76,18 @@ export class SyncPostFromPageUseCase {
             'sec-fetch-user': '?1',
             'upgrade-insecure-requests': '1',
             'viewport-width': '532',
+            cookie:
+              'datr=p99QaS3UUJvgupGMg5-GDA44; sb=s99Qab9MKEYpU6mACBnWxl25; ps_l=1; ps_n=1; ar_debug=1; vpd=v1%3B844x390x3; m_pixel_ratio=3; c_user=61586861332974; fr=18Bhu1u7UujDQbfPW.AWcr9pzvDsbEuLjsDoP1Fv_LXIPpLlkof8OAAXUrhp9KsAQ76CA.BpfBCb..AAA.0.0.BpfBIc.AWc4H5JAyTmQREkXmhDAEwXrvjg; xs=43%3A7b7Yg0Zs-DIupA%3A2%3A1769738780%3A-1%3A-1; presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1769738790506%2C%22v%22%3A1%7D; dpr=3; locale=vi_VN; pas=61586861332974%3AjqfZIaUUhP; wd=1440x812; fbl_st=101438544%3BT%3A29495647; wl_cbv=v2%3Bclient_version%3A3069%3Btimestamp%3A1769738836',
+            Referer: 'https://m.facebook.com/',
           },
           body: null,
           method: 'GET',
         });
-
-        const match = (await result.text()).match(
+        const text = await result.text();
+        const match = text.match(
           /"live_video_for_comet_live_ring"\s*:\s*{[^}]*"id"\s*:\s*"(\d+)"/,
         );
-
+        // fs.writeFileSync('a.json', text, 'utf8');
         const liveId = match ? match[1] : null;
         console.log('liveId', liveId);
 
@@ -119,7 +122,7 @@ export class SyncPostFromPageUseCase {
           postId: item.postId,
           type: LinkType.PUBLIC,
           status: LinkStatus.Started,
-          delayTime: 3,
+          delayTime: 1,
           userId,
           isLinkGroup: false,
           process: true,
