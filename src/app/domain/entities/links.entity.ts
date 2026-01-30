@@ -52,6 +52,9 @@ export class LinkEntity {
   @Column({ name: 'group_id' })
   groupId: number;
 
+  @Column({ name: 'page_id' })
+  pageId: string;
+
   @Column()
   type: LinkType;
 

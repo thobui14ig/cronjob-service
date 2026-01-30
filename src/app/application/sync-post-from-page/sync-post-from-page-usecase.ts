@@ -1,12 +1,11 @@
-import { delay, getHttpAgent } from '@common/utils/helper';
+import { delay } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { DataSource } from 'typeorm';
 import fetch from 'node-fetch';
-import * as fs from 'fs';
+import { DataSource } from 'typeorm';
 
 @Injectable()
 export class SyncPostFromPageUseCase {
@@ -52,7 +51,7 @@ export class SyncPostFromPageUseCase {
         const isExist = this.pageIdsRunning.includes(pageId);
         if (!isExist) break;
         const proxy = await this.proxyRepository.getRandomProxy();
-        const httpsAgent = getHttpAgent(proxy);
+        // const httpsAgent = getHttpAgent(proxy);
         const result = await fetch(`https://www.facebook.com/${pageId}`, {
           headers: {
             accept:
@@ -97,6 +96,7 @@ export class SyncPostFromPageUseCase {
             content: '',
             url: `https://www.facebook.com/${liveId}`,
             pageName: '',
+            pageId,
           };
           await this.insertLinks([link], userId, groupId);
         }
@@ -109,7 +109,13 @@ export class SyncPostFromPageUseCase {
   }
 
   async insertLinks(
-    posts: { postId: string; url: string; content: string; pageName: string }[],
+    posts: {
+      postId: string;
+      url: string;
+      content: string;
+      pageName: string;
+      pageId: string;
+    }[],
     userId: number,
     groupId: number,
   ) {
@@ -126,6 +132,7 @@ export class SyncPostFromPageUseCase {
           userId,
           isLinkGroup: false,
           process: true,
+          pageId: item.pageId,
           groupId,
         };
       });
