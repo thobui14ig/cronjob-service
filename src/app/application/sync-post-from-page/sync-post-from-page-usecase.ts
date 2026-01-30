@@ -18,12 +18,11 @@ export class SyncPostFromPageUseCase {
     private connection: DataSource,
   ) {}
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_30_SECONDS)
   async execute() {
     const res = await this.connection.query(`
       SELECT
         id,
-        group_id as "groupId",
         user_id as "userId",
         page_id as "pageId"
       FROM page;
@@ -39,12 +38,12 @@ export class SyncPostFromPageUseCase {
     const postHandle = groupIdsShouldStart.map((pageId) => {
       const page = res.find((item) => item.pageId == pageId);
 
-      return this.crawl(pageId, page.userId, page.groupId);
+      return this.crawl(pageId, page.userId);
     });
     return Promise.all([...postHandle]);
   }
 
-  async crawl(pageId: string, userId: number, groupId: number) {
+  async crawl(pageId: string, userId: number) {
     console.log(pageId);
     while (true) {
       try {
@@ -98,7 +97,7 @@ export class SyncPostFromPageUseCase {
             pageName: '',
             pageId,
           };
-          await this.insertLinks([link], userId, groupId);
+          await this.insertLinks([link], userId);
         }
       } catch (error) {
         this.logger.error(JSON.stringify(error));
@@ -117,7 +116,6 @@ export class SyncPostFromPageUseCase {
       pageId: string;
     }[],
     userId: number,
-    groupId: number,
   ) {
     try {
       const links = posts.map((item) => {
@@ -133,7 +131,6 @@ export class SyncPostFromPageUseCase {
           isLinkGroup: false,
           process: true,
           pageId: item.pageId,
-          groupId,
         };
       });
 
