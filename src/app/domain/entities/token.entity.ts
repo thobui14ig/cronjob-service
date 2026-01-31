@@ -22,6 +22,9 @@ export class TokenEntity {
   @Column({ name: 'token_value_v1', type: 'varchar', length: 255 })
   tokenValueV1: string;
 
+  @Column({ name: 'cookie', type: 'varchar' })
+  cookie: string;
+
   @Column({ type: 'enum', enum: TokenStatus, default: TokenStatus.ACTIVE })
   status: TokenStatus;
 }

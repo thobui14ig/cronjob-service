@@ -4,7 +4,11 @@ import { AxiosResponse } from 'axios';
 import { firstValueFrom } from 'rxjs';
 import { IFacebookResponse, IGetInfoLinkResponse } from './get-info-link.i';
 import { LinkType } from '@domain/entities/links.entity';
-import { getHttpAgent } from '@common/utils/helper';
+import {
+  changeCookiesFb,
+  formatCookies,
+  getHttpAgent,
+} from '@common/utils/helper';
 import { TokenStatus } from '@domain/entities/token.entity';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
@@ -34,6 +38,8 @@ export class GetInfoLinkUseCase {
 
     try {
       const httpsAgent = getHttpAgent(proxy);
+      const tokenValue = token.tokenValue;
+      const cookies = changeCookiesFb(token.cookie);
 
       const headers = {
         authority: 'graph.facebook.com',
@@ -50,8 +56,8 @@ export class GetInfoLinkUseCase {
         'sec-fetch-user': '?1',
         'sec-fetch-dest': 'document',
         'accept-language': 'en-US,en;q=0.9,vi;q=0.8',
+        cookie: formatCookies(cookies),
       };
-      const tokenValue = token.tokenValue;
       const response: AxiosResponse<IFacebookResponse, any> =
         await firstValueFrom(
           this.httpService.get(
