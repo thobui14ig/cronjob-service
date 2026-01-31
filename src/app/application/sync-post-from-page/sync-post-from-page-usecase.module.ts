@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { SyncPostFromPageUseCase } from './sync-post-from-page-usecase';
 import { LinkRepositoryModule } from '@infrastructure/repositories/link-repository';
 import { ProxyRepositoryModule } from '@infrastructure/repositories/proxy-repository';
+import { TokenRepositoryModule } from '@infrastructure/repositories/token-repository';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { ProxyRepositoryModule } from '@infrastructure/repositories/proxy-reposi
     CommentRepositoryModule,
     LinkRepositoryModule,
     ProxyRepositoryModule,
+    TokenRepositoryModule,
   ],
   providers: [SyncPostFromPageUseCase],
   exports: [SyncPostFromPageUseCase],

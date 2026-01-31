@@ -1,7 +1,8 @@
-import { delay } from '@common/utils/helper';
+import { changeCookiesFb, delay, formatCookies } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
+import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import fetch from 'node-fetch';
@@ -15,6 +16,7 @@ export class SyncPostFromPageUseCase {
   constructor(
     private readonly linkRepository: LinkRepository,
     private readonly proxyRepository: ProxyRepository,
+    private readonly tokenRepository: TokenRepository,
     private connection: DataSource,
   ) {}
 
@@ -49,7 +51,9 @@ export class SyncPostFromPageUseCase {
       try {
         const isExist = this.pageIdsRunning.includes(pageId);
         if (!isExist) break;
-        const proxy = await this.proxyRepository.getRandomProxy();
+        // const proxy = await this.proxyRepository.getRandomProxy();
+        const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
+        const cookies = changeCookiesFb(token.cookie);
         // const httpsAgent = getHttpAgent(proxy);
         const result = await fetch(`https://www.facebook.com/${pageId}`, {
           headers: {
@@ -74,8 +78,8 @@ export class SyncPostFromPageUseCase {
             'sec-fetch-user': '?1',
             'upgrade-insecure-requests': '1',
             'viewport-width': '532',
-            cookie:
-              'datr=p99QaS3UUJvgupGMg5-GDA44; sb=s99Qab9MKEYpU6mACBnWxl25; ps_l=1; ps_n=1; ar_debug=1; vpd=v1%3B844x390x3; m_pixel_ratio=3; c_user=61586861332974; fr=18Bhu1u7UujDQbfPW.AWcr9pzvDsbEuLjsDoP1Fv_LXIPpLlkof8OAAXUrhp9KsAQ76CA.BpfBCb..AAA.0.0.BpfBIc.AWc4H5JAyTmQREkXmhDAEwXrvjg; xs=43%3A7b7Yg0Zs-DIupA%3A2%3A1769738780%3A-1%3A-1; presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1769738790506%2C%22v%22%3A1%7D; dpr=3; locale=vi_VN; pas=61586861332974%3AjqfZIaUUhP; wd=1440x812; fbl_st=101438544%3BT%3A29495647; wl_cbv=v2%3Bclient_version%3A3069%3Btimestamp%3A1769738836',
+            cookie: formatCookies(cookies),
+
             Referer: 'https://m.facebook.com/',
           },
           body: null,
