@@ -11,6 +11,7 @@ import { CookieEntity } from '@domain/entities/cookie.entity';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { GroupEntity } from '@domain/entities/group.entity';
 import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/sync-post-from-page-usecase.module';
+import { PageEntity } from '@domain/entities/page.entity';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/
           CookieEntity,
           CommentEntity,
           GroupEntity,
+          PageEntity,
         ],
       }),
     }),

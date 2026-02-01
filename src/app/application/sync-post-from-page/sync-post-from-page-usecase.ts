@@ -23,12 +23,12 @@ export class SyncPostFromPageUseCase {
   @Cron(CronExpression.EVERY_30_SECONDS)
   async execute() {
     const res = await this.connection.query(`
-      SELECT
-        id,
-        user_id as "userId",
-        page_id as "pageId"
-      FROM page;
-      
+        SELECT
+          id,
+          user_id as "userId",
+          page_id as "pageId"
+        FROM page
+        where is_active = true
       `);
     const allPageStart = res.map((item) => item.pageId);
 

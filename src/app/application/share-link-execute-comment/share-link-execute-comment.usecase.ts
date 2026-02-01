@@ -16,6 +16,7 @@ export class ShareLinkExecuteCommentUseCase {
     const vpsLive = await this.vpsRepository.getVpsLive();
 
     const postsStarted = await this.linkRepository.getPostStarted();
+    console.log(postsStarted.length);
     if (!postsStarted?.length) return;
 
     const chunkSize = Math.ceil(postsStarted.length / vpsLive.length);

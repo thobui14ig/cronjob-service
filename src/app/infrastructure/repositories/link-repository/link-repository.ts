@@ -5,15 +5,7 @@ import {
 } from '@domain/entities/links.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import {
-  DataSource,
-  DeepPartial,
-  In,
-  IsNull,
-  MoreThanOrEqual,
-  Not,
-  Repository,
-} from 'typeorm';
+import { DataSource, DeepPartial, In, IsNull, Not, Repository } from 'typeorm';
 
 @Injectable()
 export class LinkRepository {
@@ -37,24 +29,44 @@ export class LinkRepository {
   }
 
   getPostStarted(): Promise<LinkEntity[]> {
-    return this.repo.find({
-      where: {
-        status: In([LinkStatus.Started, LinkStatus.Pending]),
-        type: Not(In([LinkType.DIE, LinkType.UNDEFINED])),
-        delayTime: MoreThanOrEqual(0),
-        isDelete: false,
-        // id: 1334
-      },
-      select: {
-        id: true,
-        postId: true,
-        postIdV1: true,
-        delayTime: true,
-        linkUrl: true,
-        type: true,
-        isLinkGroup: true,
-      },
-    });
+    return this.conenction.query(`
+      SELECT 
+        link.id,
+        link.post_id AS "postId",
+        link.post_id_v1 AS "postIdV1", 
+        link.delay_time AS "delayTime",
+        link.link_url AS "linkUrl",
+        link.type,
+        page.id AS "pageId",
+        page.is_active AS "pageIsActive"
+      FROM links link
+      LEFT JOIN page page ON page.page_id = link.page_id  
+      WHERE link.status IN ('started', 'pending')
+        AND link.type NOT IN ('die', 'undefined')
+        AND link.delay_time >= 0  
+        AND link.is_deleted = false
+        AND (
+          link.page_id IS NULL 
+          OR (link.page_id IS NOT NULL AND page.is_active = true)
+        );
+ `);
+    // return this.repo.find({
+    //   where: {
+    //     status: In([LinkStatus.Started, LinkStatus.Pending]),
+    //     type: Not(In([LinkType.DIE, LinkType.UNDEFINED])),
+    //     delayTime: MoreThanOrEqual(0),
+    //     isDelete: false,
+    //   },
+    //   select: {
+    //     id: true,
+    //     postId: true,
+    //     postIdV1: true,
+    //     delayTime: true,
+    //     linkUrl: true,
+    //     type: true,
+    //     isLinkGroup: true,
+    //   },
+    // });
   }
 
   getLinksWithoutProfile() {
