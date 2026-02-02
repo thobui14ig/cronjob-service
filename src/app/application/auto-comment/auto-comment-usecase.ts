@@ -37,10 +37,10 @@ export class AutoCommentUseCase {
           `,
         };
 
-        return this.facebookService.autoComment(arg);
+        await this.facebookService.autoComment(arg);
+        await this.updateComment(id);
       } catch (error) {
       } finally {
-        await this.updateComment(id);
         await delay(60000);
       }
     }

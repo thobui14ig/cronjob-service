@@ -461,7 +461,7 @@ export class FacebookService {
       return true;
     } catch (error) {
       this.logger.error('❌ Comment Facebook thất bại', error);
-      return false;
+      throw new Error('❌ Comment Facebook thất bại');
     } finally {
       if (browser) {
         await browser.close();
