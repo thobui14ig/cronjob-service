@@ -43,6 +43,7 @@ export class SyncNewPostGroupUseCase {
   }
 
   async crawlPublic(groupId: string) {
+    console.log(groupId);
     while (true) {
       try {
         const isExist = this.groupIdsRunning.includes(groupId);
