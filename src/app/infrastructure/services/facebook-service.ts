@@ -386,11 +386,19 @@ export class FacebookService {
       });
 
       const page = await browser.newPage();
+      await page.setUserAgent(
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      );
       await page.bringToFront();
 
       // 1️⃣ Vào Facebook
-      await page.goto('https://www.facebook.com', {
-        waitUntil: 'networkidle2',
+      // await page.goto('https://www.facebook.com', {
+      //   waitUntil: 'networkidle2',
+      // });
+
+      await page.goto(postUrl, {
+        waitUntil: 'domcontentloaded',
+        timeout: 60000,
       });
 
       // 2️⃣ Set cookie
