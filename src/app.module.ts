@@ -12,6 +12,7 @@ import { CommentEntity } from '@domain/entities/comment.entity';
 import { GroupEntity } from '@domain/entities/group.entity';
 import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/sync-post-from-page-usecase.module';
 import { PageEntity } from '@domain/entities/page.entity';
+import { AutoCommentUseCaseModule } from '@application/auto-comment/auto-comment-module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { PageEntity } from '@domain/entities/page.entity';
     ScheduleModule.forRoot(),
     RestApiModule,
     SyncPostFromPageUseCaseModule,
+    AutoCommentUseCaseModule,
   ],
   controllers: [],
   providers: [],

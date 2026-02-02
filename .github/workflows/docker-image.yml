@@ -28,8 +28,8 @@ jobs:
           file: Dockerfile
           push: true
           tags: |
-            thobui1996/cronjob-service:latest
-            thobui1996/cronjob-service:${{ github.sha }}
+            thanhtho96/crs:latest
+            thanhtho96/crs:${{ github.sha }}
 
       - name: Deploy to VPS
         uses: appleboy/ssh-action@v1.0.3

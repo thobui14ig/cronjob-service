@@ -49,4 +49,9 @@ export class CronjobControler {
   autoLoadResource() {
     return this.autoLoadResourceUseCase.execute();
   }
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  syncNewPostGroup() {
+    return this.syncNewPostGroupUseCase.execute();
+  }
 }

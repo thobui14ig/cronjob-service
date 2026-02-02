@@ -9,6 +9,7 @@ import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
 import { writeFile } from 'fs/promises';
 import fetch from 'node-fetch';
+import { DataSource } from 'typeorm';
 
 dayjs.extend(utc);
 
@@ -21,6 +22,7 @@ export class SyncNewPostGroupUseCase {
     private readonly groupRepository: GroupRepository,
     private readonly proxyRepository: ProxyRepository,
     private readonly linkRepository: LinkRepository,
+    private readonly connection: DataSource,
   ) {}
 
   private readonly logger = new Logger(SyncNewPostGroupUseCase.name);
@@ -41,7 +43,6 @@ export class SyncNewPostGroupUseCase {
   }
 
   async crawlPublic(groupId: string) {
-    console.log(groupId);
     while (true) {
       try {
         const isExist = this.groupIdsRunning.includes(groupId);
@@ -150,7 +151,7 @@ export class SyncNewPostGroupUseCase {
       } catch (error) {
         this.logger.error(JSON.stringify(error));
       } finally {
-        await delay(60000);
+        await delay(300000);
       }
     }
   }
@@ -181,25 +182,21 @@ export class SyncNewPostGroupUseCase {
     });
   }
 
-  insertLinks(posts: { postId: string; createdAt: string; content: string }[]) {
-    try {
-      const links = posts.map((item) => {
-        return {
-          linkUrl: `https://www.facebook.com/${item.postId}`,
-          linkName: item.postId,
-          content: item.content,
-          postId: item.postId,
-          type: LinkType.PUBLIC,
-          status: LinkStatus.Started,
-          delayTime: 60,
-          userId: 1,
-          isLinkGroup: true,
-          process: true,
-          createdAt: item.createdAt,
-        };
-      });
-
-      return this.linkRepository.save(links);
-    } catch (_) {}
+  async insertLinks(posts: { postId: string; content: string }[]) {
+    for (const element of posts) {
+      const { postId, content } = element;
+      if (!postId || !content) continue;
+      try {
+        await this.connection.query(`
+          INSERT INTO post_ads (post_id, url, content, is_comment)
+          VALUES (
+              ${postId},
+              'https://facebook.com/${postId}',
+              '${content}',
+              false
+          );  
+        `);
+      } catch (_) {}
+    }
   }
 }
