@@ -13,7 +13,7 @@ export class AutoCommentUseCase {
     private readonly connection: DataSource,
   ) {}
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  // @Cron(CronExpression.EVERY_MINUTE)
   async execute() {
     if (this.isRuning) return;
     this.isRuning = true;

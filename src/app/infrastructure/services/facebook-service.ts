@@ -412,7 +412,7 @@ export class FacebookService {
       await page.goto(postUrl, { waitUntil: 'networkidle2' });
 
       await new Promise((resolve) => setTimeout(resolve, 5000));
-      this.logger.log('✅ Đã vào bài viết bằng cookie');
+      this.logger.log(`✅ Đã vào bài ${postUrl} viết bằng cookie`);
 
       // 5️⃣ Scroll để hiện comment box
       await page.evaluate(() => {
@@ -438,6 +438,7 @@ export class FacebookService {
 
       await new Promise((resolve) => setTimeout(resolve, 300));
       const lines = [
+        `${new Date().toDateString()}`,
         'Bên mình có web:',
         '- Lấy comment bài viết realtime',
         '- Lấy comment livestream realtime',
@@ -460,7 +461,7 @@ export class FacebookService {
       this.logger.log('✅ Comment thành công');
       return true;
     } catch (error) {
-      this.logger.error('❌ Comment Facebook thất bại', error);
+      this.logger.error('❌ Comment Facebook thất bại', postUrl, error);
       throw new Error('❌ Comment Facebook thất bại');
     } finally {
       if (browser) {
