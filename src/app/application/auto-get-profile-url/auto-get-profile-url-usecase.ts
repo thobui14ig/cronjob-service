@@ -163,9 +163,9 @@ export class AutoGetProfileUrlUseCase {
     link.postId = profile.postId;
     link.content = profile.content;
 
-    if (profile.type !== LinkType.UNDEFINED) {
-      link.delayTime = DEFAULT_DELAY_TIME;
-    }
+    // if (profile.type !== LinkType.UNDEFINED) {
+    //   link.delayTime = DEFAULT_DELAY_TIME;
+    // }
 
     if (profile.type === LinkType.PUBLIC && profile.postId) {
       link.postIdV1 = this.facebookService.getPostIdPublicV1(link.linkUrl);
