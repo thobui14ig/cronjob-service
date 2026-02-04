@@ -85,9 +85,9 @@ export class FacebookService {
     try {
       const proxy = await this.proxyRepository.getRandomProxy();
       const httpsAgent = getHttpAgent(proxy);
-      const cookie = await this.cookieRepository.getCookieActiveFromDb();
-      if (!cookie) return null;
-      const cookies = changeCookiesFb(cookie.cookie);
+      const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
+      if (!token) return null;
+      const cookies = changeCookiesFb(token.cookie);
       const response = await firstValueFrom(
         this.httpService.get(url, {
           headers: {
