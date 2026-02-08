@@ -30,7 +30,7 @@ export class CronjobControler {
     return this.autoGetProfileUrlUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  @Cron(CronExpression.EVERY_MINUTE)
   checkProxy() {
     return this.checkProxyBlockUseCase.execute();
   }
