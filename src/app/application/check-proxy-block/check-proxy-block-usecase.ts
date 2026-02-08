@@ -30,12 +30,12 @@ export class CheckProxyBlockUseCase {
         .then(async (res) => {
           if (res) {
             proxy.status = ProxyStatus.ACTIVE;
-            const status = await this.facebookService.checkProxyBlock(proxy);
-            if (!status) {
-              proxy.isFbBlock = false;
-            } else {
-              proxy.isFbBlock = true;
-            }
+            // const status = await this.facebookService.checkProxyBlock(proxy);
+            // if (!status) {
+            //   proxy.isFbBlock = false;
+            // } else {
+            //   proxy.isFbBlock = true;
+            // }
             await this.proxyRepository.save(proxy);
           }
         })
