@@ -8,6 +8,7 @@ const proxy_check = require('proxy-check');
 @Injectable()
 export class CheckProxyBlockUseCase {
   isRunning = false;
+
   constructor(
     private facebookService: FacebookService,
     private proxyRepository: ProxyRepository,
@@ -30,12 +31,6 @@ export class CheckProxyBlockUseCase {
         .then(async (res) => {
           if (res) {
             proxy.status = ProxyStatus.ACTIVE;
-            // const status = await this.facebookService.checkProxyBlock(proxy);
-            // if (!status) {
-            //   proxy.isFbBlock = false;
-            // } else {
-            //   proxy.isFbBlock = true;
-            // }
             await this.proxyRepository.save(proxy);
           }
         })

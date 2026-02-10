@@ -1,6 +1,7 @@
 import { delay } from '@common/utils/helper';
 import { ProxyEntity, ProxyStatus } from '@domain/entities/proxy.entity';
 import { Injectable } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -31,6 +32,14 @@ export class ProxyRepository {
         isFbBlock: false,
       },
     });
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  updateProxyBlock() {
+    return this.repo.update(
+      { isFbBlock: false },
+      { status: ProxyStatus.ACTIVE },
+    );
   }
 
   async getRandomProxy() {
