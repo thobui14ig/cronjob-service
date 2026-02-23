@@ -7,6 +7,7 @@ import { GetUuidUserUseCaseModule } from '@application/get-uuid-user/get-uuid-us
 import { UpdatePostIdV1UseCaseModule } from '@application/update-post-id-v1/update-post-id-v1-usecase.module';
 import { AutoLoadResourceUseCaseModule } from '@application/auto-load-resource/auto-load-resource-usecase.module';
 import { SyncNewPostGroupUseCaseModule } from '@application/sync-new-post-group/sync-new-post-group.usecase.module';
+import { UpdateInfoLinkUseCaseModule } from '@application/update-info-link/update-info-link-usecase.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { SyncNewPostGroupUseCaseModule } from '@application/sync-new-post-group/
     UpdatePostIdV1UseCaseModule,
     AutoLoadResourceUseCaseModule,
     SyncNewPostGroupUseCaseModule,
+    UpdateInfoLinkUseCaseModule,
   ],
   controllers: [CronjobControler],
 })

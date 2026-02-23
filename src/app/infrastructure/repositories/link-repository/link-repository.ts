@@ -99,6 +99,17 @@ export class LinkRepository {
     });
   }
 
+  getAllLinkUpdateInfo() {
+    return this.repo.find({
+      where: {
+        linkName: In(['', null]),
+        content: In(['', null]),
+        isLinkGroup: false,
+        type: Not(In([LinkType.DIE])),
+      },
+    });
+  }
+
   deleteLinkById(id: number) {
     return this.repo.delete(id);
   }

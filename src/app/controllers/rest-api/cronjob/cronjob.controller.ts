@@ -4,6 +4,7 @@ import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-pro
 import { GetUuidUserUseCase } from '@application/get-uuid-user/get-uuid-user-usecase';
 import { ShareLinkExecuteCommentUseCase } from '@application/share-link-execute-comment/share-link-execute-comment.usecase';
 import { SyncNewPostGroupUseCase } from '@application/sync-new-post-group/sync-new-post-group.usecase';
+import { UpdateInfoLinkUseCase } from '@application/update-info-link/update-info-link-usecase';
 import { UpdatePostIdV1UseCase } from '@application/update-post-id-v1/update-post-id-v1-usecase';
 import { Controller } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
@@ -18,6 +19,7 @@ export class CronjobControler {
     private readonly updatePostIdV1UseCase: UpdatePostIdV1UseCase,
     private readonly autoLoadResourceUseCase: AutoLoadResourceUseCase,
     private readonly syncNewPostGroupUseCase: SyncNewPostGroupUseCase,
+    private readonly updateInfoLinkUseCase: UpdateInfoLinkUseCase,
   ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
@@ -53,5 +55,10 @@ export class CronjobControler {
   // @Cron(CronExpression.EVERY_10_SECONDS)
   syncNewPostGroup() {
     return this.syncNewPostGroupUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  updateInfoLink() {
+    return this.updateInfoLinkUseCase.execute();
   }
 }
