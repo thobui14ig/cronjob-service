@@ -439,7 +439,7 @@ export class FacebookService {
       await new Promise((resolve) => setTimeout(resolve, 300));
       const lines = [
         `${new Date().toDateString()}`,
-        'Bên mình có web:',
+        'Chạy Ads phải biết tool này để lấy đúng tệp khách hàng, tool bên mình có thể: ',
         '- Lấy comment bài viết realtime',
         '- Lấy comment livestream realtime',
         '- Lấy comment tiktok realtime',
