@@ -1,4 +1,9 @@
-import { changeCookiesFb, delay, formatCookies } from '@common/utils/helper';
+import {
+  changeCookiesFb,
+  delay,
+  formatCookies,
+  getHttpAgent,
+} from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
@@ -51,11 +56,13 @@ export class SyncPostFromPageUseCase {
       try {
         const isExist = this.pageIdsRunning.includes(pageId);
         if (!isExist) break;
-        // const proxy = await this.proxyRepository.getRandomProxy();
+        const proxy = await this.proxyRepository.getRandomProxy();
         const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
         const cookies = changeCookiesFb(token.cookie);
-        // const httpsAgent = getHttpAgent(proxy);
+        const httpsAgent = getHttpAgent(proxy);
+
         const result = await fetch(`https://www.facebook.com/${pageId}`, {
+          agent: httpsAgent,
           headers: {
             accept:
               'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
