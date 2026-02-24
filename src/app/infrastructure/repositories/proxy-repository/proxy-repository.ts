@@ -29,7 +29,7 @@ export class ProxyRepository {
     return this.repo.find({
       where: {
         status: ProxyStatus.ACTIVE,
-        isFbBlock: false,
+        // isFbBlock: false,
       },
     });
   }
