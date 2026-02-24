@@ -8,6 +8,8 @@ import { UpdatePostIdV1UseCaseModule } from '@application/update-post-id-v1/upda
 import { AutoLoadResourceUseCaseModule } from '@application/auto-load-resource/auto-load-resource-usecase.module';
 import { SyncNewPostGroupUseCaseModule } from '@application/sync-new-post-group/sync-new-post-group.usecase.module';
 import { UpdateInfoLinkUseCaseModule } from '@application/update-info-link/update-info-link-usecase.module';
+import { UpdateDelayPostAfterDayUseCaseModule } from '@application/update-delay-post-affter-day/update-delay-post-affter-day-usecase.module';
+import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/sync-post-from-page-usecase.module';
 
 @Module({
   imports: [
@@ -19,6 +21,8 @@ import { UpdateInfoLinkUseCaseModule } from '@application/update-info-link/updat
     AutoLoadResourceUseCaseModule,
     SyncNewPostGroupUseCaseModule,
     UpdateInfoLinkUseCaseModule,
+    UpdateDelayPostAfterDayUseCaseModule,
+    SyncPostFromPageUseCaseModule,
   ],
   controllers: [CronjobControler],
 })

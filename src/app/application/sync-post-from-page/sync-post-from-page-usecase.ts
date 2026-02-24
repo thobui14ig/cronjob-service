@@ -9,13 +9,11 @@ import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable, Logger } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
 import fetch from 'node-fetch';
 import { DataSource } from 'typeorm';
 
 @Injectable()
 export class SyncPostFromPageUseCase {
-  isRunning = false;
   pageIdsRunning: string[] = [];
   private readonly logger = new Logger(SyncPostFromPageUseCase.name);
   constructor(
@@ -25,7 +23,6 @@ export class SyncPostFromPageUseCase {
     private connection: DataSource,
   ) {}
 
-  @Cron(CronExpression.EVERY_30_SECONDS)
   async execute() {
     const res = await this.connection.query(`
         SELECT
@@ -137,7 +134,7 @@ export class SyncPostFromPageUseCase {
           postId: item.postId,
           type: LinkType.PUBLIC,
           status: LinkStatus.Started,
-          delayTime: 2,
+          delayTime: 1,
           userId,
           isLinkGroup: false,
           process: true,
