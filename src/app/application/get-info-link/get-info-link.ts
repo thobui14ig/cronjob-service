@@ -69,7 +69,12 @@ export class GetInfoLinkUseCase {
           ),
         );
       const { name: linkName, id: pageId } = response.data.from || {};
-      const { id, message = null, description = null } = response.data;
+      const {
+        id,
+        message = null,
+        description = null,
+        picture = null,
+      } = response.data;
 
       return {
         id,
@@ -77,6 +82,7 @@ export class GetInfoLinkUseCase {
         linkType: LinkType.PUBLIC, //mạc định sẽ là public
         pageId,
         content: message ?? description,
+        picture,
       };
     } catch (error) {
       this.logger.error({

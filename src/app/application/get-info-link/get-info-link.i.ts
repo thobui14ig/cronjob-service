@@ -41,4 +41,5 @@ export interface IGetInfoLinkResponse {
   pageId?: string;
   linkType: LinkType;
   content?: string;
+  picture?: string;
 }

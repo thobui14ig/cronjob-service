@@ -19,7 +19,6 @@ export class UpdateInfoLinkUseCase {
     if (this.isRunning) return;
     this.isRunning = true;
     const links = await this.linkRepository.getAllLinkUpdateInfo();
-    console.log(links);
 
     if (!links.length) {
       this.isRunning = false;
@@ -35,6 +34,7 @@ export class UpdateInfoLinkUseCase {
               id: link.id,
               content: info.content,
               linkName: info.linkName,
+              thumbnail: info.picture,
             };
 
             if (info.linkType === LinkType.DIE) {
