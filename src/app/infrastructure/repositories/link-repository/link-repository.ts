@@ -50,23 +50,6 @@ export class LinkRepository {
           OR (link.page_id IS NOT NULL AND page.is_active = true)
         );
  `);
-    // return this.repo.find({
-    //   where: {
-    //     status: In([LinkStatus.Started, LinkStatus.Pending]),
-    //     type: Not(In([LinkType.DIE, LinkType.UNDEFINED])),
-    //     delayTime: MoreThanOrEqual(0),
-    //     isDelete: false,
-    //   },
-    //   select: {
-    //     id: true,
-    //     postId: true,
-    //     postIdV1: true,
-    //     delayTime: true,
-    //     linkUrl: true,
-    //     type: true,
-    //     isLinkGroup: true,
-    //   },
-    // });
   }
 
   getLinksWithoutProfile() {
@@ -106,6 +89,17 @@ export class LinkRepository {
         content: In(['', null]),
         isLinkGroup: false,
         type: Not(In([LinkType.DIE])),
+      },
+    });
+  }
+
+  getAllLinkProcessTotal() {
+    return this.repo.find({
+      where: {
+        isLinkGroup: false,
+        type: LinkType.PUBLIC,
+        pageId: Not(IsNull()),
+        userId: 3,
       },
     });
   }

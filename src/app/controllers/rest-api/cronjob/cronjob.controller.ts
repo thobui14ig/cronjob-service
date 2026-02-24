@@ -1,6 +1,7 @@
 import { AutoGetProfileUrlUseCase } from '@application/auto-get-profile-url/auto-get-profile-url-usecase';
 import { AutoLoadResourceUseCase } from '@application/auto-load-resource/auto-load-resource-usecase';
 import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-proxy-block-usecase';
+import { GetTotalCountUseCase } from '@application/get-total-count/get-total-count-usecase';
 import { GetUuidUserUseCase } from '@application/get-uuid-user/get-uuid-user-usecase';
 import { ShareLinkExecuteCommentUseCase } from '@application/share-link-execute-comment/share-link-execute-comment.usecase';
 import { SyncNewPostGroupUseCase } from '@application/sync-new-post-group/sync-new-post-group.usecase';
@@ -24,6 +25,7 @@ export class CronjobControler {
     private readonly updateInfoLinkUseCase: UpdateInfoLinkUseCase,
     private readonly updateDelayPostAfterDayUseCase: UpdateDelayPostAfterDayUseCase,
     private readonly syncPostFromPageUseCase: SyncPostFromPageUseCase,
+    private readonly getTotalCountUseCase: GetTotalCountUseCase,
   ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
@@ -74,5 +76,10 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_30_SECONDS)
   syncPostFromPage() {
     return this.syncPostFromPageUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_5_MINUTES)
+  processTotal() {
+    return this.getTotalCountUseCase.execute();
   }
 }

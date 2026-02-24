@@ -21,9 +21,6 @@ export class UserEntity {
   @Column()
   password: string;
 
-  @Column({ name: 'expired_at' })
-  expiredAt: Date;
-
   @Column({ name: 'link_limit', default: null })
   linkLimit?: number;
 
@@ -36,4 +33,10 @@ export class UserEntity {
     default: () => 'CURRENT_TIMESTAMP',
   })
   createdAt: Date;
+
+  @Column({ name: 'expired_at' })
+  expiredAt: string;
+
+  @Column({ default: false, name: 'is_active' })
+  isActive: boolean;
 }

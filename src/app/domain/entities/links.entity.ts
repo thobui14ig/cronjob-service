@@ -67,6 +67,15 @@ export class LinkEntity {
   @Column({ default: false, name: 'is_link_group' })
   isLinkGroup?: boolean;
 
+  @Column({ name: 'total_cmt' })
+  totalCmt: number;
+
+  @Column({ name: 'total_like' })
+  totalLike: number;
+
+  @Column({ name: 'thumbnail' })
+  thumbnail: string;
+
   @CreateDateColumn({
     name: 'created_at',
   })

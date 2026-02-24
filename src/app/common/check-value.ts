@@ -29,3 +29,7 @@ export function isArray(value: any) {
 export function isNaN(value: any) {
   return isNaN(value);
 }
+
+export function isNullOrUndefined(value: any): boolean {
+  return value === null || value === undefined;
+}

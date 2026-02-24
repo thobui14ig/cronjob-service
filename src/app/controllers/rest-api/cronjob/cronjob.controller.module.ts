@@ -10,6 +10,7 @@ import { SyncNewPostGroupUseCaseModule } from '@application/sync-new-post-group/
 import { UpdateInfoLinkUseCaseModule } from '@application/update-info-link/update-info-link-usecase.module';
 import { UpdateDelayPostAfterDayUseCaseModule } from '@application/update-delay-post-affter-day/update-delay-post-affter-day-usecase.module';
 import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/sync-post-from-page-usecase.module';
+import { GetTotalCountUseCaseModule } from '@application/get-total-count/get-total-count-usecase.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/
     UpdateInfoLinkUseCaseModule,
     UpdateDelayPostAfterDayUseCaseModule,
     SyncPostFromPageUseCaseModule,
+    GetTotalCountUseCaseModule,
   ],
   controllers: [CronjobControler],
 })
