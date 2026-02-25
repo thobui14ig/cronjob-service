@@ -55,6 +55,9 @@ export class SyncPostFromPageUseCase {
         if (!isExist) break;
         const proxy = await this.proxyRepository.getRandomProxy();
         const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
+        if (!token) {
+          continue;
+        }
         const cookies = changeCookiesFb(token.cookie);
         const httpsAgent = getHttpAgent(proxy);
 

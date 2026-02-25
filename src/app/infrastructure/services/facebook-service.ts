@@ -294,17 +294,18 @@ export class FacebookService {
     }
     const httpsAgent = getHttpAgent(proxy);
     const params = {
-      order: 'reverse_chronological',
-      limit: '1000',
       access_token: token.tokenValue,
-      created_time: 'created_time',
     };
+    const cookies = changeCookiesFb(token.cookie);
 
     try {
       const response = await firstValueFrom(
         this.httpService.get(`https://graph.facebook.com/${uuid}`, {
           httpsAgent,
           params,
+          headers: {
+            cookie: formatCookies(cookies),
+          },
         }),
       );
       if (response.data.id) {
