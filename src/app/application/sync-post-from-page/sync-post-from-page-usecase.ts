@@ -119,7 +119,7 @@ export class SyncPostFromPageUseCase {
         //   // await this.insertLinks([link], userId);
         // }
         const res = await fetch('https://www.facebook.com/api/graphql/', {
-          httpsAgent,
+          agent: httpsAgent,
           headers: {
             accept: '*/*',
             'accept-language': 'en-US,en;q=0.9',
