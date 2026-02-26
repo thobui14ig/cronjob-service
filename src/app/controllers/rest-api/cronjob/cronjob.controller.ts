@@ -85,7 +85,7 @@ export class CronjobControler {
     return this.getTotalCountUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_MINUTES)
+  @Cron(CronExpression.EVERY_30_MINUTES)
   autoGenToken() {
     return this.autoGenTokenUseCase.execute();
   }
