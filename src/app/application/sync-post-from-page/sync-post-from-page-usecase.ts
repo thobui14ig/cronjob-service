@@ -62,12 +62,12 @@ export class SyncPostFromPageUseCase {
         const isExist = this.pageIdsRunning.includes(pageId);
         if (!isExist) break;
         const proxy = await this.proxyRepository.getRandomProxy();
-        const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
-        if (!token) {
-          continue;
-        }
-        const cookies = changeCookiesFb(token.cookie);
-        // const httpsAgent = getHttpAgent(proxy);
+        // const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
+        // if (!token) {
+        //   continue;
+        // }
+        // const cookies = changeCookiesFb(token.cookie);
+        const httpsAgent = getHttpAgent(proxy);
 
         // const result = await fetch(`https://www.facebook.com/${pageId}`, {
         //   // agent: httpsAgent,
@@ -119,6 +119,7 @@ export class SyncPostFromPageUseCase {
         //   // await this.insertLinks([link], userId);
         // }
         const res = await fetch('https://www.facebook.com/api/graphql/', {
+          httpsAgent,
           headers: {
             accept: '*/*',
             'accept-language': 'en-US,en;q=0.9',
