@@ -1,3 +1,4 @@
+import { AutoGenTokenUseCase } from '@application/auto-gen-token/auto-gen-token-usecase';
 import { AutoGetProfileUrlUseCase } from '@application/auto-get-profile-url/auto-get-profile-url-usecase';
 import { AutoLoadResourceUseCase } from '@application/auto-load-resource/auto-load-resource-usecase';
 import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-proxy-block-usecase';
@@ -26,6 +27,7 @@ export class CronjobControler {
     private readonly updateDelayPostAfterDayUseCase: UpdateDelayPostAfterDayUseCase,
     private readonly syncPostFromPageUseCase: SyncPostFromPageUseCase,
     private readonly getTotalCountUseCase: GetTotalCountUseCase,
+    private readonly autoGenTokenUseCase: AutoGenTokenUseCase,
   ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
@@ -81,5 +83,10 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_5_MINUTES)
   processTotal() {
     return this.getTotalCountUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_10_MINUTES)
+  autoGenToken() {
+    return this.autoGenTokenUseCase.execute();
   }
 }

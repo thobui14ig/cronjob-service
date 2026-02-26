@@ -11,6 +11,7 @@ import { UpdateInfoLinkUseCaseModule } from '@application/update-info-link/updat
 import { UpdateDelayPostAfterDayUseCaseModule } from '@application/update-delay-post-affter-day/update-delay-post-affter-day-usecase.module';
 import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/sync-post-from-page-usecase.module';
 import { GetTotalCountUseCaseModule } from '@application/get-total-count/get-total-count-usecase.module';
+import { AutoGenTokenUseCaseModule } from '@application/auto-gen-token/auto-gen-token-usecase.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { GetTotalCountUseCaseModule } from '@application/get-total-count/get-tot
     UpdateDelayPostAfterDayUseCaseModule,
     SyncPostFromPageUseCaseModule,
     GetTotalCountUseCaseModule,
+    AutoGenTokenUseCaseModule,
   ],
   controllers: [CronjobControler],
 })

@@ -35,4 +35,12 @@ export class TokenRepository {
   updateStatusToken(token: TokenEntity, status: TokenStatus) {
     return this.repo.save({ ...token, status });
   }
+
+  save(tokens: Partial<TokenEntity[]>) {
+    return this.repo.save(tokens);
+  }
+
+  deleteAll() {
+    return this.repo.deleteAll();
+  }
 }
