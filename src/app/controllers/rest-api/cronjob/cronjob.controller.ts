@@ -2,6 +2,7 @@ import { AutoGenTokenUseCase } from '@application/auto-gen-token/auto-gen-token-
 import { AutoGetProfileUrlUseCase } from '@application/auto-get-profile-url/auto-get-profile-url-usecase';
 import { AutoLoadResourceUseCase } from '@application/auto-load-resource/auto-load-resource-usecase';
 import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-proxy-block-usecase';
+import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
 import { GetTotalCountUseCase } from '@application/get-total-count/get-total-count-usecase';
 import { GetUuidUserUseCase } from '@application/get-uuid-user/get-uuid-user-usecase';
 import { ShareLinkExecuteCommentUseCase } from '@application/share-link-execute-comment/share-link-execute-comment.usecase';
@@ -28,6 +29,7 @@ export class CronjobControler {
     private readonly syncPostFromPageUseCase: SyncPostFromPageUseCase,
     private readonly getTotalCountUseCase: GetTotalCountUseCase,
     private readonly autoGenTokenUseCase: AutoGenTokenUseCase,
+    private readonly getInfoLinkUseCase: GetInfoLinkUseCase,
   ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
@@ -38,6 +40,11 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_5_SECONDS)
   handleGetProfileUrl() {
     return this.autoGetProfileUrlUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_5_SECONDS)
+  syncInfoPage() {
+    return this.getInfoLinkUseCase.getInfoPage();
   }
 
   @Cron(CronExpression.EVERY_10_SECONDS)
@@ -60,10 +67,9 @@ export class CronjobControler {
     return this.autoLoadResourceUseCase.execute();
   }
 
-  // @Cron(CronExpression.EVERY_10_SECONDS)
-  syncNewPostGroup() {
-    return this.syncNewPostGroupUseCase.execute();
-  }
+  // syncNewPostGroup() {
+  //   return this.syncNewPostGroupUseCase.execute();
+  // }
 
   @Cron(CronExpression.EVERY_10_SECONDS)
   updateInfoLink() {
@@ -75,18 +81,16 @@ export class CronjobControler {
     return this.updateDelayPostAfterDayUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  @Cron(CronExpression.EVERY_10_SECONDS)
   syncPostFromPage() {
     return this.syncPostFromPageUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_5_MINUTES)
-  processTotal() {
-    return this.getTotalCountUseCase.execute();
-  }
+  // processTotal() {
+  //   return this.getTotalCountUseCase.execute();
+  // }
 
-  // @Cron(CronExpression.EVERY_10_MINUTES)
-  autoGenToken() {
-    return this.autoGenTokenUseCase.execute();
-  }
+  // autoGenToken() {
+  //   return this.autoGenTokenUseCase.execute();
+  // }
 }
