@@ -42,7 +42,7 @@ export class CronjobControler {
     return this.autoGetProfileUrlUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  @Cron(CronExpression.EVERY_30_SECONDS)
   syncInfoPage() {
     return this.getInfoLinkUseCase.getInfoPage();
   }
