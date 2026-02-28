@@ -1,9 +1,4 @@
-import {
-  changeCookiesFb,
-  delay,
-  formatCookies,
-  getHttpAgent,
-} from '@common/utils/helper';
+import { delay, getHttpAgent } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
@@ -11,7 +6,6 @@ import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable, Logger } from '@nestjs/common';
 import fetch from 'node-fetch';
 import { DataSource } from 'typeorm';
-import { writeFile } from 'fs/promises';
 
 @Injectable()
 export class SyncPostFromPageUseCase {
@@ -51,13 +45,13 @@ export class SyncPostFromPageUseCase {
     const postHandle = groupIdsShouldStart.map((pageId) => {
       const page = res.find((item) => item.pageId == pageId);
 
-      return this.crawl(page.username, page.userId);
+      return this.crawl(page.username, pageId, page.userId);
     });
     return Promise.all([...postHandle]);
   }
 
-  async crawl(pageId: string, userId: number) {
-    console.log(pageId);
+  async crawl(pageUsername: string, pageId: string, userId: number) {
+    console.log(pageUsername);
     while (true) {
       try {
         // const isExist = this.pageIdsRunning.includes(pageId);
@@ -117,7 +111,7 @@ export class SyncPostFromPageUseCase {
         //   };
         //   await this.insertLinks([link], userId);
         // }
-        const res = await fetch(`https://www.facebook.com/${pageId}`, {
+        const res = await fetch(`https://www.facebook.com/${pageUsername}`, {
           agent: httpsAgent,
           headers: {
             accept:
