@@ -24,8 +24,8 @@ export class GetInfoUrlFromApiUseCase {
     const postIdV1 =
       type === LinkType.PUBLIC
         ? await this.facebookService.getPostIdPublicV1(url)
-        : await this.facebookService.getPostIdPrivateV1(url);
-
+        : // : await this.facebookService.getPostIdPrivateV1(url);
+          null;
     return { type, name, postId, pageId, content, postIdV1 };
   }
 }
