@@ -17,8 +17,10 @@ export class UpdatePostIdV1UseCase {
 
     try {
       const links = await this.linkRepository.getAllLinkCrawlPostIdV1Null();
-
-      if (!links.length) return;
+      if (!links.length) {
+        this.isRunning = false;
+        return;
+      }
 
       for (const link of links) {
         await this.processLink(link);
@@ -33,7 +35,6 @@ export class UpdatePostIdV1UseCase {
   private async processLink(link: any): Promise<void> {
     try {
       const postIdV1 = await this.fetchPostIdV1(link);
-
       if (!postIdV1) return;
 
       await this.linkRepository.update(link.id, {
@@ -52,8 +53,8 @@ export class UpdatePostIdV1UseCase {
       case LinkType.PUBLIC:
         return this.facebookService.getPostIdPublicV1(link.linkUrl);
 
-      case LinkType.PRIVATE:
-        return this.facebookService.getPostIdPrivateV1(link.linkUrl);
+      // case LinkType.PRIVATE:
+      //   return this.facebookService.getPostIdPrivateV1(link.linkUrl);
 
       default:
         return Promise.resolve(null);

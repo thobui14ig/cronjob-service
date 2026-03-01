@@ -76,7 +76,9 @@ export class LinkRepository {
     return this.repo.find({
       where: {
         status: In([LinkStatus.Started, LinkStatus.Pending]),
-        type: In([LinkType.PUBLIC, LinkType.PRIVATE]),
+        // type: In([LinkType.PUBLIC, LinkType.PRIVATE]),
+        type: In([LinkType.PUBLIC]),
+        pageId: In(['']),//
         postIdV1: IsNull(),
       },
     });
