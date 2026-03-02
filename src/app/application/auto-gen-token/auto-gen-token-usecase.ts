@@ -34,6 +34,18 @@ const accFbs = [
     uid: '61580405038220',
     password: 'transreshta38p',
   },
+  {
+    uid: '61579830145177',
+    password: 'luubuchanan282j',
+  },
+  {
+    uid: '61580368163245',
+    password: 'hosamarvir38n',
+  },
+  {
+    uid: 'buithanhtho23ig@gmail.com',
+    password: 'Thitanh98@',
+  },
 ];
 
 @Injectable()
@@ -77,7 +89,7 @@ export class AutoGenTokenUseCase {
     } finally {
       this.isRunning = false;
       if (listTokens.length > 0) {
-        await this.tokenRepository.deleteAll();
+        // await this.tokenRepository.deleteAll();
         return this.tokenRepository.save(listTokens);
       }
     }

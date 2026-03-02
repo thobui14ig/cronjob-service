@@ -90,7 +90,8 @@ export class CronjobControler {
   //   return this.getTotalCountUseCase.execute();
   // }
 
-  // autoGenToken() {
-  //   return this.autoGenTokenUseCase.execute();
-  // }
+  @Cron('0 */15 * * * *')
+  autoGenToken() {
+    return this.autoGenTokenUseCase.execute();
+  }
 }

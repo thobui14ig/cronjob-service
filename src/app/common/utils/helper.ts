@@ -136,7 +136,7 @@ function getHttpAgent(proxy: ProxyEntity) {
 }
 
 function getHttpAgentInfo(proxy: ProxyEntity) {
-  const proxyArr = "ipv6vn1.proxygame.vn:8977:thobui:Thitanh98".split(':');
+  const proxyArr = 'ipv6vn1.proxygame.vn:8977:thobui:Thitanh98'.split(':');
   const agent = `http://${proxyArr[2]}:${proxyArr[3]}@${proxyArr[0]}:${proxyArr[1]}`;
   const httpsAgent = new HttpsProxyAgent(agent);
 
