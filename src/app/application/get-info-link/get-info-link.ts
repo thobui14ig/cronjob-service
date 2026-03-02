@@ -113,9 +113,6 @@ export class GetInfoLinkUseCase {
           linkType: LinkType.DIE,
         };
       }
-      if (error.response?.data?.error?.code === 368) {
-        await this.tokenRepository.updateStatusToken(token, TokenStatus.LIMIT);
-      }
 
       if (error.response?.data?.error?.code === 190) {
         //check point

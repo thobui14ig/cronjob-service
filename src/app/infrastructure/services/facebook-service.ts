@@ -4,7 +4,6 @@ import {
   getHttpAgent,
 } from '@common/utils/helper';
 import { ProxyEntity } from '@domain/entities/proxy.entity';
-import { TokenStatus } from '@domain/entities/token.entity';
 import { CookieRepository } from '@infrastructure/repositories/cookie-repository/cookie-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
@@ -318,36 +317,6 @@ export class FacebookService {
         message: 'Lấy uid user lỗi',
         response: error.response?.data,
       });
-      if (error.response?.data?.error?.code === 190) {
-        //check point
-        await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
-      }
-      if (
-        (error?.message as string)?.includes('connect ECONNREFUSED') ||
-        error?.status === 407 ||
-        (error?.message as string)?.includes('connect EHOSTUNREACH') ||
-        (error?.message as string)?.includes(
-          'Proxy connection ended before receiving CONNECT',
-        )
-      ) {
-        await this.proxyRepository.updateProxyDie(proxy);
-      }
-
-      if (error?.response?.status == 400) {
-        if (error.response?.data?.error?.code === 368) {
-          await this.tokenRepository.updateStatusToken(
-            token,
-            TokenStatus.LIMIT,
-          );
-        }
-        if (error.response?.data?.error?.code === 190) {
-          await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
-        }
-
-        if (error.response?.data?.error?.code === 10) {
-          await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
-        }
-      }
       return null;
     }
   }
