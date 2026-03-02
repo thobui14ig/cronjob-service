@@ -4,6 +4,7 @@ import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable, Logger } from '@nestjs/common';
+import { writeFile } from 'fs/promises';
 import fetch from 'node-fetch';
 import { DataSource } from 'typeorm';
 
@@ -31,8 +32,9 @@ export class SyncPostFromPageUseCase {
     // const res = [
     //   {
     //     id: 1,
-    //     pageId: 'hclastingcompany',
+    //     pageId: '100063482233256',
     //     userId: 1,
+    //     username: '100063482233256',
     //   },
     // ];
     const allPageStart = res.map((item) => item.pageId);
@@ -115,7 +117,12 @@ export class SyncPostFromPageUseCase {
         //   };
         //   await this.insertLinks([link], userId);
         // }
-        const res = await fetch(`https://www.facebook.com/${pageUsername}`, {
+        const isAllDigits = /^\d+$/.test(pageUsername);
+        const url = isAllDigits
+          ? `https://www.facebook.com/profile.php?id=${pageUsername}#`
+          : `https://www.facebook.com/${pageUsername}`;
+
+        const res = await fetch(url, {
           agent: httpsAgent,
           headers: {
             accept:
