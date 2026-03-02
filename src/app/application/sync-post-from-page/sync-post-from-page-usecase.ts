@@ -42,12 +42,16 @@ export class SyncPostFromPageUseCase {
       (item) => !pageIdsRunning.has(item),
     );
     this.pageIdsRunning = allPageStart;
-    const postHandle = groupIdsShouldStart.map((pageId) => {
-      const page = res.find((item) => item.pageId == pageId);
 
-      return this.crawl(page.username, pageId, page.userId);
+    const postHandle = groupIdsShouldStart.flatMap((pageId) => {
+      const pages = res.filter((item) => item.pageId == pageId);
+
+      return pages.map((page) =>
+        this.crawl(page.username, pageId, page.userId),
+      );
     });
-    return Promise.all([...postHandle]);
+
+    return Promise.all(postHandle);
   }
 
   async crawl(pageUsername: string, pageId: string, userId: number) {
