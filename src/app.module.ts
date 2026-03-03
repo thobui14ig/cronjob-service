@@ -13,6 +13,7 @@ import { GroupEntity } from '@domain/entities/group.entity';
 import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/sync-post-from-page-usecase.module';
 import { PageEntity } from '@domain/entities/page.entity';
 import { AutoCommentUseCaseModule } from '@application/auto-comment/auto-comment-module';
+import { UserEntity } from '@domain/entities/user.entity';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { AutoCommentUseCaseModule } from '@application/auto-comment/auto-comment
           CommentEntity,
           GroupEntity,
           PageEntity,
+          UserEntity,
         ],
       }),
     }),

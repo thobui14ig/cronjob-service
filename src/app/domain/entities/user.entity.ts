@@ -21,14 +21,10 @@ export class UserEntity {
   @Column()
   password: string;
 
-  @Column({ name: 'link_limit', default: null })
-  linkLimit?: number;
-
   @Column({ default: LEVEL.USER })
   level?: LEVEL;
 
   @CreateDateColumn({
-    type: 'datetime',
     name: 'created_at',
     default: () => 'CURRENT_TIMESTAMP',
   })

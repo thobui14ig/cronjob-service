@@ -11,6 +11,7 @@ import { SyncPostFromPageUseCase } from '@application/sync-post-from-page/sync-p
 import { UpdateDelayPostAfterDayUseCase } from '@application/update-delay-post-affter-day/update-delay-post-affter-day-usecase';
 import { UpdateInfoLinkUseCase } from '@application/update-info-link/update-info-link-usecase';
 import { UpdatePostIdV1UseCase } from '@application/update-post-id-v1/update-post-id-v1-usecase';
+import { UpdateUserActiveUseCase } from '@application/update-user-active/update-user-active-usecase';
 import { Controller } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
@@ -30,6 +31,7 @@ export class CronjobControler {
     private readonly getTotalCountUseCase: GetTotalCountUseCase,
     private readonly autoGenTokenUseCase: AutoGenTokenUseCase,
     private readonly getInfoLinkUseCase: GetInfoLinkUseCase,
+    private readonly updateUserActiveUseCase: UpdateUserActiveUseCase,
   ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
@@ -93,5 +95,10 @@ export class CronjobControler {
   @Cron('0 */15 * * * *')
   autoGenToken() {
     return this.autoGenTokenUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  updateUserActive() {
+    return this.updateUserActiveUseCase.execute();
   }
 }

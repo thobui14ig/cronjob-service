@@ -13,6 +13,7 @@ import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/
 import { GetTotalCountUseCaseModule } from '@application/get-total-count/get-total-count-usecase.module';
 import { AutoGenTokenUseCaseModule } from '@application/auto-gen-token/auto-gen-token-usecase.module';
 import { GetInfoLinkUseCaseModule } from '@application/get-info-link/get-info-link-usecase.module';
+import { UpdateUserActiveUseCaseModule } from '@application/update-user-active/update-user-active-usecase.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { GetInfoLinkUseCaseModule } from '@application/get-info-link/get-info-li
     GetTotalCountUseCaseModule,
     AutoGenTokenUseCaseModule,
     GetInfoLinkUseCaseModule,
+    UpdateUserActiveUseCaseModule,
   ],
   controllers: [CronjobControler],
 })

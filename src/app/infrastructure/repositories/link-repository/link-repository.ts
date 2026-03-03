@@ -31,25 +31,26 @@ export class LinkRepository {
   getPostStarted(): Promise<LinkEntity[]> {
     return this.conenction.query(`
       SELECT 
-        link.id,
-        link.post_id AS "postId",
-        link.post_id_v1 AS "postIdV1", 
-        link.delay_time AS "delayTime",
-        link.link_url AS "linkUrl",
-        link.type,
-        page.id AS "pageId",
-        page.is_active AS "pageIsActive"
-      FROM links link
-      LEFT JOIN page page ON page.page_id = link.page_id  
-      WHERE link.status IN ('started', 'pending')
-        AND link.type NOT IN ('die', 'undefined')
-        AND link.delay_time >= 0  
-        AND link.is_deleted = false
-        AND (
-          link.page_id IS NULL 
-          OR (link.page_id IS NOT NULL AND page.is_active = true)
-        );
- `);
+              link.id,
+              link.post_id AS "postId",
+              link.post_id_v1 AS "postIdV1", 
+              link.delay_time AS "delayTime",
+              link.link_url AS "linkUrl",
+              link.type,
+              page.id AS "pageId",
+              page.is_active AS "pageIsActive"
+            FROM links link
+            LEFT JOIN page page ON page.page_id = link.page_id  
+            join users u on u.id= link.user_id and u.is_active =true
+            WHERE link.status IN ('started', 'pending')
+              AND link.type NOT IN ('die', 'undefined')
+              AND link.delay_time >= 0  
+              AND link.is_deleted = false
+              AND (
+                link.page_id IS NULL 
+                OR (link.page_id IS NOT NULL AND page.is_active = true)
+              )
+      `);
   }
 
   getLinksWithoutProfile() {
