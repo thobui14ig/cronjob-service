@@ -22,12 +22,13 @@ export class SyncPostFromPageUseCase {
   async execute() {
     const res = await this.connection.query(`
         SELECT
-          id,
+          p.id as id,
           user_id as "userId",
           page_id as "pageId",
-          username
-        FROM page
-        where is_active = true
+          p.username p
+        FROM page p
+        join users u on u.id = p.user_id and u.is_active = true
+        where p.is_active = true
       `);
     // const res = [
     //   {
