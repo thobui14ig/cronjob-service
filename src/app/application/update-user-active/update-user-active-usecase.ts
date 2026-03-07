@@ -17,7 +17,7 @@ export class UpdateUserActiveUseCase {
     for (const user of users) {
       const { id, expiredAt } = user;
       if (expiredAt && now.isAfter(dayjs(expiredAt))) {
-        await this.userRepository.save({ id, isActive: false });
+        await this.userRepository.save({ id, isActive: false, planId: null });
       }
     }
   }

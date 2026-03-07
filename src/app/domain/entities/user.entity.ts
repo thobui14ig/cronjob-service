@@ -35,4 +35,7 @@ export class UserEntity {
 
   @Column({ default: false, name: 'is_active' })
   isActive: boolean;
+
+  @Column({ name: 'plan_id' })
+  planId: number;
 }
