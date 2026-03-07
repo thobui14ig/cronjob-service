@@ -25,7 +25,7 @@ export class SyncPostFromPageUseCase {
           p.id as id,
           user_id as "userId",
           page_id as "pageId",
-          p.username p
+          p.username 
         FROM page p
         join users u on u.id = p.user_id and u.is_active = true
         where p.is_active = true
