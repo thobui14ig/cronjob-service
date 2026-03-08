@@ -24,7 +24,7 @@ export class GetUuidUserUseCase {
     try {
       for (const comment of comments) {
         const uid = await this.getUuidUser(comment.userUid);
-
+        console.log(2222, uid)
         if (uid) {
           comment.userUid = uid;
           await this.commentRepository.save(comment);
