@@ -48,7 +48,7 @@ export class ProxyRepository {
       await delay(5000);
       return this.getRandomProxy();
     }
-    const randomIndex = Math.floor(Math.random() * this.proxies?.length);
+    const randomIndex = Math.floor(Math.random() * proxies?.length);
     const randomProxy = proxies[randomIndex];
 
     return randomProxy;

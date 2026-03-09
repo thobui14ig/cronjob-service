@@ -157,7 +157,7 @@ export class SyncPostFromPageUseCase {
             'sec-ch-ua':
               '"Not:A-Brand";v="99", "Google Chrome";v="145", "Chromium";v="145"',
             'sec-ch-ua-full-version-list':
-              '"Not:A-Brand";v="99.0.0.0", "Google Chrome";v="145.0.7632.117", "Chromium";v="145.0.7632.117"',
+              '"Not:A-Brand";v="99.0.0.0", "Google Chrome";v="145.0.7632.160", "Chromium";v="145.0.7632.160"',
             'sec-ch-ua-mobile': '?0',
             'sec-ch-ua-model': '""',
             'sec-ch-ua-platform': '"macOS"',
@@ -167,9 +167,7 @@ export class SyncPostFromPageUseCase {
             'sec-fetch-site': 'same-origin',
             'sec-fetch-user': '?1',
             'upgrade-insecure-requests': '1',
-            'viewport-width': '688',
-            cookie:
-              'sb=s99Qab9MKEYpU6mACBnWxl25; ps_l=1; ps_n=1; vpd=v1%3B844x390x3; datr=umqDaU-x78N6QlY_XU3VyKQJ; pas=61586861332974%3AjqfZIaUUhP%2C100051999244276%3AdM7aobL2qW; ar_debug=1; locale=vi_VN; wl_cbv=v2%3Bclient_version%3A3097%3Btimestamp%3A1771943004; dpr=2; fr=1CEstlqsITGsjuWrv.AWdF8VGqw7h2jDWYIf8wOLuE70EP3tTtTopIW5r9h1iclc_5rP4.BpocAy..AAA.0.0.BpocDB.AWcfOggh1b3dvfCLpe58Hjx4vVA; wd=688x900',
+            'viewport-width': '806',
           },
           body: null,
           method: 'GET',
