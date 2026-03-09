@@ -12,6 +12,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import puppeteer, { Browser } from 'puppeteer';
 import { firstValueFrom } from 'rxjs';
 import { IAutoCommentParams } from './service.i';
+import { TokenStatus } from '@domain/entities/token.entity';
 
 @Injectable()
 export class FacebookService {
@@ -313,6 +314,10 @@ export class FacebookService {
 
       return null;
     } catch (error) {
+      if (error.response?.data?.error?.code === 190) {
+        //check point
+        await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
+      }
       this.logger.error({
         message: 'Lấy uid user lỗi',
         response: error.response?.data,
