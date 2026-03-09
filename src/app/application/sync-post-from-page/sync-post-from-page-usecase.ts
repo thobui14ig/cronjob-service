@@ -1,3 +1,4 @@
+import { getPlan } from '@common/plan';
 import { delay, getHttpAgent } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
@@ -20,7 +21,24 @@ export class SyncPostFromPageUseCase {
   ) {}
 
   async execute() {
-    const res = await this.connection.query(`
+    const users = await this.connection.query(`
+        select u.id, u.plan_id as "planId", count(l.id) as "totalLink" from users u
+        left join links l  on u.id = l.user_id
+        where u.is_active = true and u."level" = 0 and (u.plan_id is not null or  u.plan_id != 0)
+        group by u.id  
+    `);
+
+    const usersValid = [];
+    for (const user of users) {
+      const plan = getPlan(user.planId, user.id);
+      if (user.totalLink >= plan.maxLinks) {
+        continue;
+      }
+      usersValid.push(user.id);
+    }
+
+    const res = await this.connection.query(
+      `
         SELECT
           p.id as id,
           user_id as "userId",
@@ -28,8 +46,11 @@ export class SyncPostFromPageUseCase {
           p.username 
         FROM page p
         join users u on u.id = p.user_id and u.is_active = true
-        where p.is_active = true
-      `);
+        where p.is_active = true and u.id = ANY($1)
+      `,
+      [usersValid],
+    );
+
     // const res = [
     //   {
     //     id: 1,
