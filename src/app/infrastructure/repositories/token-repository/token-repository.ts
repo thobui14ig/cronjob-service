@@ -5,6 +5,7 @@ import {
 } from '@domain/entities/token.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { delay } from 'rxjs';
 import { In, Repository } from 'typeorm';
 
 @Injectable()
@@ -15,12 +16,21 @@ export class TokenRepository {
   ) {}
 
   async getTokenGetInfoActiveFromDb(): Promise<TokenEntity> {
-    return await this.repo.findOne({
+    const tokens = await this.repo.find({
       where: {
         status: In([TokenStatus.ACTIVE]),
         type: TokenHandle.GET_INFO,
       },
     });
+
+    if (tokens.length === 0) {
+      await delay(5000);
+      return this.getTokenGetInfoActiveFromDb();
+    }
+    const randomIndex = Math.floor(Math.random() * tokens?.length);
+    const randomToken = tokens[randomIndex];
+
+    return randomToken;
   }
 
   async getAllTokenActive(): Promise<TokenEntity[]> {
