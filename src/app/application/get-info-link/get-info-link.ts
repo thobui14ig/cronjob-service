@@ -46,7 +46,7 @@ export class GetInfoLinkUseCase {
       const cookies = changeCookiesFb(token.cookie);
 
       const response = await fetch(
-        `https://graph.facebook.com/1798979437737608?access_token=${tokenValue}`,
+        `https://graph.facebook.com/${postId}?access_token=${tokenValue}`,
         {
           headers: {
             accept:
