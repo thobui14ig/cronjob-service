@@ -41,44 +41,37 @@ export class GetInfoLinkUseCase {
     }
 
     try {
-      const httpsAgent = getHttpAgent(proxy);
+      // const httpsAgent = getHttpAgent(proxy);
       const tokenValue = token.tokenValue;
       const cookies = changeCookiesFb(token.cookie);
 
-      const headers = {
-        authority: 'graph.facebook.com',
-        'sec-ch-ua': '" Not A;Brand";v="99", "Chromium";v="99", "Opera";v="85"',
-        'sec-ch-ua-mobile': '?0',
-        'sec-ch-ua-platform': '"Windows"',
-        'upgrade-insecure-requests': '1',
-        'user-agent':
-          'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.212 Safari/537.36',
-        accept:
-          'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
-        'sec-fetch-site': 'none',
-        'sec-fetch-mode': 'navigate',
-        'sec-fetch-user': '?1',
-        'sec-fetch-dest': 'document',
-        'accept-language': 'en-US,en;q=0.9,vi;q=0.8',
-        cookie: formatCookies(cookies),
-      };
-      const response: AxiosResponse<IFacebookResponse, any> =
-        await firstValueFrom(
-          this.httpService.get(
-            `https://graph.facebook.com/${postId}?access_token=${tokenValue}`,
-            {
-              headers,
-              httpsAgent,
-            },
-          ),
-        );
-      const { name: linkName, id: pageId } = response.data.from || {};
-      const {
-        id,
-        message = null,
-        description = null,
-        picture = null,
-      } = response.data;
+      const response = await fetch(
+        `https://graph.facebook.com/1798979437737608?access_token=${tokenValue}`,
+        {
+          headers: {
+            accept:
+              'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+            'accept-language': 'en-US,en;q=0.9',
+            'cache-control': 'max-age=0',
+            priority: 'u=0, i',
+            'sec-ch-ua':
+              '"Not:A-Brand";v="99", "Google Chrome";v="145", "Chromium";v="145"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"macOS"',
+            'sec-fetch-dest': 'document',
+            'sec-fetch-mode': 'navigate',
+            'sec-fetch-site': 'none',
+            'sec-fetch-user': '?1',
+            'upgrade-insecure-requests': '1',
+            cookie: formatCookies(cookies),
+          },
+          body: null,
+          method: 'GET',
+        },
+      );
+      const result = await response.json();
+      const { name: linkName, id: pageId } = result.from || {};
+      const { id, message = null, description = null, picture = null } = result;
 
       return {
         id,
