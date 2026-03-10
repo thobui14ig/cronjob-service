@@ -1,6 +1,7 @@
 import { AutoGenTokenUseCase } from '@application/auto-gen-token/auto-gen-token-usecase';
 import { AutoGetProfileUrlUseCase } from '@application/auto-get-profile-url/auto-get-profile-url-usecase';
 import { AutoLoadResourceUseCase } from '@application/auto-load-resource/auto-load-resource-usecase';
+import { CheckAccountExpiredUseCase } from '@application/check-account-expired/check-account-expired-usecase';
 import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-proxy-block-usecase';
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
 import { GetTotalCountUseCase } from '@application/get-total-count/get-total-count-usecase';
@@ -32,6 +33,7 @@ export class CronjobControler {
     private readonly autoGenTokenUseCase: AutoGenTokenUseCase,
     private readonly getInfoLinkUseCase: GetInfoLinkUseCase,
     private readonly updateUserActiveUseCase: UpdateUserActiveUseCase,
+    private readonly checkAccountExpiredUseCase: CheckAccountExpiredUseCase,
   ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
@@ -100,5 +102,10 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_MINUTE)
   updateUserActive() {
     return this.updateUserActiveUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_10_MINUTES)
+  checkAccountExpired() {
+    return this.checkAccountExpiredUseCase.execute();
   }
 }

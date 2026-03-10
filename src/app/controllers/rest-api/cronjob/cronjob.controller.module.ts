@@ -14,6 +14,7 @@ import { GetTotalCountUseCaseModule } from '@application/get-total-count/get-tot
 import { AutoGenTokenUseCaseModule } from '@application/auto-gen-token/auto-gen-token-usecase.module';
 import { GetInfoLinkUseCaseModule } from '@application/get-info-link/get-info-link-usecase.module';
 import { UpdateUserActiveUseCaseModule } from '@application/update-user-active/update-user-active-usecase.module';
+import { CheckAccountExpiredUseCaseModule } from '@application/check-account-expired/check-account-expired-usecase.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { UpdateUserActiveUseCaseModule } from '@application/update-user-active/u
     AutoGenTokenUseCaseModule,
     GetInfoLinkUseCaseModule,
     UpdateUserActiveUseCaseModule,
+    CheckAccountExpiredUseCaseModule,
   ],
   controllers: [CronjobControler],
 })
