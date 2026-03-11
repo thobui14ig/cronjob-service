@@ -31,7 +31,7 @@ export class SyncPostFromPageUseCase {
     const usersValid = [];
     for (const user of users) {
       const plan = getPlan(user.planId, user.id);
-      if (user.totalLink >= plan.maxLinks) {
+      if (user.totalLink == plan.maxLinks) {
         continue;
       }
       usersValid.push(user.id);
