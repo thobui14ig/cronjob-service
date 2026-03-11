@@ -51,6 +51,8 @@ export class SyncPostFromPageUseCase {
       [usersValid],
     );
 
+    console.log(222222, res);
+
     // const res = [
     //   {
     //     id: 1,
