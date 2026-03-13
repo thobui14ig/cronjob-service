@@ -24,7 +24,7 @@ export class GetUuidUserUseCase {
     try {
       for (const comment of comments) {
         const uid = await this.getUuidUser(comment.userUid);
-        console.log(2222, uid)
+        console.log(2222, uid);
         if (uid) {
           comment.userUid = uid;
           await this.commentRepository.save(comment);
@@ -43,10 +43,37 @@ export class GetUuidUserUseCase {
   async getUuidUser(uuid: string) {
     const uidPublic = await this.facebookService.getUuidUserPublic(uuid);
     if (uidPublic) return uidPublic;
+    const idTraoDoiSub = await this.getUidTraoDoiSub(uuid);
+    if (idTraoDoiSub) return idTraoDoiSub;
     const uidPrivate = await this.facebookService.getUuidUserToken(uuid);
 
     if (uidPrivate) return uidPrivate;
 
     return null;
+  }
+
+  async getUidTraoDoiSub(uid: string) {
+    const res = await fetch('https://id.traodoisub.com/api.php', {
+      headers: {
+        accept: 'application/json, text/javascript, */*; q=0.01',
+        'accept-language': 'en-US,en;q=0.9',
+        'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        priority: 'u=1, i',
+        'sec-ch-ua':
+          '"Not:A-Brand";v="99", "Google Chrome";v="145", "Chromium";v="145"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"macOS"',
+        'sec-fetch-dest': 'empty',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-site': 'same-origin',
+        'x-requested-with': 'XMLHttpRequest',
+        Referer: 'https://id.traodoisub.com/',
+      },
+      body: `link=https://www.facebook.com/${uid}`,
+      method: 'POST',
+    });
+    const result = await res.json();
+
+    return result?.id;
   }
 }
