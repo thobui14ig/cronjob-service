@@ -45,7 +45,6 @@ export class GetInfoLinkUseCase {
     } else {
       token = newToken;
     }
-
     if (!proxy || !token) {
       this.logger.debug({
         message: 'Không còn proxy hoặc token',
@@ -88,14 +87,51 @@ export class GetInfoLinkUseCase {
       const result = await response.json();
       const { name: linkName, id: pageId } = result.from || {};
       const { id, message = null, description = null, picture = null } = result;
+      if (result?.error) {
+        if (
+          result?.error?.code === 100 &&
+          (result.error?.message as string)?.includes(
+            'Unsupported get request. Object with ID',
+          )
+        ) {
+          return {
+            linkType: LinkType.DIE,
+          };
+        }
+        if (
+          result?.error?.code === 10 ||
+          result?.error?.code === 3 ||
+          result?.error?.code === 100
+        ) {
+          return {
+            linkType: LinkType.DIE,
+          };
+        }
+
+        if (result?.error?.code === 190) {
+          //check point
+          await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
+        }
+
+        if (
+          (result?.error?.error?.message as string)?.includes(
+            'Client network socket disconnected before secure TLS connection was established',
+          )
+        ) {
+          await this.proxyRepository.updateProxyDie(proxy);
+        }
+        return {
+          linkType: LinkType.UNDEFINED,
+        };
+      }
 
       return {
         id,
         linkName,
         linkType: LinkType.PUBLIC, //mạc định sẽ là public
         pageId,
-        content: message ?? description,
-        picture,
+        content: message ?? description ?? undefined,
+        picture: picture ?? undefined,
       };
     } catch (error) {
       this.logger.error({

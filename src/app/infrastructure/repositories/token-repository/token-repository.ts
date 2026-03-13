@@ -24,8 +24,9 @@ export class TokenRepository {
     });
 
     if (tokens.length === 0) {
-      await delay(5000);
-      return this.getTokenGetInfoActiveFromDb();
+      // await delay(5000);
+      // return this.getTokenGetInfoActiveFromDb();
+      return null
     }
     const randomIndex = Math.floor(Math.random() * tokens?.length);
     const randomToken = tokens[randomIndex];
