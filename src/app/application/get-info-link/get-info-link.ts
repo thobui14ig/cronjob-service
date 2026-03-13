@@ -1,19 +1,19 @@
-import { HttpService } from '@nestjs/axios';
-import { Injectable, Logger } from '@nestjs/common';
-import { AxiosResponse } from 'axios';
-import { firstValueFrom } from 'rxjs';
-import { IFacebookResponse, IGetInfoLinkResponse } from './get-info-link.i';
-import { LinkType } from '@domain/entities/links.entity';
 import {
   changeCookiesFb,
   formatCookies,
   getHttpAgent,
 } from '@common/utils/helper';
+import { LinkType } from '@domain/entities/links.entity';
+import { PageEntity } from '@domain/entities/page.entity';
 import { TokenStatus } from '@domain/entities/token.entity';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
-import { PageEntity } from '@domain/entities/page.entity';
+import { HttpService } from '@nestjs/axios';
+import { Injectable, Logger } from '@nestjs/common';
+import fetch from 'node-fetch';
+import { firstValueFrom } from 'rxjs';
 import { DataSource } from 'typeorm';
+import { IGetInfoLinkResponse } from './get-info-link.i';
 
 @Injectable()
 export class GetInfoLinkUseCase {
@@ -41,13 +41,14 @@ export class GetInfoLinkUseCase {
     }
 
     try {
-      // const httpsAgent = getHttpAgent(proxy);
+      const httpsAgent = getHttpAgent(proxy);
       const tokenValue = token.tokenValue;
       const cookies = changeCookiesFb(token.cookie);
 
       const response = await fetch(
         `https://graph.facebook.com/${postId}?access_token=${tokenValue}`,
         {
+          agent: httpsAgent,
           headers: {
             accept:
               'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
