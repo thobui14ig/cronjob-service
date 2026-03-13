@@ -5,7 +5,7 @@ import {
 } from '@common/utils/helper';
 import { LinkType } from '@domain/entities/links.entity';
 import { PageEntity } from '@domain/entities/page.entity';
-import { TokenStatus } from '@domain/entities/token.entity';
+import { TokenEntity, TokenStatus } from '@domain/entities/token.entity';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { HttpService } from '@nestjs/axios';
@@ -28,8 +28,23 @@ export class GetInfoLinkUseCase {
   ) {}
 
   async getInfoLink(postId: string): Promise<IGetInfoLinkResponse> | null {
+    let token = null;
     const proxy = await this.proxyRepository.getRandomProxy();
-    const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
+    const newToken = await this.tokenRepository.getTokenGetInfoActiveFromDb();
+
+    if (!newToken) {
+      token = {
+        id: 0,
+        tokenValue:
+          'EAAGNO4a7r2wBQz496eRZBuPcMZCey7NiE0P71gKxlCcxDyrA5Rk1iZBikMmgB2EkdBnLVPZBB0AB2LgbhSZBmDGBMt1se0zsblAC1WXRnMlrsfDHOmqNkyXVpAng82gSochW4s1LF9KAOZAe6AxcCpPv1sMCZAqBBs9aVNq3cobcZAtZBHuVb46lm6MoTa9emScZCzZBAZDZD',
+        tokenValueV1:
+          'EAAGNO4a7r2wBQz496eRZBuPcMZCey7NiE0P71gKxlCcxDyrA5Rk1iZBikMmgB2EkdBnLVPZBB0AB2LgbhSZBmDGBMt1se0zsblAC1WXRnMlrsfDHOmqNkyXVpAng82gSochW4s1LF9KAOZAe6AxcCpPv1sMCZAqBBs9aVNq3cobcZAtZBHuVb46lm6MoTa9emScZCzZBAZDZD',
+        cookie:
+          'sb=s99Qab9MKEYpU6mACBnWxl25;ps_l=1;ps_n=1;vpd=v1%3B844x390x3;pas=61586861332974%3AjqfZIaUUhP%2C100051999244276%3AdM7aobL2qW;wl_cbv=v2%3Bclient_version%3A3097%3Btimestamp%3A1771943004;datr=_V-taTCryfUNiimq-bvEfjlN;wd=1440x900;locale=vi_VN;c_user=100012345991862;fr=1SSf3NLyFZw5paIwd.AWd80o-XLGRKcRrAQswBFoWy_RzGFt8kQkciiz4l3qMIly-hQ68.Bps73U..AAA.0.0.Bps73U.AWdNW9JcKUPCQ1pOWEOobh1L-d0;xs=11%3AOfTqnrYt9Dh_UQ%3A2%3A1773387213%3A-1%3A-1%3A%3AAcxURAf7GSKq_gDq5nQ7GD5ZCLlP7miXzk5C_PAOFA;presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1773387387908%2C%22v%22%3A1%7D;',
+      } as TokenEntity;
+    } else {
+      token = newToken;
+    }
 
     if (!proxy || !token) {
       this.logger.debug({
