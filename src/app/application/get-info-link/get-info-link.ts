@@ -36,11 +36,11 @@ export class GetInfoLinkUseCase {
       token = {
         id: 0,
         tokenValue:
-          'EAAGNO4a7r2wBQ4cEnoOvugllaNkoM66YyWTw3t49HuPpuxHRaFneAH3acbBGZBs1zRY577XtDoujkPhzaVjLZB9lDw1z9JHxZCWtUjcQxZC6TcJY7yNg6Hwog4ekrzO5VSQ5e5ygLPQTqchr51v0ZAOkw3eZAdiQW9dpkDPsWOFTNZAasa3FA02RTqi34qjMBfcMAZDZD',
+          'EAAGNO4a7r2wBQ1YRUUFeAWEkMQt9Nex8ZAJpJUZBTk4RwbZAzI5TTO0YppzPWPv0yOEjgT0WJpl73tLjYatKzw7nYZAqZCws0cwamjWCh4gnpDZBMoKv9ByUOpdBaz4b3E7i7vdmb3NJZBK8zqZCcLvqMXtYs4WIMQrxZCGdtpyS6Vn2seeRTVIlIi0WltLtm3Pl94wZDZD',
         tokenValueV1:
-          'EAAGNO4a7r2wBQ4cEnoOvugllaNkoM66YyWTw3t49HuPpuxHRaFneAH3acbBGZBs1zRY577XtDoujkPhzaVjLZB9lDw1z9JHxZCWtUjcQxZC6TcJY7yNg6Hwog4ekrzO5VSQ5e5ygLPQTqchr51v0ZAOkw3eZAdiQW9dpkDPsWOFTNZAasa3FA02RTqi34qjMBfcMAZDZD',
+          'EAAGNO4a7r2wBQ1YRUUFeAWEkMQt9Nex8ZAJpJUZBTk4RwbZAzI5TTO0YppzPWPv0yOEjgT0WJpl73tLjYatKzw7nYZAqZCws0cwamjWCh4gnpDZBMoKv9ByUOpdBaz4b3E7i7vdmb3NJZBK8zqZCcLvqMXtYs4WIMQrxZCGdtpyS6Vn2seeRTVIlIi0WltLtm3Pl94wZDZD',
         cookie:
-          'sb=s99Qab9MKEYpU6mACBnWxl25;ps_l=1;ps_n=1;vpd=v1%3B844x390x3;pas=61586861332974%3AjqfZIaUUhP%2C100051999244276%3AdM7aobL2qW;wl_cbv=v2%3Bclient_version%3A3097%3Btimestamp%3A1771943004;datr=_V-taTCryfUNiimq-bvEfjlN;locale=vi_VN;rd_challenge=Q_6hBQM5SYYGfem0hKtQLBurHr1LSq0PHcmUOl2O5khu5-IdzXmi86gJ9PeVc3GenyrUvLWcXyG2-GiG70Yk6cMeoiZ1WSjTf-k8pzKCZCrfAgJNSWgJ_PzjZiMoMQ;c_user=100012345991862;fr=1PifiN0RFhWYXiqCt.AWexDQ6L5aDHHDoFm1wey0Gnz85Wway-fi1-RnRgPAfTrEztgww.BptjB-..AAA.0.0.BptjB-.AWdVnzNEVKTBJ7itNt6KPOpDbK8;xs=14%3AtplYQaEsDepBVA%3A2%3A1773547642%3A-1%3A-1%3A%3AAczFZhHvRrdDFNN12c2g775UUbNNq4MzG9QR2kOQnw;presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1773547646802%2C%22v%22%3A1%7D;wd=1440x900;',
+          'sb=s99Qab9MKEYpU6mACBnWxl25; ps_l=1; ps_n=1; vpd=v1%3B844x390x3; pas=61586861332974%3AjqfZIaUUhP%2C100051999244276%3AdM7aobL2qW; wl_cbv=v2%3Bclient_version%3A3097%3Btimestamp%3A1771943004; datr=_V-taTCryfUNiimq-bvEfjlN; locale=vi_VN; c_user=100012345991862; presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1773639625604%2C%22v%22%3A1%7D; fr=18X8aDUfPGQ2UNIZ5.AWdxycq9HBJ7j5ve4C7v56MkGZw0VqwuOjIZw0sefsK2hpAqqVE.Bpt5nb..AAA.0.0.Bpt5nb.AWdmBKRQt6bWlVN2Q-UBkiwXpA4; xs=14%3AtplYQaEsDepBVA%3A2%3A1773547642%3A-1%3A-1%3A%3AAcxUXeg2opVxqqaR8pPnLt-wikvOA7U8Hr-nOpJKzQ; wd=714x900',
       } as TokenEntity;
     } else {
       token = newToken;
