@@ -2,6 +2,7 @@ import {
   changeCookiesFb,
   formatCookies,
   getHttpAgent,
+  getHttpAgentInfo,
 } from '@common/utils/helper';
 import { LinkType } from '@domain/entities/links.entity';
 import { PageEntity } from '@domain/entities/page.entity';
@@ -55,14 +56,14 @@ export class GetInfoLinkUseCase {
     }
 
     try {
-      const httpsAgent = getHttpAgent(proxy);
+      const httpsAgent = getHttpAgentInfo();
       const tokenValue = token.tokenValue;
       const cookies = changeCookiesFb(token.cookie);
 
       const response = await fetch(
         `https://graph.facebook.com/${postId}?access_token=${tokenValue}`,
         {
-          // agent: httpsAgent,
+          agent: httpsAgent,
           headers: {
             accept:
               'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
