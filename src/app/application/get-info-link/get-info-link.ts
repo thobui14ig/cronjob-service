@@ -62,7 +62,7 @@ export class GetInfoLinkUseCase {
       const response = await fetch(
         `https://graph.facebook.com/${postId}?access_token=${tokenValue}`,
         {
-          agent: httpsAgent,
+          // agent: httpsAgent,
           headers: {
             accept:
               'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
@@ -87,6 +87,7 @@ export class GetInfoLinkUseCase {
       const result = await response.json();
       const { name: linkName, id: pageId } = result.from || {};
       const { id, message = null, description = null, picture = null } = result;
+
       if (result?.error) {
         if (
           result?.error?.code === 100 &&
