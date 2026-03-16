@@ -87,7 +87,7 @@ export class GetInfoLinkUseCase {
       const result = await response.json();
       const { name: linkName, id: pageId } = result.from || {};
       const { id, message = null, description = null, picture = null } = result;
-
+      console.log(result)
       if (result?.error) {
         if (
           result?.error?.code === 100 &&
