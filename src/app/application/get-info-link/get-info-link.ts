@@ -37,11 +37,11 @@ export class GetInfoLinkUseCase {
       token = {
         id: 0,
         tokenValue:
-          'EAAGNO4a7r2wBQ6Oid1ggNYB32vM3BbzY35iamZBmmm0kwG4hPm0SPe0thbJenaIqsvZAqwd9ZAwqbBzJ41luSzI41c3UYDIdji8r923AwzPSUCirgiZCHV6OcaFsUjCzy3oGsIZCImFpCk3O5Q7LEh75tLP8LrtV2g5WqQfUdktjhZBkFyepPZAhEVsnZBUOhrScOwZDZD',
+          'EAAGNO4a7r2wBRLDZCU7XmeiWZARf6ph1XfZBw4MMCi2qxoO6nzzGMtFcVEXp8TysjgrSgRXZAyqqdGYZC8pjhx62BADIe72Ay0ZCQP44EdqzZBB4yTlLCsgrZCKZAffj8sZBtlVqmPgKEU0MwMBbyuiTgH1eNTwKffSJzmat9BPBZAzggjz6qWZCLa7A9e02T12q3x1Q6wZDZD',
         tokenValueV1:
-          'EAAGNO4a7r2wBQ6Oid1ggNYB32vM3BbzY35iamZBmmm0kwG4hPm0SPe0thbJenaIqsvZAqwd9ZAwqbBzJ41luSzI41c3UYDIdji8r923AwzPSUCirgiZCHV6OcaFsUjCzy3oGsIZCImFpCk3O5Q7LEh75tLP8LrtV2g5WqQfUdktjhZBkFyepPZAhEVsnZBUOhrScOwZDZD',
+          'EAAGNO4a7r2wBRLDZCU7XmeiWZARf6ph1XfZBw4MMCi2qxoO6nzzGMtFcVEXp8TysjgrSgRXZAyqqdGYZC8pjhx62BADIe72Ay0ZCQP44EdqzZBB4yTlLCsgrZCKZAffj8sZBtlVqmPgKEU0MwMBbyuiTgH1eNTwKffSJzmat9BPBZAzggjz6qWZCLa7A9e02T12q3x1Q6wZDZD',
         cookie:
-          'sb=s99Qab9MKEYpU6mACBnWxl25;ps_l=1;ps_n=1;vpd=v1%3B844x390x3;pas=61586861332974%3AjqfZIaUUhP%2C100051999244276%3AdM7aobL2qW;wl_cbv=v2%3Bclient_version%3A3097%3Btimestamp%3A1771943004;datr=_V-taTCryfUNiimq-bvEfjlN;c_user=100012345991862;xs=14%3AtplYQaEsDepBVA%3A2%3A1773547642%3A-1%3A-1%3A%3AAcw9z1DTlIRjBXhj4WFcwoVdk0LkdGetz-IJDGCwSl0;wd=1440x900;fr=1WoN9RSh2CruLafxu.AWfGZ5kklng9s_bVp0ZzJlROZbgWP4ftfz3D4h89E0GvY9EcbWg.BpvWIn..AAA.0.0.BpvWNs.AWfOtmg8Zhl4Vtpkyt8J4Wr9rx4;presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1774019434658%2C%22v%22%3A1%7D;',
+          'sb=s99Qab9MKEYpU6mACBnWxl25;ps_l=1;ps_n=1;vpd=v1%3B844x390x3;pas=61586861332974%3AjqfZIaUUhP%2C100051999244276%3AdM7aobL2qW;wl_cbv=v2%3Bclient_version%3A3097%3Btimestamp%3A1771943004;datr=_V-taTCryfUNiimq-bvEfjlN;c_user=100012345991862;wd=1440x900;xs=14%3AtplYQaEsDepBVA%3A2%3A1773547642%3A-1%3A-1%3A%3AAczp3aIejeLmh5cK3-jSjb5rgXfFI1vwJT04ZR_CNdw;fr=1LofrsD7VAaHKHTKe.AWejlrGoAjeo-rQ1-7SLbxOhTHd7deCXI2gdKBVdwaRld6IO_Fk.Bpw-oC..AAA.0.0.Bpw-0W.AWeyuv5-uJ76nfDEu57rUNrP7Is;presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1774447888495%2C%22v%22%3A1%7D;',
       } as TokenEntity;
     } else {
       token = newToken;
