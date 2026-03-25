@@ -8,6 +8,7 @@ import { GetTotalCountUseCase } from '@application/get-total-count/get-total-cou
 import { GetUuidUserUseCase } from '@application/get-uuid-user/get-uuid-user-usecase';
 import { ShareLinkExecuteCommentUseCase } from '@application/share-link-execute-comment/share-link-execute-comment.usecase';
 import { SyncNewPostGroupUseCase } from '@application/sync-new-post-group/sync-new-post-group.usecase';
+import { SyncOldCmtUseCase } from '@application/sync-old-cmt/sync-old-cmt-usecase';
 import { SyncPostFromPageUseCase } from '@application/sync-post-from-page/sync-post-from-page-usecase';
 import { UpdateDelayPostAfterDayUseCase } from '@application/update-delay-post-affter-day/update-delay-post-affter-day-usecase';
 import { UpdateInfoLinkUseCase } from '@application/update-info-link/update-info-link-usecase';
@@ -34,6 +35,7 @@ export class CronjobControler {
     private readonly getInfoLinkUseCase: GetInfoLinkUseCase,
     private readonly updateUserActiveUseCase: UpdateUserActiveUseCase,
     private readonly checkAccountExpiredUseCase: CheckAccountExpiredUseCase,
+    private readonly syncOldCmtUseCase: SyncOldCmtUseCase,
   ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
@@ -107,5 +109,10 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_10_MINUTES)
   checkAccountExpired() {
     return this.checkAccountExpiredUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  syncOldCmt() {
+    return this.syncOldCmtUseCase.execute();
   }
 }

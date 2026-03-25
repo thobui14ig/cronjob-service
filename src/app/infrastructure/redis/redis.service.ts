@@ -16,4 +16,8 @@ export class RedisService {
   async SLAVEOF() {
     return await this.redis.call('SLAVEOF', ['NO', 'ONE']);
   }
+
+  get(key: string) {
+    return this.redis.get(key);
+  }
 }

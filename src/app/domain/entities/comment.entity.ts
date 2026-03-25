@@ -8,26 +8,26 @@ export class CommentEntity {
   @Column({ name: 'post_id', type: 'varchar', length: 255 })
   postId: string;
 
-  @Column({ name: 'user_uid', type: 'varchar', length: 255, nullable: true })
+  @Column({ name: 'user_uid' })
   userUid: string;
 
-  @Column({ name: 'username', type: 'varchar', length: 255, nullable: true })
+  @Column({ name: 'username' })
   username: string;
 
   @Column({ name: 'message', type: 'text', nullable: true })
   message: string;
 
   @Column({ name: 'created_at' })
-  timeCreated: Date;
+  createdAt: Date;
 
   @Column({
     name: 'phone_number',
   })
   phoneNumber: string;
 
-  @Column({ name: 'cmt_id', type: 'varchar', length: 255 })
+  @Column({ name: 'cmt_id' })
   cmtId: string;
 
-  @Column({ name: 'link_id', type: 'int' })
+  @Column({ name: 'link_id' })
   linkId: number;
 }

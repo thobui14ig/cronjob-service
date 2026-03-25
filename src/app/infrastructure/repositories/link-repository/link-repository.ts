@@ -114,4 +114,13 @@ export class LinkRepository {
   save(link: DeepPartial<LinkEntity[]>) {
     return this.repo.save(link);
   }
+
+  getAllLinkGetOldCmt() {
+    return this.repo.find({
+      where: {
+        userId: 2,
+        isGetOldComment: false,
+      },
+    });
+  }
 }

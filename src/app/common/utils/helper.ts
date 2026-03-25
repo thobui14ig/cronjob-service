@@ -199,10 +199,8 @@ const delay = (ms: number): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, ms));
 };
 
-const handleDataComment = (response: any) => {
-  const comment =
-    response?.data?.data?.node?.comment_rendering_instance_for_feed_location
-      ?.comments.edges?.[0]?.node;
+const handleDataComment = (comment: any) => {
+  comment = comment?.node;
   if (!comment) return null;
   const commentId = decodeCommentId(comment?.id) ?? comment?.id;
 
@@ -220,14 +218,7 @@ const handleDataComment = (response: any) => {
   let userIdComment = serialized
     ? JSON.parse(serialized).actor_id
     : comment?.author.id;
-  const totalCount =
-    response?.data?.data?.node?.comment_rendering_instance_for_feed_location
-      ?.comments?.total_count;
-  const totalLike =
-    response?.data?.data?.node?.comment_rendering_instance_for_feed_location
-      ?.comments?.count;
   userIdComment = userIdComment;
-
   return {
     commentId,
     userNameComment,
@@ -235,8 +226,6 @@ const handleDataComment = (response: any) => {
     phoneNumber,
     userIdComment,
     commentCreatedAt,
-    totalCount,
-    totalLike,
   };
 };
 

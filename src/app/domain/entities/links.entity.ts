@@ -76,6 +76,9 @@ export class LinkEntity {
   @Column({ name: 'thumbnail' })
   thumbnail: string;
 
+  @Column({ default: false, name: 'is_get_old_comment' })
+  isGetOldComment: boolean;
+
   @CreateDateColumn({
     name: 'created_at',
   })
