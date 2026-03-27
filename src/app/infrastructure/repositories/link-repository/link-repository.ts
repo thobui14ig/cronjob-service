@@ -118,7 +118,7 @@ export class LinkRepository {
   getAllLinkGetOldCmt() {
     return this.repo.find({
       where: {
-        userId: 2,
+        userId: In([2, 19]),
         isGetOldComment: false,
       },
     });
