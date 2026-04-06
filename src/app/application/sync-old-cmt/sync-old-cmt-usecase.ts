@@ -7,9 +7,10 @@ import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import fetch from 'node-fetch';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 
 @Injectable()
 export class SyncOldCmtUseCase {
@@ -23,7 +24,15 @@ export class SyncOldCmtUseCase {
     private httpService: HttpService,
     @InjectRepository(CommentEntity)
     private commentRepo: Repository<CommentEntity>,
+    private connection: DataSource,
   ) {}
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  updateLinkUser19() {
+    return this.connection.query(
+      `update links set is_get_old_comment  = false where user_id=19`,
+    );
+  }
 
   async execute() {
     if (this.isRunning) return;
