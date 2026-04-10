@@ -16,6 +16,7 @@ import { GetInfoLinkUseCaseModule } from '@application/get-info-link/get-info-li
 import { UpdateUserActiveUseCaseModule } from '@application/update-user-active/update-user-active-usecase.module';
 import { CheckAccountExpiredUseCaseModule } from '@application/check-account-expired/check-account-expired-usecase.module';
 import { SyncOldCmtUseCaseModule } from '@application/sync-old-cmt/sync-old-cmt-usecase.module';
+import { HealthCheckVpsUseCaseModule } from '@application/health-check-vps/health-check-vps-usecase.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { SyncOldCmtUseCaseModule } from '@application/sync-old-cmt/sync-old-cmt-
     UpdateUserActiveUseCaseModule,
     CheckAccountExpiredUseCaseModule,
     SyncOldCmtUseCaseModule,
+    HealthCheckVpsUseCaseModule,
   ],
   controllers: [CronjobControler],
 })

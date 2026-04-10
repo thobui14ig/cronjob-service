@@ -6,6 +6,7 @@ import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-pro
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
 import { GetTotalCountUseCase } from '@application/get-total-count/get-total-count-usecase';
 import { GetUuidUserUseCase } from '@application/get-uuid-user/get-uuid-user-usecase';
+import { HealthCheckVpsUsecase } from '@application/health-check-vps/health-check-vps-usecase';
 import { ShareLinkExecuteCommentUseCase } from '@application/share-link-execute-comment/share-link-execute-comment.usecase';
 import { SyncNewPostGroupUseCase } from '@application/sync-new-post-group/sync-new-post-group.usecase';
 import { SyncOldCmtUseCase } from '@application/sync-old-cmt/sync-old-cmt-usecase';
@@ -36,39 +37,40 @@ export class CronjobControler {
     private readonly updateUserActiveUseCase: UpdateUserActiveUseCase,
     private readonly checkAccountExpiredUseCase: CheckAccountExpiredUseCase,
     private readonly syncOldCmtUseCase: SyncOldCmtUseCase,
+    private readonly healthCheckVpsUseCase: HealthCheckVpsUsecase,
   ) {}
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   shareLinkExecuteComment() {
     return this.shareLinkExecuteCommentUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  // @Cron(CronExpression.EVERY_5_SECONDS)
   handleGetProfileUrl() {
     return this.autoGetProfileUrlUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  // @Cron(CronExpression.EVERY_30_SECONDS)
   syncInfoPage() {
     return this.getInfoLinkUseCase.getInfoPage();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   checkProxy() {
     return this.checkProxyBlockUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  // @Cron(CronExpression.EVERY_5_SECONDS)
   async updateUUIDUser() {
     return this.getUuidUserUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   updatePostId() {
     return this.updatePostIdV1UseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   autoLoadResource() {
     return this.autoLoadResourceUseCase.execute();
   }
@@ -77,17 +79,17 @@ export class CronjobControler {
   //   return this.syncNewPostGroupUseCase.execute();
   // }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   updateInfoLink() {
     return this.updateInfoLinkUseCase.execute();
   }
 
-  @Cron('0 0 1 * * *')
+  // @Cron('0 0 1 * * *')
   updateDelayPostAfterDay() {
     return this.updateDelayPostAfterDayUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   syncPostFromPage() {
     return this.syncPostFromPageUseCase.execute();
   }
@@ -96,23 +98,28 @@ export class CronjobControler {
   //   return this.getTotalCountUseCase.execute();
   // }
 
-  @Cron('0 */15 * * * *')
+  // @Cron('0 */15 * * * *')
   autoGenToken() {
     return this.autoGenTokenUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  // @Cron(CronExpression.EVERY_MINUTE)
   updateUserActive() {
     return this.updateUserActiveUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_MINUTES)
+  // @Cron(CronExpression.EVERY_10_MINUTES)
   checkAccountExpired() {
     return this.checkAccountExpiredUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  // @Cron(CronExpression.EVERY_MINUTE)
   syncOldCmt() {
     return this.syncOldCmtUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  healthCheckVps() {
+    return this.healthCheckVpsUseCase.execute();
   }
 }

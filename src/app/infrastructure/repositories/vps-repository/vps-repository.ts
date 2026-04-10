@@ -17,4 +17,16 @@ export class VpsRepository {
       },
     });
   }
+
+  findAll() {
+    return this.repo.find({
+      order: {
+        id: 'DESC',
+      },
+    });
+  }
+
+  update(id: number, dto: Partial<VpsEntity>) {
+    return this.repo.update(id, dto);
+  }
 }
