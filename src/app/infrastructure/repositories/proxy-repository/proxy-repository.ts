@@ -1,5 +1,10 @@
-import { delay } from '@common/utils/helper';
-import { ProxyEntity, ProxyStatus } from '@domain/entities/proxy.entity';
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
+import {
+  ProxyEntity,
+  ProxyStatus,
+  ProxyType,
+} from '@domain/entities/proxy.entity';
+import { RedisService } from '@infrastructure/redis/redis.service';
 import { Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -11,6 +16,7 @@ export class ProxyRepository {
   constructor(
     @InjectRepository(ProxyEntity)
     private repo: Repository<ProxyEntity>,
+    private readonly redisService: RedisService,
   ) {}
 
   getAll() {
@@ -25,11 +31,11 @@ export class ProxyRepository {
     });
   }
 
-  getAllProxyActive() {
+  getAllProxyActive(type: ProxyType) {
     return this.repo.find({
       where: {
         status: ProxyStatus.ACTIVE,
-        // isFbBlock: false,
+        type,
       },
     });
   }
@@ -42,16 +48,19 @@ export class ProxyRepository {
     );
   }
 
-  async getRandomProxy() {
-    const proxies = await this.getAllProxyActive();
-    if (proxies.length === 0) {
-      await delay(5000);
-      return this.getRandomProxy();
+  async getRandomProxy(type: ProxyType, typeResource: LoadResource) {
+    const dataRedis = await this.redisService.get(typeResource);
+    let proxy = null;
+    let proxies = [];
+    if (dataRedis) {
+      proxies = JSON.parse(dataRedis);
+    } else {
+      proxies = await this.getAllProxyActive(type);
     }
     const randomIndex = Math.floor(Math.random() * proxies?.length);
-    const randomProxy = proxies[randomIndex];
+    proxy = proxies[randomIndex];
 
-    return randomProxy;
+    return proxy ?? null;
   }
 
   updateProxyFbBlock(proxy: ProxyEntity) {

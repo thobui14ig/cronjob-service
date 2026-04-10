@@ -1,11 +1,12 @@
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import { getPlan } from '@common/plan';
 import { delay, getHttpAgent } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
+import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable, Logger } from '@nestjs/common';
-import { writeFile } from 'fs/promises';
 import fetch from 'node-fetch';
 import { DataSource } from 'typeorm';
 
@@ -84,7 +85,10 @@ export class SyncPostFromPageUseCase {
       try {
         // const isExist = this.pageIdsRunning.includes(pageId);
         // if (!isExist) break;
-        const proxy = await this.proxyRepository.getRandomProxy();
+        const proxy = await this.proxyRepository.getRandomProxy(
+          ProxyType.GET_PAGE,
+          LoadResource.PROXY_PAGE,
+        );
         // const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
         // if (!token) {
         //   continue;

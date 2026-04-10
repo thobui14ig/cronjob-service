@@ -3,7 +3,7 @@ import {
   formatCookies,
   getHttpAgent,
 } from '@common/utils/helper';
-import { ProxyEntity } from '@domain/entities/proxy.entity';
+import { ProxyEntity, ProxyType } from '@domain/entities/proxy.entity';
 import { CookieRepository } from '@infrastructure/repositories/cookie-repository/cookie-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
@@ -13,6 +13,7 @@ import puppeteer, { Browser } from 'puppeteer';
 import { firstValueFrom } from 'rxjs';
 import { IAutoCommentParams } from './service.i';
 import { TokenStatus } from '@domain/entities/token.entity';
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 
 @Injectable()
 export class FacebookService {
@@ -26,7 +27,10 @@ export class FacebookService {
 
   async getPostIdPublicV1(url: string) {
     try {
-      const proxy = await this.proxyRepository.getRandomProxy();
+      const proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_CMT,
+        LoadResource.PROXY_CMT,
+      );
       const httpsAgent = getHttpAgent(proxy);
 
       const response = await firstValueFrom(
@@ -83,7 +87,10 @@ export class FacebookService {
 
   async getPostIdPrivateV1(url: string) {
     try {
-      const proxy = await this.proxyRepository.getRandomProxy();
+      const proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_CMT,
+        LoadResource.PROXY_CMT,
+      );
       const httpsAgent = getHttpAgent(proxy);
       const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
       if (!token) return null;
@@ -203,7 +210,10 @@ export class FacebookService {
 
   async getUuidUserPublic(uuid: string): Promise<string | null> {
     try {
-      const proxy = await this.proxyRepository.getRandomProxy();
+      const proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_CMT,
+        LoadResource.PROXY_CMT,
+      );
       if (!proxy) {
         return null;
       }
@@ -287,7 +297,10 @@ export class FacebookService {
   }
 
   async getUuidUserToken(uuid: string): Promise<string | null> {
-    const proxy = await this.proxyRepository.getRandomProxy();
+    const proxy = await this.proxyRepository.getRandomProxy(
+      ProxyType.GET_CMT,
+      LoadResource.PROXY_CMT,
+    );
     const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
     if (!proxy || !token) {
       return null;

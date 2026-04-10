@@ -2,6 +2,7 @@ import { LoadResource } from '@application/auto-load-resource/auto-load-resource
 import { delay, getHttpAgent, handleDataComment } from '@common/utils/helper';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { LinkEntity } from '@domain/entities/links.entity';
+import { ProxyType } from '@domain/entities/proxy.entity';
 import { RedisService } from '@infrastructure/redis/redis.service';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
@@ -335,15 +336,10 @@ export class SyncOldCmtUseCase {
   }
 
   protected async getProxyAgent() {
-    const dataRedis = await this.redisService.get(LoadResource.PROXY);
-    let proxy = null;
-    if (dataRedis) {
-      const proxies = JSON.parse(dataRedis);
-      const randomIndex = Math.floor(Math.random() * proxies?.length);
-      proxy = proxies[randomIndex];
-    } else {
-      proxy = await this.proxyRepository.getRandomProxy();
-    }
+    const proxy = await this.proxyRepository.getRandomProxy(
+      ProxyType.GET_CMT,
+      LoadResource.PROXY_CMT,
+    );
 
     if (!proxy) return null;
     const httpsAgent = getHttpAgent(proxy);

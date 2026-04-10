@@ -4,6 +4,7 @@ import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable } from '@nestjs/common';
 import { LoadResource } from './auto-load-resource-usecase.i';
+import { ProxyType } from '@domain/entities/proxy.entity';
 
 @Injectable()
 export class AutoLoadResourceUseCase {
@@ -19,7 +20,9 @@ export class AutoLoadResourceUseCase {
     try {
       if (this.isRunning) return;
       this.isRunning = true;
-      await this.loadProxy();
+      await this.loadProxy(ProxyType.GET_CMT, LoadResource.PROXY_CMT);
+      await this.loadProxy(ProxyType.GET_INFO, LoadResource.PROXY_INFO);
+      await this.loadProxy(ProxyType.GET_PAGE, LoadResource.PROXY_PAGE);
       await this.loadCookie();
       await this.loadToken();
     } catch (error) {
@@ -29,10 +32,10 @@ export class AutoLoadResourceUseCase {
     }
   }
 
-  async loadProxy() {
-    const proxies = await this.proxyRepository.getAllProxyActive();
+  async loadProxy(type: ProxyType, typeResource: LoadResource) {
+    const proxies = await this.proxyRepository.getAllProxyActive(type);
 
-    return this.setRedis(proxies, LoadResource.PROXY);
+    return this.setRedis(proxies, typeResource);
   }
 
   async loadCookie() {

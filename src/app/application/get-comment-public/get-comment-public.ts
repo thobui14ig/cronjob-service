@@ -7,6 +7,8 @@ import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
 import { firstValueFrom } from 'rxjs';
 import { IGetCmtPublicResponse } from './get-comment-public.i';
+import { ProxyType } from '@domain/entities/proxy.entity';
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 
 dayjs.extend(utc);
 
@@ -27,7 +29,10 @@ export class GetCommentPublicUseCase {
     try {
       const headers = getHeaderComment(this.fbUrl);
       const body = getBodyComment(encodedPostId);
-      const proxy = await this.proxyRepository.getRandomProxy();
+      const proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_CMT,
+        LoadResource.PROXY_CMT,
+      );
 
       if (!proxy) return null;
       const httpsAgent = getHttpAgent(proxy);

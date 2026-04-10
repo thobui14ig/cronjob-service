@@ -43,118 +43,118 @@ export class SyncNewPostGroupUseCase {
   }
 
   async crawlPublic(groupId: string) {
-    console.log(groupId);
-    while (true) {
-      try {
-        const isExist = this.groupIdsRunning.includes(groupId);
+    // console.log(groupId);
+    // while (true) {
+    //   try {
+    //     const isExist = this.groupIdsRunning.includes(groupId);
 
-        if (!isExist) break;
-        const proxy = await this.proxyRepository.getRandomProxy();
-        const httpsAgent = getHttpAgent(proxy);
-        const variables = {
-          count: 3, // số bài mỗi lần load tiếp
-          stream_initial_count: 3, // ❗ đừng để 1
-          cursor:
-            'AQHRwHRLBbaDPVSMI6fxTXmpcctYmDTfuLdcBb0YWv7HLmVO5jRPdu9A1iOg9tDpWbhP-gQt4KdHUFrotJZ01Ypg1wwZXl_OvvXhwM6mzBhDpZhcyHv-QOKzcT6F6w44EteR6-5uY01FvL3UBGjAyifK4qeOhFuaaNhaqBcmE9GSI50:eyIwIjoxNzUxMDk3MTUxLCIxIjo3NjgyLCIzIjowLCI0IjoxLCI1IjoyLCI2IjotMX0==', // null lần đầu, sau lấy end_cursor
-          feedLocation: 'GROUP',
-          feedType: 'DISCUSSION',
-          feedbackSource: 0,
-          focusCommentID: null,
-          privacySelectorRenderLocation: 'COMET_STREAM',
-          renderLocation: 'group',
-          scale: 1,
-          sortingSetting: 'CHRONOLOGICAL',
-          useDefaultActor: false,
-          id: groupId,
+    //     if (!isExist) break;
+    //     const proxy = await this.proxyRepository.getRandomProxy();
+    //     const httpsAgent = getHttpAgent(proxy);
+    //     const variables = {
+    //       count: 3, // số bài mỗi lần load tiếp
+    //       stream_initial_count: 3, // ❗ đừng để 1
+    //       cursor:
+    //         'AQHRwHRLBbaDPVSMI6fxTXmpcctYmDTfuLdcBb0YWv7HLmVO5jRPdu9A1iOg9tDpWbhP-gQt4KdHUFrotJZ01Ypg1wwZXl_OvvXhwM6mzBhDpZhcyHv-QOKzcT6F6w44EteR6-5uY01FvL3UBGjAyifK4qeOhFuaaNhaqBcmE9GSI50:eyIwIjoxNzUxMDk3MTUxLCIxIjo3NjgyLCIzIjowLCI0IjoxLCI1IjoyLCI2IjotMX0==', // null lần đầu, sau lấy end_cursor
+    //       feedLocation: 'GROUP',
+    //       feedType: 'DISCUSSION',
+    //       feedbackSource: 0,
+    //       focusCommentID: null,
+    //       privacySelectorRenderLocation: 'COMET_STREAM',
+    //       renderLocation: 'group',
+    //       scale: 1,
+    //       sortingSetting: 'CHRONOLOGICAL',
+    //       useDefaultActor: false,
+    //       id: groupId,
 
-          // các flag internal (giữ nguyên cho giống browser)
-          __relay_internal__pv__GHLShouldChangeAdIdFieldNamerelayprovider:
-            false,
-          __relay_internal__pv__GHLShouldChangeSponsoredDataFieldNamerelayprovider:
-            false,
-          __relay_internal__pv__IsWorkUserrelayprovider: false,
-          __relay_internal__pv__FBReels_deprecate_short_form_video_context_gkrelayprovider:
-            false,
-          __relay_internal__pv__FeedDeepDiveTopicPillThreadViewEnabledrelayprovider:
-            false,
-          __relay_internal__pv__CometImmersivePhotoCanUserDisable3DMotionrelayprovider:
-            false,
-          __relay_internal__pv__WorkCometIsEmployeeGKProviderrelayprovider:
-            false,
-          __relay_internal__pv__IsMergQAPollsrelayprovider: false,
-          __relay_internal__pv__FBReelsMediaFooter_comet_enable_reels_ads_gkrelayprovider:
-            false,
-          __relay_internal__pv__CometUFIReactionsEnableShortNamerelayprovider:
-            false,
-          __relay_internal__pv__CometUFIShareActionMigrationrelayprovider: true,
-          __relay_internal__pv__CometUFI_dedicated_comment_routable_dialog_gkrelayprovider:
-            false,
-          __relay_internal__pv__StoriesArmadilloReplyEnabledrelayprovider:
-            false,
-          __relay_internal__pv__FBReelsIFUTileContent_reelsIFUPlayOnHoverrelayprovider:
-            false,
-        };
+    //       // các flag internal (giữ nguyên cho giống browser)
+    //       __relay_internal__pv__GHLShouldChangeAdIdFieldNamerelayprovider:
+    //         false,
+    //       __relay_internal__pv__GHLShouldChangeSponsoredDataFieldNamerelayprovider:
+    //         false,
+    //       __relay_internal__pv__IsWorkUserrelayprovider: false,
+    //       __relay_internal__pv__FBReels_deprecate_short_form_video_context_gkrelayprovider:
+    //         false,
+    //       __relay_internal__pv__FeedDeepDiveTopicPillThreadViewEnabledrelayprovider:
+    //         false,
+    //       __relay_internal__pv__CometImmersivePhotoCanUserDisable3DMotionrelayprovider:
+    //         false,
+    //       __relay_internal__pv__WorkCometIsEmployeeGKProviderrelayprovider:
+    //         false,
+    //       __relay_internal__pv__IsMergQAPollsrelayprovider: false,
+    //       __relay_internal__pv__FBReelsMediaFooter_comet_enable_reels_ads_gkrelayprovider:
+    //         false,
+    //       __relay_internal__pv__CometUFIReactionsEnableShortNamerelayprovider:
+    //         false,
+    //       __relay_internal__pv__CometUFIShareActionMigrationrelayprovider: true,
+    //       __relay_internal__pv__CometUFI_dedicated_comment_routable_dialog_gkrelayprovider:
+    //         false,
+    //       __relay_internal__pv__StoriesArmadilloReplyEnabledrelayprovider:
+    //         false,
+    //       __relay_internal__pv__FBReelsIFUTileContent_reelsIFUPlayOnHoverrelayprovider:
+    //         false,
+    //     };
 
-        // 2️⃣ Body dạng application/x-www-form-urlencoded
-        const body = new URLSearchParams({
-          av: '0',
-          __user: '0',
-          __a: '1',
-          fb_api_caller_class: 'RelayModern',
-          fb_api_req_friendly_name:
-            'GroupsCometFeedRegularStoriesPaginationQuery',
-          variables: JSON.stringify(variables),
-          server_timestamps: 'true',
-          doc_id: '24452415454343849',
-        }).toString();
+    //     // 2️⃣ Body dạng application/x-www-form-urlencoded
+    //     const body = new URLSearchParams({
+    //       av: '0',
+    //       __user: '0',
+    //       __a: '1',
+    //       fb_api_caller_class: 'RelayModern',
+    //       fb_api_req_friendly_name:
+    //         'GroupsCometFeedRegularStoriesPaginationQuery',
+    //       variables: JSON.stringify(variables),
+    //       server_timestamps: 'true',
+    //       doc_id: '24452415454343849',
+    //     }).toString();
 
-        await fetch(this.fbGraphql, {
-          agent: httpsAgent,
-          headers: {
-            accept: '*/*',
-            'accept-language': 'en-US,en;q=0.9,vi;q=0.8',
-            'content-type': 'application/x-www-form-urlencoded',
-            priority: 'u=1, i',
-            'sec-ch-prefers-color-scheme': 'light',
-            'sec-ch-ua':
-              '"Not)A;Brand";v="8", "Chromium";v="138", "Google Chrome";v="138"',
-            'sec-ch-ua-full-version-list':
-              '"Not)A;Brand";v="8.0.0.0", "Chromium";v="138.0.7204.49", "Google Chrome";v="138.0.7204.49"',
-            'sec-ch-ua-mobile': '?0',
-            'sec-ch-ua-model': '""',
-            'sec-ch-ua-platform': '"Windows"',
-            'sec-ch-ua-platform-version': '"10.0.0"',
-            'sec-fetch-dest': 'empty',
-            'sec-fetch-mode': 'cors',
-            'sec-fetch-site': 'same-origin',
-            'x-asbd-id': '359341',
-            'x-fb-friendly-name':
-              'GroupsCometFeedRegularStoriesPaginationQuery',
-            'x-fb-lsd': 'iNntNFIzuOMNQPY0iO68Cq',
-          },
-          body,
-          method: 'POST',
-        })
-          .then(async (response) => {
-            const text = await response.text();
-            if (typeof text === 'string') {
-              const lines = text.trim().split('\n');
-              const dataJson = JSON.parse(lines[0]);
-              if (dataJson?.errors?.[0]?.code === 1675004) {
-                console.log(dataJson?.errors, proxy);
-                return null;
-              }
-              const posts = this.extractPosts(dataJson);
-              await this.insertLinks(posts);
-            }
-          })
-          .catch((_) => {});
-      } catch (error) {
-        this.logger.error(JSON.stringify(error));
-      } finally {
-        await delay(300000);
-      }
-    }
+    //     await fetch(this.fbGraphql, {
+    //       agent: httpsAgent,
+    //       headers: {
+    //         accept: '*/*',
+    //         'accept-language': 'en-US,en;q=0.9,vi;q=0.8',
+    //         'content-type': 'application/x-www-form-urlencoded',
+    //         priority: 'u=1, i',
+    //         'sec-ch-prefers-color-scheme': 'light',
+    //         'sec-ch-ua':
+    //           '"Not)A;Brand";v="8", "Chromium";v="138", "Google Chrome";v="138"',
+    //         'sec-ch-ua-full-version-list':
+    //           '"Not)A;Brand";v="8.0.0.0", "Chromium";v="138.0.7204.49", "Google Chrome";v="138.0.7204.49"',
+    //         'sec-ch-ua-mobile': '?0',
+    //         'sec-ch-ua-model': '""',
+    //         'sec-ch-ua-platform': '"Windows"',
+    //         'sec-ch-ua-platform-version': '"10.0.0"',
+    //         'sec-fetch-dest': 'empty',
+    //         'sec-fetch-mode': 'cors',
+    //         'sec-fetch-site': 'same-origin',
+    //         'x-asbd-id': '359341',
+    //         'x-fb-friendly-name':
+    //           'GroupsCometFeedRegularStoriesPaginationQuery',
+    //         'x-fb-lsd': 'iNntNFIzuOMNQPY0iO68Cq',
+    //       },
+    //       body,
+    //       method: 'POST',
+    //     })
+    //       .then(async (response) => {
+    //         const text = await response.text();
+    //         if (typeof text === 'string') {
+    //           const lines = text.trim().split('\n');
+    //           const dataJson = JSON.parse(lines[0]);
+    //           if (dataJson?.errors?.[0]?.code === 1675004) {
+    //             console.log(dataJson?.errors, proxy);
+    //             return null;
+    //           }
+    //           const posts = this.extractPosts(dataJson);
+    //           await this.insertLinks(posts);
+    //         }
+    //       })
+    //       .catch((_) => {});
+    //   } catch (error) {
+    //     this.logger.error(JSON.stringify(error));
+    //   } finally {
+    //     await delay(300000);
+    //   }
+    // }
   }
 
   extractPosts(

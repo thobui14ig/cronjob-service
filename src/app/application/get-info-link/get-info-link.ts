@@ -1,11 +1,12 @@
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import {
   changeCookiesFb,
   formatCookies,
   getHttpAgent,
-  getHttpAgentInfo,
 } from '@common/utils/helper';
 import { LinkType } from '@domain/entities/links.entity';
 import { PageEntity } from '@domain/entities/page.entity';
+import { ProxyType } from '@domain/entities/proxy.entity';
 import { TokenEntity, TokenStatus } from '@domain/entities/token.entity';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
@@ -30,7 +31,10 @@ export class GetInfoLinkUseCase {
 
   async getInfoLink(postId: string): Promise<IGetInfoLinkResponse> | null {
     let token = null;
-    const proxy = await this.proxyRepository.getRandomProxy();
+    const proxy = await this.proxyRepository.getRandomProxy(
+      ProxyType.GET_INFO,
+      LoadResource.PROXY_INFO,
+    );
     const newToken = await this.tokenRepository.getTokenGetInfoActiveFromDb();
 
     if (!newToken) {
@@ -56,7 +60,7 @@ export class GetInfoLinkUseCase {
     }
 
     try {
-      const httpsAgent = getHttpAgentInfo();
+      const httpsAgent = getHttpAgent(proxy);
       const tokenValue = token.tokenValue;
       const cookies = changeCookiesFb(token.cookie);
 
@@ -192,7 +196,10 @@ export class GetInfoLinkUseCase {
     try {
       for (const page of pages) {
         try {
-          const proxy = await this.proxyRepository.getRandomProxy();
+          const proxy = await this.proxyRepository.getRandomProxy(
+            ProxyType.GET_INFO,
+            LoadResource.PROXY_INFO,
+          );
           const token =
             await this.tokenRepository.getTokenGetInfoActiveFromDb();
 
