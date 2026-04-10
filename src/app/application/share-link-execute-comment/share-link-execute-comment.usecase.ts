@@ -17,7 +17,16 @@ export class ShareLinkExecuteCommentUseCase {
 
     const postsStarted = await this.linkRepository.getPostStarted();
     console.log(postsStarted.length);
-    if (!postsStarted?.length) return;
+    if (!postsStarted?.length) {
+      for (const vps of vpsLive) {
+        linkVps[vps.port] = [];
+      }
+
+      return await this.redisService.setJson(
+        'share-link:execute-comment',
+        linkVps,
+      );
+    }
 
     const chunkSize = Math.ceil(postsStarted.length / vpsLive.length);
     let stt = 0;

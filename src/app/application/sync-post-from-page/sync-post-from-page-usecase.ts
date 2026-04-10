@@ -61,6 +61,9 @@ export class SyncPostFromPageUseCase {
     //   },
     // ];
     const allPageStart = res.map((item) => item.pageId);
+    if ((allPageStart as any[]).length === 0) {
+      return (this.pageIdsRunning = []);
+    }
 
     const pageIdsRunning = new Set(this.pageIdsRunning);
     const groupIdsShouldStart = allPageStart.filter(
@@ -81,10 +84,8 @@ export class SyncPostFromPageUseCase {
 
   async crawl(pageUsername: string, pageId: string, userId: number) {
     console.log(pageUsername);
-    while (true) {
+    while (this.pageIdsRunning.includes(pageId)) {
       try {
-        // const isExist = this.pageIdsRunning.includes(pageId);
-        // if (!isExist) break;
         const proxy = await this.proxyRepository.getRandomProxy(
           ProxyType.GET_PAGE,
           LoadResource.PROXY_PAGE,
