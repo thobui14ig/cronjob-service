@@ -18,7 +18,7 @@ export class HealthCheckVpsUsecase {
       try {
         try {
           const response = await firstValueFrom(
-            this.httpService.get(`http://localhost:${vps.port}/health-check`),
+            this.httpService.get(`http://${vps.ip}:${vps.port}/health-check`),
           );
           const { status, speed } = response.data;
           vps.status = status ? VpsStatus.Live : VpsStatus.Die;
