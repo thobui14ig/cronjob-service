@@ -45,6 +45,7 @@ export class GetCommentPublicUseCase {
 
       if (response.data?.errors?.[0]?.code === 1675004) {
         await this.proxyRepository.updateProxyFbBlock(proxy);
+        return this.getCmtPublic(postId);
       }
       if (!response?.data?.data?.node) {
         return {
