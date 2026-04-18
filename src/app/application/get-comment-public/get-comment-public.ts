@@ -30,8 +30,8 @@ export class GetCommentPublicUseCase {
       const headers = getHeaderComment(this.fbUrl);
       const body = getBodyComment(encodedPostId);
       const proxy = await this.proxyRepository.getRandomProxy(
-        ProxyType.GET_CMT,
-        LoadResource.PROXY_CMT,
+        ProxyType.GET_INFO,
+        LoadResource.PROXY_INFO,
       );
 
       if (!proxy) return null;
@@ -46,7 +46,6 @@ export class GetCommentPublicUseCase {
       if (response.data?.errors?.[0]?.code === 1675004) {
         await this.proxyRepository.updateProxyFbBlock(proxy);
       }
-
       if (!response?.data?.data?.node) {
         return {
           hasData: false,
