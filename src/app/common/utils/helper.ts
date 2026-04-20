@@ -115,6 +115,7 @@ function extractFacebookId(url: string): string | null {
     /multi_permalinks=(\d+)/, // group multi_permalinks
     /[?&]v=(\d+)/, // watch?v=... & watch/live?v=...
     /groups\/[^\/]+\/permalink\/(\d+)/,
+    /groups\/[^\/]+\/posts\/(\d+)/,
   ];
 
   for (const pattern of patterns) {
