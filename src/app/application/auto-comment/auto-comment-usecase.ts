@@ -1,65 +1,74 @@
 import { delay } from '@common/utils/helper';
-import { FacebookService } from '@infrastructure/services/facebook-service';
-import { IAutoCommentParams } from '@infrastructure/services/service.i';
+import { CommentRepository } from '@infrastructure/repositories/comment-repository/comment-repository';
 import { Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { DataSource } from 'typeorm';
+import fetch from 'node-fetch';
 
 @Injectable()
 export class AutoCommentUseCase {
   isRuning = false;
-  constructor(
-    private readonly facebookService: FacebookService,
-    private readonly connection: DataSource,
-  ) {}
+  constructor(private commentRepository: CommentRepository) {}
 
-  // @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_10_SECONDS)
   async execute() {
     if (this.isRuning) return;
     this.isRuning = true;
-    const posts = await this.getPostAds();
-    for (const element of posts) {
-      const { id, url } = element;
-      try {
-        const arg: IAutoCommentParams = {
-          cookie:
-            'c_user=100051999244276; xs=16:NvEeXf2eekI7lg:2:1770048472:-1:-1; fr=0ln97TTxpHt7EBmqh.AWfdCmUS_7QymHIBCfAHH9lonGB2zylSYkk-Eo3JSJ0_ClMmLD8.BpgMvY..AAA.0.0.BpgMvY.AWdlrP0CJENwN2dZVJNcRMl_zas; datr=p99QaS3UUJvgupGMg5-GDA44',
-          postUrl: url,
-          content: `
-            Bên mình có web:
-            - Lấy comment bài viết realtime
-            - Lấy comment livestream realtime
-            - Lấy comment tiktok realtime
-            - Đặc biệt: Lấy được cả comment ẩn, SDT user, xuất ra excel
-            Phục vụ cho người cần lấy tệp khách hàng chạy ADS, quản lý fanpage.
-            Website: https://thotool.com
-            zl: 0898456907
-          `,
-        };
+    const cmts = await this.commentRepository.getTodayComments();
+    console.log(cmts.length);
+    for (const cmt of cmts) {
+      const { userUid, cmtId } = cmt;
 
-        await this.facebookService.autoComment(arg);
-        await this.updateComment(id);
+      try {
+        const phone = await this.callApi(userUid);
+        console.log(cmtId, phone);
+        if (phone) {
+          cmt.phoneNumber = phone;
+        }
+        cmt.isProcessPhone = true;
+        await this.commentRepository.save(cmt);
       } catch (error) {
       } finally {
-        await delay(60000);
+        await delay(3000);
       }
     }
     this.isRuning = false;
   }
 
-  getPostAds() {
-    return this.connection.query(`
-      SELECT id, post_id as "postId", url, content, is_comment as "isComment"
-      FROM post_ads
-      where is_comment = false
-    `);
-  }
+  async callApi(uid: string) {
+    try {
+      const res = await fetch(
+        `https://fbnumber.com/api/v1/phone/find-info-by-phone?searchPhone=${uid}`,
+        {
+          headers: {
+            accept: 'application/json, text/plain, */*',
+            'accept-language': 'en-US,en;q=0.9',
+            authorization:
+              'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1SWQiOiI2OWU3OTZiZmEwMzVhMGNiMTc2YjhlZGEiLCJzSWQiOiJKbWtyVEdyRGFCQjJTRFRMNE9kLTgiLCJpYXQiOjE3NzY4NjYzMTcsImV4cCI6MTc3NzczMDMxN30.iWcR2i_G0ZzeJ8pha9lGAQYpWh-PJRSXgo18XKgng-4',
+            'if-none-match': 'W/"c9-KCogGoCHEuQukUfQuDdOvQtO7w8"',
+            priority: 'u=1, i',
+            'sec-ch-ua':
+              '"Google Chrome";v="147", "Not.A/Brand";v="8", "Chromium";v="147"',
+            'sec-ch-ua-mobile': '?1',
+            'sec-ch-ua-platform': '"iOS"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-site',
+            Referer: 'https://app.fbnumber.com/',
+          },
+          body: null,
+          method: 'GET',
+        },
+      );
 
-  updateComment(id: number) {
-    return this.connection.query(`
-      UPDATE post_ads
-      SET is_comment = true
-      WHERE id = ${id};
-    `);
+      const result = await res.json();
+      if (result?.status === 'success' && result?.data?.number) {
+        return result?.data?.number;
+      }
+
+      return null;
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
   }
 }

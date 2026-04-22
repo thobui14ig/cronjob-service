@@ -30,4 +30,7 @@ export class CommentEntity {
 
   @Column({ name: 'link_id' })
   linkId: number;
+
+  @Column({ name: 'is_process_phone' })
+  isProcessPhone: boolean;
 }

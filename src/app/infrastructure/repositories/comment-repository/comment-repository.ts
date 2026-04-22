@@ -36,4 +36,22 @@ export class CommentRepository {
       .orWhere('comment.user_uid LIKE :like2', { like2: '%pfbid%' })
       .getMany();
   }
+
+  async getTodayComments() {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
+
+    return this.repo
+      .createQueryBuilder('c')
+      .innerJoin('links', 'l', 'c.link_id = l.id')
+      .innerJoin('users', 'u', 'l.user_id = u.id')
+      .where('c.created_at BETWEEN :start AND :end', { start, end })
+      .andWhere('c.phone_number IS NULL')
+      .andWhere('c.is_process_phone = FALSE')
+      .andWhere('u.is_get_phone = true')
+      .getMany();
+  }
 }
