@@ -1,5 +1,8 @@
-import { delay } from '@common/utils/helper';
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
+import { delay, getHttpAgent } from '@common/utils/helper';
+import { ProxyType } from '@domain/entities/proxy.entity';
 import { CommentRepository } from '@infrastructure/repositories/comment-repository/comment-repository';
+import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import fetch from 'node-fetch';
@@ -7,7 +10,10 @@ import fetch from 'node-fetch';
 @Injectable()
 export class AutoCommentUseCase {
   isRuning = false;
-  constructor(private commentRepository: CommentRepository) {}
+  constructor(
+    private commentRepository: CommentRepository,
+    private proxyRepository: ProxyRepository,
+  ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
   async execute() {
@@ -36,15 +42,20 @@ export class AutoCommentUseCase {
 
   async callApi(uid: string) {
     try {
+      const proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_CMT,
+        LoadResource.PROXY_CMT,
+      );
+      const httpsAgent = getHttpAgent(proxy);
       const res = await fetch(
         `https://fbnumber.com/api/v1/phone/find-info-by-phone?searchPhone=${uid}`,
         {
+          agent: httpsAgent,
           headers: {
             accept: 'application/json, text/plain, */*',
             'accept-language': 'en-US,en;q=0.9',
             authorization:
-              'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1SWQiOiI2OWU3OTZiZmEwMzVhMGNiMTc2YjhlZGEiLCJzSWQiOiJKbWtyVEdyRGFCQjJTRFRMNE9kLTgiLCJpYXQiOjE3NzY4NjYzMTcsImV4cCI6MTc3NzczMDMxN30.iWcR2i_G0ZzeJ8pha9lGAQYpWh-PJRSXgo18XKgng-4',
-            'if-none-match': 'W/"c9-KCogGoCHEuQukUfQuDdOvQtO7w8"',
+              'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1SWQiOiI2OWU3OTZiZmEwMzVhMGNiMTc2YjhlZGEiLCJzSWQiOiJYWExnQjFBMFZOMnFmUkMyVjcwS2kiLCJpYXQiOjE3NzY5NTcyOTAsImV4cCI6MTc3NzgyMTI5MH0.bWvIM4nGqODnJZpMBL7AVINanLOwcqXZcOTgY_dNbEI',
             priority: 'u=1, i',
             'sec-ch-ua':
               '"Google Chrome";v="147", "Not.A/Brand";v="8", "Chromium";v="147"',
