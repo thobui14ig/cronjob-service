@@ -45,7 +45,6 @@ export class SyncOldCmtUseCase {
       for (const link of links) {
         try {
           const res = await this.executeMany(link);
-          console.log(3333, res);
 
           await this.insertComment((res as any).comments, link);
           if ((res as any)?.cursor?.has_next_page) {
