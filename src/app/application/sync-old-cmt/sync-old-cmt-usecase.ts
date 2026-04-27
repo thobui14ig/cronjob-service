@@ -28,12 +28,12 @@ export class SyncOldCmtUseCase {
     private connection: DataSource,
   ) {}
 
-  @Cron(CronExpression.EVERY_MINUTE)
-  updateLinkUser19() {
-    return this.connection.query(
-      `update links set is_get_old_comment  = false where user_id=19`,
-    );
-  }
+  // @Cron(CronExpression.EVERY_MINUTE)
+  // updateLinkUser19() {
+  //   return this.connection.query(
+  //     `update links set is_get_old_comment  = false where user_id=19`,
+  //   );
+  // }
 
   async execute() {
     if (this.isRunning) return;
@@ -41,9 +41,11 @@ export class SyncOldCmtUseCase {
 
     try {
       const links = await this.linkRepository.getAllLinkGetOldCmt();
+      console.log(2222, links.length);
       for (const link of links) {
         try {
           const res = await this.executeMany(link);
+          console.log(3333, res);
 
           await this.insertComment((res as any).comments, link);
           if ((res as any)?.cursor?.has_next_page) {
@@ -67,7 +69,6 @@ export class SyncOldCmtUseCase {
   async run(link: LinkEntity, cursor: string) {
     try {
       const res = await this.executeMany(link, cursor);
-
       await this.insertComment((res as any).comments, link);
       if ((res as any)?.cursor?.has_next_page) {
         await delay(5000);
@@ -138,10 +139,10 @@ export class SyncOldCmtUseCase {
     if (typeof raw === 'string') {
       try {
         const parsed = JSON.parse(raw.trim().split('\n')[0]);
-        edges = getEdges(parsed);
+        edges = getEdges(parsed?.data);
         pageInfo =
-          parsed?.node?.comment_rendering_instance_for_feed_location?.comments
-            ?.page_info;
+          parsed?.data?.node?.comment_rendering_instance_for_feed_location
+            ?.comments?.page_info;
         return Array.isArray(edges)
           ? {
               edges,
@@ -326,7 +327,7 @@ export class SyncOldCmtUseCase {
         credentials: 'include',
       });
     }
-    const result = await res.json();
+    const result = await res.text();
 
     return result;
   }
