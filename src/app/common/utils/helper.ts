@@ -136,6 +136,14 @@ function getHttpAgent(proxy: ProxyEntity) {
   return httpsAgent;
 }
 
+function getHttpAgentCrawlPost() {
+  const proxyArr = '180.93.1.107:1080:umahall946:Thitanh98888'.split(':');
+  const agent = `http://${proxyArr[2]}:${proxyArr[3]}@${proxyArr[0]}:${proxyArr[1]}`;
+  const httpsAgent = new HttpsProxyAgent(agent);
+
+  return httpsAgent;
+}
+
 function getHttpAgentInfo() {
   const proxyArr = 'fb1658.proxyfb.com:22265:4eogx:y1ld4'.split(':');
   const agent = `http://${proxyArr[2]}:${proxyArr[3]}@${proxyArr[0]}:${proxyArr[1]}`;
@@ -259,4 +267,5 @@ export {
   getRandomNumber,
   groupPostsByType,
   getHttpAgentInfo,
+  getHttpAgentCrawlPost,
 };
