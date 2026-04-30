@@ -197,8 +197,8 @@ export class SyncNewPostGroupUseCase {
       const links = posts.map((item) => {
         return {
           linkUrl: `https://www.facebook.com/${item.postId}`,
-          linkName: group.name,
-          content: item.content,
+          // linkName: '',
+          content: '',
           postId: item.postId,
           type: LinkType.PUBLIC,
           status: LinkStatus.Started,
