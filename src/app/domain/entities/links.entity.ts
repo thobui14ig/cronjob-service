@@ -82,8 +82,6 @@ export class LinkEntity {
   @Column({ default: false, name: 'is_get_old_comment' })
   isGetOldComment: boolean;
 
-  @CreateDateColumn({
-    name: 'created_at',
-  })
+  @Column({ name: 'created_at' })
   createdAt: string;
 }

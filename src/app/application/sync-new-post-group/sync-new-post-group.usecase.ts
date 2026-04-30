@@ -142,9 +142,11 @@ export class SyncNewPostGroupUseCase {
               const lines = text.trim().split('\n');
               const dataJson = JSON.parse(lines[0]);
               if (dataJson?.errors?.[0]?.code === 1675004) {
+                console.log(222, dataJson);
                 return null;
               }
               const posts = this.extractPosts(dataJson);
+              console.log(3333, posts);
               await this.insertLinks(posts, group);
             }
           })
