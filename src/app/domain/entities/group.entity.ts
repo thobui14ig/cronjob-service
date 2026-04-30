@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
-@Entity('groups')
+@Entity('group_auto')
 export class GroupEntity {
   @PrimaryGeneratedColumn()
   id: number;
