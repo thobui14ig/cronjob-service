@@ -10,4 +10,7 @@ export class GroupEntity {
 
   @Column({ type: 'text', unique: true, name: 'group_id' })
   groupId: string;
+
+  @Column({ name: 'user_id' })
+  userId: number;
 }

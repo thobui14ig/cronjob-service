@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { delay, getHttpAgentCrawlPost } from '@common/utils/helper';
+import { GroupEntity } from '@domain/entities/group.entity';
+import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { GroupRepository } from '@infrastructure/repositories/group-repository/group.repository';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
@@ -28,25 +30,25 @@ export class SyncNewPostGroupUseCase {
 
   @Cron(CronExpression.EVERY_10_SECONDS)
   async execute() {
-    const allGroupStart = (await this.groupRepository.find()).map(
-      (item) => item.groupId,
-    );
+    const allGroups = await this.groupRepository.find();
+    const allGroupStart = allGroups.map((item) => item.groupId);
     const groupIdsRunning = new Set(this.groupIdsRunning);
     const groupIdsShouldStart = allGroupStart.filter(
       (item) => !groupIdsRunning.has(item),
     );
     this.groupIdsRunning = allGroupStart;
     const postHandle = groupIdsShouldStart.map((groupId) => {
-      return this.crawlPublic(groupId);
+      const group = allGroups.find((item) => item.groupId === groupId);
+      return this.crawlPublic(group);
     });
     return Promise.all([...postHandle]);
   }
 
-  async crawlPublic(groupId: string) {
-    console.log(groupId);
+  async crawlPublic(group: GroupEntity) {
+    console.log(group.groupId);
     while (true) {
       try {
-        const isExist = this.groupIdsRunning.includes(groupId);
+        const isExist = this.groupIdsRunning.includes(group.groupId);
 
         if (!isExist) break;
         const httpsAgent = getHttpAgentCrawlPost();
@@ -64,7 +66,7 @@ export class SyncNewPostGroupUseCase {
           scale: 1,
           sortingSetting: 'CHRONOLOGICAL',
           useDefaultActor: false,
-          id: groupId,
+          id: group.groupId,
 
           // các flag internal (giữ nguyên cho giống browser)
           __relay_internal__pv__GHLShouldChangeAdIdFieldNamerelayprovider:
@@ -143,7 +145,7 @@ export class SyncNewPostGroupUseCase {
                 return null;
               }
               const posts = this.extractPosts(dataJson);
-              await this.insertLinks(posts);
+              await this.insertLinks(posts, group);
             }
           })
           .catch((_) => {});
@@ -161,9 +163,7 @@ export class SyncNewPostGroupUseCase {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
-  extractPosts(
-    dataJson: any,
-  ): { postId: string; createdAt: string; content: string }[] {
+  extractPosts(dataJson: any): { postId: string; content: string }[] {
     return dataJson?.data?.node?.group_feed?.edges.map((item) => {
       const node = item?.node;
       const postId = node?.['post_id'];
@@ -172,36 +172,44 @@ export class SyncNewPostGroupUseCase {
           'message'
         ]?.['story']?.['message']?.['text'];
 
-      const createdAt = dayjs
-        .unix(
-          node?.['comet_sections']?.['timestamp']?.['story']?.['creation_time'],
-        )
-        .utc()
-        .format('YYYY-MM-DD HH:mm:ss');
+      // const createdAt = dayjs
+      //   .unix(
+      //     node?.['comet_sections']?.['timestamp']?.['story']?.['creation_time'],
+      //   )
+      //   .utc()
+      //   .format('YYYY-MM-DD HH:mm:ss');
 
       return {
         postId,
-        createdAt,
         content,
       };
     });
   }
 
-  async insertLinks(posts: { postId: string; content: string }[]) {
-    for (const element of posts) {
-      const { postId, content = '' } = element;
-      if (!postId) continue;
-      try {
-        await this.connection.query(`
-          INSERT INTO post_ads (post_id, url, content, is_comment)
-          VALUES (
-              ${postId},
-              'https://facebook.com/${postId}',
-              '${content}',
-              false
-          );  
-        `);
-      } catch (_) {}
-    }
+  async insertLinks(
+    posts: {
+      postId: string;
+      content: string;
+    }[],
+    group: GroupEntity,
+  ) {
+    try {
+      const links = posts.map((item) => {
+        return {
+          linkUrl: `https://www.facebook.com/${item.postId}`,
+          linkName: group.name,
+          content: item.content,
+          postId: item.postId,
+          type: LinkType.PUBLIC,
+          status: LinkStatus.Started,
+          delayTime: 4,
+          userId: group.userId,
+          isLinkGroup: false,
+          process: true,
+          groupAutoId: group.id,
+        };
+      });
+      return await this.linkRepository.save(links);
+    } catch (_) {}
   }
 }
