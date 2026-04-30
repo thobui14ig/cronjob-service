@@ -163,7 +163,9 @@ export class SyncNewPostGroupUseCase {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
-  extractPosts(dataJson: any): { postId: string; content: string }[] {
+  extractPosts(
+    dataJson: any,
+  ): { postId: string; content: string; createdAt: string }[] {
     return dataJson?.data?.node?.group_feed?.edges.map((item) => {
       const node = item?.node;
       const postId = node?.['post_id'];
@@ -172,16 +174,17 @@ export class SyncNewPostGroupUseCase {
           'message'
         ]?.['story']?.['message']?.['text'];
 
-      // const createdAt = dayjs
-      //   .unix(
-      //     node?.['comet_sections']?.['timestamp']?.['story']?.['creation_time'],
-      //   )
-      //   .utc()
-      //   .format('YYYY-MM-DD HH:mm:ss');
+      const createdAt = dayjs
+        .unix(
+          node?.['comet_sections']?.['timestamp']?.['story']?.['creation_time'],
+        )
+        .utc()
+        .format('YYYY-MM-DD HH:mm:ss');
 
       return {
         postId,
         content,
+        createdAt,
       };
     });
   }
@@ -190,6 +193,7 @@ export class SyncNewPostGroupUseCase {
     posts: {
       postId: string;
       content: string;
+      createdAt: string;
     }[],
     group: GroupEntity,
   ) {
@@ -198,7 +202,7 @@ export class SyncNewPostGroupUseCase {
         return {
           linkUrl: `https://www.facebook.com/${item.postId}`,
           // linkName: '',
-          content: '',
+          // content: '',
           postId: item.postId,
           type: LinkType.PUBLIC,
           status: LinkStatus.Started,
@@ -207,6 +211,7 @@ export class SyncNewPostGroupUseCase {
           isLinkGroup: false,
           process: true,
           groupAutoId: group.id,
+          createdAt: item.createdAt,
         };
       });
       return await this.linkRepository.save(links);
