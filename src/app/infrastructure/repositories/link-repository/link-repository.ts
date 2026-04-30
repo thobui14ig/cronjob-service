@@ -86,14 +86,14 @@ export class LinkRepository {
   }
 
   getAllLinkUpdateInfo() {
-    return this.repo.find({
-      where: {
-        linkName: In(['', null]),
-        content: In(['', null]),
-        isLinkGroup: false,
-        type: Not(In([LinkType.DIE])),
-      },
-    });
+    return this.repo
+      .createQueryBuilder('l')
+      .where('l.isLinkGroup = :isLinkGroup', { isLinkGroup: false })
+      .andWhere('l.type NOT IN (:...types)', { types: [LinkType.DIE] })
+      .andWhere(
+        "(l.linkName IS NULL OR l.linkName = '') AND (l.content IS NULL OR l.content = '')",
+      )
+      .getMany();
   }
 
   getAllLinkProcessTotal() {
