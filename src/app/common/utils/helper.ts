@@ -137,7 +137,7 @@ function getHttpAgent(proxy: ProxyEntity) {
 }
 
 function getHttpAgentCrawlPost() {
-  const proxyArr = '180.93.1.107:1080:umahall946:Thitanh98888'.split(':');
+  const proxyArr = '180.93.2.171:3131:freyaredmon831:Thitanh988888'.split(':');
   const agent = `http://${proxyArr[2]}:${proxyArr[3]}@${proxyArr[0]}:${proxyArr[1]}`;
   const httpsAgent = new HttpsProxyAgent(agent);
 
