@@ -154,7 +154,7 @@ export class SyncNewPostGroupUseCase {
       } catch (error) {
         this.logger.error(JSON.stringify(error));
       } finally {
-        const seconds = this.getRandomDelay(30, 40);
+        const seconds = this.getRandomDelay(50, 60);
 
         await delay(seconds * 1000);
       }
