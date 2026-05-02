@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AutoCommentUseCase } from './auto-comment-usecase';
+import { AutoUpdatePhoneNumberUseCase } from './auto-update-phone-number-usecase';
 import { ServiceModule } from '@infrastructure/services/service.module';
 import { HttpModule } from '@nestjs/axios';
 import { ProxyRepositoryModule } from '@infrastructure/repositories/proxy-repository';
@@ -12,7 +12,7 @@ import { CommentRepositoryModule } from '@infrastructure/repositories/comment-re
     ProxyRepositoryModule,
     CommentRepositoryModule,
   ],
-  providers: [AutoCommentUseCase],
-  exports: [AutoCommentUseCase],
+  providers: [AutoUpdatePhoneNumberUseCase],
+  exports: [AutoUpdatePhoneNumberUseCase],
 })
-export class AutoCommentUseCaseModule {}
+export class AutoUpdatePhoneNumberUseCaseModule {}

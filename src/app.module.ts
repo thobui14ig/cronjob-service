@@ -12,8 +12,8 @@ import { CommentEntity } from '@domain/entities/comment.entity';
 import { GroupEntity } from '@domain/entities/group.entity';
 import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/sync-post-from-page-usecase.module';
 import { PageEntity } from '@domain/entities/page.entity';
-import { AutoCommentUseCaseModule } from '@application/auto-comment/auto-comment-module';
 import { UserEntity } from '@domain/entities/user.entity';
+import { AutoUpdatePhoneNumberUseCaseModule } from '@application/auto-update-phone-number/auto-update-phone-number-usecase-module';
 
 @Module({
   imports: [
@@ -45,8 +45,7 @@ import { UserEntity } from '@domain/entities/user.entity';
     }),
     ScheduleModule.forRoot(),
     RestApiModule,
-    SyncPostFromPageUseCaseModule,
-    AutoCommentUseCaseModule,
+    AutoUpdatePhoneNumberUseCaseModule,
   ],
   controllers: [],
   providers: [],

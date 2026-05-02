@@ -199,9 +199,9 @@ export class SyncNewPostGroupUseCase {
     }[],
     group: GroupEntity,
   ) {
-    try {
-      const links = posts.map((item) => {
-        return {
+    for (const item of posts) {
+      try {
+        const link = {
           linkUrl: `https://www.facebook.com/${item.postId}`,
           // linkName: '',
           // content: '',
@@ -215,8 +215,8 @@ export class SyncNewPostGroupUseCase {
           groupAutoId: group.id,
           createdAt: item.createdAt,
         };
-      });
-      return await this.linkRepository.save(links);
-    } catch (_) {}
+        await this.linkRepository.save([link]);
+      } catch (_) {}
+    }
   }
 }

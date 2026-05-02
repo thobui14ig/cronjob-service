@@ -8,7 +8,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import fetch from 'node-fetch';
 
 @Injectable()
-export class AutoCommentUseCase {
+export class AutoUpdatePhoneNumberUseCase {
   isRuning = false;
   constructor(
     private commentRepository: CommentRepository,
