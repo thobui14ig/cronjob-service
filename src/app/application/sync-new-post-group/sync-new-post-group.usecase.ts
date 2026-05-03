@@ -10,7 +10,6 @@ import { GroupRepository } from '@infrastructure/repositories/group-repository/g
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { Injectable, Logger } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
 import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
 import fetch from 'node-fetch';
@@ -32,7 +31,6 @@ export class SyncNewPostGroupUseCase {
 
   private readonly logger = new Logger(SyncNewPostGroupUseCase.name);
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
   async execute() {
     const allGroups = await this.groupRepository.find();
     const allGroupStart = allGroups.map((item) => item.groupId);

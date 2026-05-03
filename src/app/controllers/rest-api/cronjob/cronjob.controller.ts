@@ -4,7 +4,6 @@ import { AutoLoadResourceUseCase } from '@application/auto-load-resource/auto-lo
 import { CheckAccountExpiredUseCase } from '@application/check-account-expired/check-account-expired-usecase';
 import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-proxy-block-usecase';
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
-import { GetTotalCountUseCase } from '@application/get-total-count/get-total-count-usecase';
 import { GetUuidUserUseCase } from '@application/get-uuid-user/get-uuid-user-usecase';
 import { HealthCheckVpsUsecase } from '@application/health-check-vps/health-check-vps-usecase';
 import { ShareLinkExecuteCommentUseCase } from '@application/share-link-execute-comment/share-link-execute-comment.usecase';
@@ -31,7 +30,6 @@ export class CronjobControler {
     private readonly updateInfoLinkUseCase: UpdateInfoLinkUseCase,
     private readonly updateDelayPostAfterDayUseCase: UpdateDelayPostAfterDayUseCase,
     private readonly syncPostFromPageUseCase: SyncPostFromPageUseCase,
-    private readonly getTotalCountUseCase: GetTotalCountUseCase,
     private readonly autoGenTokenUseCase: AutoGenTokenUseCase,
     private readonly getInfoLinkUseCase: GetInfoLinkUseCase,
     private readonly updateUserActiveUseCase: UpdateUserActiveUseCase,
@@ -75,9 +73,10 @@ export class CronjobControler {
     return this.autoLoadResourceUseCase.execute();
   }
 
-  // syncNewPostGroup() {
-  //   return this.syncNewPostGroupUseCase.execute();
-  // }
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  syncNewPostGroup() {
+    return this.syncNewPostGroupUseCase.execute();
+  }
 
   @Cron(CronExpression.EVERY_10_SECONDS)
   updateInfoLink() {
@@ -93,10 +92,6 @@ export class CronjobControler {
   syncPostFromPage() {
     return this.syncPostFromPageUseCase.execute();
   }
-
-  // processTotal() {
-  //   return this.getTotalCountUseCase.execute();
-  // }
 
   @Cron('0 */15 * * * *')
   autoGenToken() {
