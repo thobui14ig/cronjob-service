@@ -255,6 +255,10 @@ function groupPostsByType(links: LinkEntity[]) {
   );
 }
 
+function getRandomDelay(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
 export {
   extractPhoneNumber,
   extractFacebookId,
@@ -268,4 +272,5 @@ export {
   groupPostsByType,
   getHttpAgentInfo,
   getHttpAgentCrawlPost,
+  getRandomDelay,
 };

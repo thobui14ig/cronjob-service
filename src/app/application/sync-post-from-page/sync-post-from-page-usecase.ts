@@ -1,6 +1,6 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import { getPlan } from '@common/plan';
-import { delay, getHttpAgent } from '@common/utils/helper';
+import { delay, getHttpAgent, getRandomDelay } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
@@ -197,7 +197,8 @@ export class SyncPostFromPageUseCase {
       } catch (error) {
         this.logger.error(JSON.stringify(error));
       } finally {
-        await delay(30000);
+        const seconds = getRandomDelay(30, 40);
+        await delay(seconds * 1000);
       }
     }
   }

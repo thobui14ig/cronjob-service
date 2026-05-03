@@ -1,5 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { delay, getHttpAgentCrawlPost } from '@common/utils/helper';
+import {
+  delay,
+  getHttpAgentCrawlPost,
+  getRandomDelay,
+} from '@common/utils/helper';
 import { GroupEntity } from '@domain/entities/group.entity';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { GroupRepository } from '@infrastructure/repositories/group-repository/group.repository';
@@ -154,15 +158,11 @@ export class SyncNewPostGroupUseCase {
       } catch (error) {
         this.logger.error(JSON.stringify(error));
       } finally {
-        const seconds = this.getRandomDelay(50, 60);
+        const seconds = getRandomDelay(50, 60);
 
         await delay(seconds * 1000);
       }
     }
-  }
-
-  getRandomDelay(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
   extractPosts(
