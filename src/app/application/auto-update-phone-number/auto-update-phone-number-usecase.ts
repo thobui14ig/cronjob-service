@@ -20,7 +20,7 @@ export class AutoUpdatePhoneNumberUseCase {
     if (this.isRuning) return;
     this.isRuning = true;
     const cmts = await this.commentRepository.getTodayComments();
-    console.log(cmts.length);
+    console.log('cmt', cmts.length);
     for (const cmt of cmts) {
       const { userUid, cmtId } = cmt;
 
@@ -55,7 +55,7 @@ export class AutoUpdatePhoneNumberUseCase {
             accept: 'application/json, text/plain, */*',
             'accept-language': 'en-US,en;q=0.9',
             authorization:
-              'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1SWQiOiI2OWU3OTZiZmEwMzVhMGNiMTc2YjhlZGEiLCJzSWQiOiJYWExnQjFBMFZOMnFmUkMyVjcwS2kiLCJpYXQiOjE3NzY5NTcyOTAsImV4cCI6MTc3NzgyMTI5MH0.bWvIM4nGqODnJZpMBL7AVINanLOwcqXZcOTgY_dNbEI',
+              'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1SWQiOiI2OWU3OTZiZmEwMzVhMGNiMTc2YjhlZGEiLCJzSWQiOiIyZVJLblhnMnF4RmV6V0lKME9iOHciLCJpYXQiOjE3Nzc4MjM5OTYsImV4cCI6MTc3ODY4Nzk5Nn0.563nivF-L_0wfIm0hN_1KgnDxFwDFm983U3NVerGMSM',
             priority: 'u=1, i',
             'sec-ch-ua':
               '"Google Chrome";v="147", "Not.A/Brand";v="8", "Chromium";v="147"',
