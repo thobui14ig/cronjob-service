@@ -17,6 +17,7 @@ import { UpdateUserActiveUseCaseModule } from '@application/update-user-active/u
 import { CheckAccountExpiredUseCaseModule } from '@application/check-account-expired/check-account-expired-usecase.module';
 import { SyncOldCmtUseCaseModule } from '@application/sync-old-cmt/sync-old-cmt-usecase.module';
 import { HealthCheckVpsUseCaseModule } from '@application/health-check-vps/health-check-vps-usecase.module';
+import { AutoUpdatePhoneNumberUseCaseModule } from '@application/auto-update-phone-number/auto-update-phone-number-usecase-module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { HealthCheckVpsUseCaseModule } from '@application/health-check-vps/healt
     CheckAccountExpiredUseCaseModule,
     SyncOldCmtUseCaseModule,
     HealthCheckVpsUseCaseModule,
+    AutoUpdatePhoneNumberUseCaseModule,
   ],
   controllers: [CronjobControler],
 })

@@ -21,6 +21,16 @@ export class CommentRepository {
     return this.repo.save(comment);
   }
 
+  upsert(comments: CommentEntity[]) {
+    return this.repo
+      .createQueryBuilder()
+      .insert()
+      .into('comments')
+      .values(comments)
+      .onConflict(`("link_id", "cmt_id") DO NOTHING`)
+      .execute();
+  }
+
   findOne(id: number) {
     return this.repo.findOne({
       where: {

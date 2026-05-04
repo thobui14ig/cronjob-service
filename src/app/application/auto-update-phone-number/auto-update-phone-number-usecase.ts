@@ -4,7 +4,6 @@ import { ProxyType } from '@domain/entities/proxy.entity';
 import { CommentRepository } from '@infrastructure/repositories/comment-repository/comment-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { Injectable } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
 import fetch from 'node-fetch';
 
 @Injectable()
@@ -15,7 +14,6 @@ export class AutoUpdatePhoneNumberUseCase {
     private proxyRepository: ProxyRepository,
   ) {}
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
   async execute() {
     if (this.isRuning) return;
     this.isRuning = true;
@@ -33,6 +31,7 @@ export class AutoUpdatePhoneNumberUseCase {
         cmt.isProcessPhone = true;
         await this.commentRepository.save(cmt);
       } catch (error) {
+        console.log("Loi lay sdt")
       } finally {
         await delay(3000);
       }
