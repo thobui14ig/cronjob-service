@@ -4,7 +4,9 @@ import { ProxyType } from '@domain/entities/proxy.entity';
 import { CommentRepository } from '@infrastructure/repositories/comment-repository/comment-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { Injectable } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import fetch from 'node-fetch';
+import { DataSource } from 'typeorm';
 
 @Injectable()
 export class AutoUpdatePhoneNumberUseCase {
@@ -12,6 +14,7 @@ export class AutoUpdatePhoneNumberUseCase {
   constructor(
     private commentRepository: CommentRepository,
     private proxyRepository: ProxyRepository,
+    private connection: DataSource,
   ) {}
 
   async execute() {
@@ -31,7 +34,7 @@ export class AutoUpdatePhoneNumberUseCase {
         cmt.isProcessPhone = true;
         await this.commentRepository.save(cmt);
       } catch (error) {
-        console.log("Loi lay sdt")
+        console.log('Loi lay sdt');
       } finally {
         await delay(3000);
       }
@@ -80,5 +83,15 @@ export class AutoUpdatePhoneNumberUseCase {
       console.log(error);
       return null;
     }
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  upsertUsersFacebook() {
+    return this.connection.query(`
+        INSERT INTO users_facebook (uid, phone_number, username)
+        SELECT c.user_uid, c.phone_number, c.username
+        FROM comments c
+        WHERE c.phone_number IS NOT NULL
+      ON CONFLICT (uid) DO NOTHING`);
   }
 }
