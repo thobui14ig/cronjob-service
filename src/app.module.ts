@@ -13,6 +13,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { RestApiModule } from './app/controllers/rest-api/rest-api.module';
+import { BullModule } from '@nestjs/bull';
 
 @Module({
   imports: [
@@ -41,6 +42,15 @@ import { RestApiModule } from './app/controllers/rest-api/rest-api.module';
           UserEntity,
         ],
       }),
+    }),
+    BullModule.forRootAsync({
+      useFactory: async (configService: ConfigService) => ({
+        redis: {
+          host: configService.get('REDIS_HOST', 'localhost'),
+          port: configService.get('REDIS_PORT', 6379),
+        },
+      }),
+      inject: [ConfigService],
     }),
     ScheduleModule.forRoot(),
     RestApiModule,
