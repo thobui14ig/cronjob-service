@@ -1,3 +1,4 @@
+import { delay } from '@common/utils/helper';
 import { CommentRepository } from '@infrastructure/repositories/comment-repository/comment-repository';
 import { FacebookService } from '@infrastructure/services/facebook-service';
 import { Injectable, Logger } from '@nestjs/common';
@@ -14,6 +15,7 @@ export class GetUuidUserUseCase {
   async execute() {
     if (this.isRunning) return;
     this.isRunning = true;
+
     const comments = await this.commentRepository.getCommentCrawlUuid();
 
     if (!comments.length) {
@@ -21,14 +23,34 @@ export class GetUuidUserUseCase {
       return;
     }
 
+    const BATCH_SIZE = 5;
+
     try {
-      for (const comment of comments) {
-        const uid = await this.getUuidUser(comment.userUid);
-        console.log(2222, uid);
-        if (uid) {
-          comment.userUid = uid;
-          await this.commentRepository.save(comment);
-        }
+      for (let i = 0; i < comments.length; i += BATCH_SIZE) {
+        const batch = comments.slice(i, i + BATCH_SIZE);
+
+        await Promise.all(
+          batch.map(async (comment) => {
+            try {
+              const uid = await this.getUuidUser(comment.userUid);
+              console.log(2222, uid);
+
+              if (uid) {
+                comment.userUid = uid;
+                await this.commentRepository.save(comment);
+              }
+            } catch (err) {
+              this.logger.error({
+                message: 'Lỗi xử lý 1 comment',
+                userUid: comment.userUid,
+                error: err.message,
+              });
+            }
+          }),
+        );
+
+        // nếu cần delay giữa các batch (tránh bị rate limit)
+        await delay(500);
       }
     } catch (error) {
       this.logger.error({
