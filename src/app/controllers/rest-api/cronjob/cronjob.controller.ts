@@ -110,10 +110,10 @@ export class CronjobControler {
     return this.checkAccountExpiredUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
-  syncOldCmt() {
-    return this.syncOldCmtUseCase.execute();
-  }
+  // @Cron(CronExpression.EVERY_MINUTE)
+  // syncOldCmt() {
+  //   return this.syncOldCmtUseCase.execute();
+  // }
 
   @Cron(CronExpression.EVERY_10_SECONDS)
   healthCheckVps() {
