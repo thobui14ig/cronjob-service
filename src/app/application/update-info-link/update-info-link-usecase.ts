@@ -33,7 +33,7 @@ export class UpdateInfoLinkUseCase {
             const input: any = {
               id: link.id,
               content: info.content,
-              linkName: info.linkName ?? 'Ẩn danh',
+              linkName: info.linkName,
               thumbnail: info.picture,
             };
 
