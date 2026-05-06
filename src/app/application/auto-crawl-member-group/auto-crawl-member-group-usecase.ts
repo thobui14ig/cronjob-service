@@ -16,7 +16,7 @@ export class AutoCrawlMemberGroupUseCase {
     private httpService: HttpService,
   ) {}
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   async execute() {
     if (this.isRuning) return;
     this.isRuning = true;
