@@ -44,6 +44,7 @@ export class AutoCrawlMemberGroupUseCase {
   async run(pageFb) {
     const browser = await puppeteer.launch({
       headless: true,
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -55,8 +56,6 @@ export class AutoCrawlMemberGroupUseCase {
     });
 
     const page = await browser.newPage();
-
-    await page.goto('https://www.facebook.com/', { waitUntil: 'networkidle2' });
 
     await page.setCookie(
       {
@@ -124,7 +123,9 @@ export class AutoCrawlMemberGroupUseCase {
       },
     );
 
-    await page.reload({ waitUntil: 'networkidle2' });
+    await page.goto('https://www.facebook.com/', {
+      waitUntil: 'domcontentloaded',
+    });
 
     // 👉 trạng thái
     let lastApiTime = Date.now();
@@ -158,7 +159,8 @@ export class AutoCrawlMemberGroupUseCase {
     });
 
     await page.goto(`https://www.facebook.com/groups/895042912225491/members`, {
-      waitUntil: 'networkidle2',
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
     });
 
     while (true) {

@@ -27,7 +27,7 @@ RUN apk add --no-cache \
   ca-certificates \
   ttf-freefont
 
-ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 
 # chỉ copy thứ cần để chạy
 COPY --from=builder /app/package*.json ./
