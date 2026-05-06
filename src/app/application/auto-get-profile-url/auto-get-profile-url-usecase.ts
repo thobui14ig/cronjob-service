@@ -1,6 +1,6 @@
 import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
-import { extractFacebookId } from '@common/utils/helper';
+import { delay, extractFacebookId } from '@common/utils/helper';
 import { LinkType } from '@domain/entities/links.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { FacebookService } from '@infrastructure/services/facebook-service';
@@ -8,7 +8,6 @@ import { Injectable, Logger } from '@nestjs/common';
 
 const MAX_RETRY_GET_INFO = 5;
 const RETRY_DELAY_MS = 300;
-const DEFAULT_DELAY_TIME = 10;
 
 @Injectable()
 export class AutoGetProfileUrlUseCase {
@@ -67,8 +66,9 @@ export class AutoGetProfileUrlUseCase {
 
   private async handleLink(link: any): Promise<void> {
     try {
-      const profile = await this.resolveProfile(link.linkUrl);
-      if (profile?.type == LinkType.DIE) {
+      const profile = await this.resolveProfileWithRetry(link.linkUrl, 3);
+
+      if (profile?.type === LinkType.DIE) {
         await this.markDie(link);
         return;
       }
@@ -95,6 +95,7 @@ export class AutoGetProfileUrlUseCase {
         `[AutoGetProfileUrlUseCase] handleLink error (linkId=${link.id})`,
         error.message,
       );
+
       if (
         error.message.includes('duplicate key value violates unique constraint')
       ) {
@@ -102,6 +103,27 @@ export class AutoGetProfileUrlUseCase {
         await this.linkRepository.deleteLinkById(link.id);
       }
     }
+  }
+
+  private async resolveProfileWithRetry(
+    url: string,
+    maxRetry = 3,
+  ): Promise<any> {
+    let lastProfile = null;
+
+    for (let i = 0; i < maxRetry; i++) {
+      const profile = await this.resolveProfile(url);
+      lastProfile = profile;
+
+      if (profile?.type !== LinkType.DIE) {
+        return profile; // OK thì return luôn
+      }
+
+      console.log(`Retry resolveProfile lần ${i + 1}`);
+      await delay(1000); // tránh spam (1s)
+    }
+
+    return lastProfile; // vẫn DIE sau 3 lần
   }
 
   async resolveProfile(url: string) {
