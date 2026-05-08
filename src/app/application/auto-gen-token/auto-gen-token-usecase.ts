@@ -54,6 +54,14 @@ const accFbs = [
     uid: '61588464817992',
     password: 'malik23',
   },
+  {
+    uid: '61587210916026',
+    password: 'hoangbair158h',
+  },
+  {
+    uid: '61587843470050',
+    password: 'chunieko651',
+  },
 ];
 
 @Injectable()
