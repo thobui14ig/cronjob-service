@@ -19,7 +19,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         type: configService.get<string>('REDIS_TYPE', 'single') as 'single',
         options: {
           host: configService.get<string>('REDIS_HOST', 'localhost'),
-          port: Number(configService.get<string>('REDIS_PORT', '6379')),
+          port: Number(configService.get<string>('REDIS_PORT', '2002')),
         } as RedisOptions,
       }),
     }),
