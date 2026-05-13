@@ -18,8 +18,14 @@ export class CookieEntity {
   @Column({ name: 'created_by' })
   createdBy: number;
 
-  @Column({ name: 'token', type: 'varchar', length: 255 })
-  token: string;
+  @Column({ name: 'fb_id' })
+  fbId: string;
+
+  @Column({ name: 'fb_dtsg' })
+  fbDtsg: string;
+
+  @Column({ name: 'jazoest' })
+  jazoest: string;
 
   @Column({ type: 'enum', enum: CookieStatus, default: CookieStatus.ACTIVE })
   status: CookieStatus;
