@@ -30,7 +30,7 @@ export class LinkRepository {
 
   getPostStarted(): Promise<LinkEntity[]> {
     return this.conenction.query(`
-      SELECT 
+     SELECT 
               link.id,
               link.post_id AS "postId",
               link.post_id_v1 AS "postIdV1", 
@@ -50,6 +50,7 @@ export class LinkRepository {
                 link.page_id IS NULL 
                 OR (link.page_id IS NOT NULL AND page.is_active = true)
               )
+              and (link.type = 'public' or link.type ='private' and link.user_id=2)
       `);
   }
 
