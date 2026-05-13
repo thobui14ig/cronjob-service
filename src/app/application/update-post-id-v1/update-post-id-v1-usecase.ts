@@ -53,8 +53,8 @@ export class UpdatePostIdV1UseCase {
       case LinkType.PUBLIC:
         return this.facebookService.getPostIdPublicV1(link.linkUrl);
 
-      // case LinkType.PRIVATE:
-      //   return this.facebookService.getPostIdPrivateV1(link.linkUrl);
+      case LinkType.PRIVATE:
+        return this.facebookService.getPostIdPrivateV1(link.linkUrl);
 
       default:
         return Promise.resolve(null);
