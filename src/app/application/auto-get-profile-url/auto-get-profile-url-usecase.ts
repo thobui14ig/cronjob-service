@@ -127,7 +127,10 @@ export class AutoGetProfileUrlUseCase {
   }
 
   async resolveProfile(url: string) {
-    const postId = extractFacebookId(url);
+    let postId = extractFacebookId(url);
+    if (url.includes('share')) {
+      postId = await this.getIdForLinkShare();
+    }
 
     if (!postId) {
       this.logger.error({
@@ -151,6 +154,39 @@ export class AutoGetProfileUrlUseCase {
       content: info.content,
       pageId: info.pageId,
     };
+  }
+
+  async getIdForLinkShare() {
+    try {
+      const res = await fetch('https://id.traodoisub.com/api.php', {
+        headers: {
+          accept: '*/*',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded',
+          priority: 'u=1, i',
+          'sec-ch-ua':
+            '"Chromium";v="148", "Google Chrome";v="148", "Not/A)Brand";v="99"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"macOS"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          Referer: 'https://id.traodoisub.com/',
+        },
+        body: 'link=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fr%2F14dPZtpUPqs%2F%3Fmibextid%3DwwXIfr',
+        method: 'POST',
+      });
+
+      const result = await res.json();
+
+      if (result?.success == 200) {
+        return result?.post_id
+      }
+      return null
+    } catch (error) {
+      return null
+    }
+
   }
 
   private async retryGetLinkInfo(postId: string) {
