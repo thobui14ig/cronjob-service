@@ -36,7 +36,7 @@ export class AutoUpdatePhoneNumberUseCase {
       } catch (error) {
         console.log('Loi lay sdt');
       } finally {
-        await delay(3000);
+        await delay(1200);
       }
     }
     this.isRuning = false;
