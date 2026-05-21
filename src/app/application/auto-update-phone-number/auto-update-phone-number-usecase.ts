@@ -57,8 +57,7 @@ export class AutoUpdatePhoneNumberUseCase {
             accept: 'application/json, text/plain, */*',
             'accept-language': 'en-US,en;q=0.9',
             authorization:
-              'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1SWQiOiI2OWU3OTZiZmEwMzVhMGNiMTc2YjhlZGEiLCJzSWQiOiJsc1NkamRUdm1VX1lOWExaY1MwNGsiLCJpYXQiOjE3Nzg3NTcwNjksImV4cCI6MTc3OTYyMTA2OX0.BvQh8RyvrQUHCWnw72ZnlSEGiI-fM_MnVPwr7DnsygU',
-
+              'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1SWQiOiI2OWU3OTZiZmEwMzVhMGNiMTc2YjhlZGEiLCJzSWQiOiJiRlRhbnZQYzhEVzEyQ092LU9VMHUiLCJpYXQiOjE3NzkzNzI3ODAsImV4cCI6MTc4MDIzNjc4MH0.vKZnGOsDZ5Ts-upOJ7VKMumTPeAf3MLidS_x8sknlck',
             priority: 'u=1, i',
             'sec-ch-ua':
               '"Google Chrome";v="147", "Not.A/Brand";v="8", "Chromium";v="147"',
