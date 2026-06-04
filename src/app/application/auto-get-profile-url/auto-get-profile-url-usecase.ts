@@ -129,7 +129,7 @@ export class AutoGetProfileUrlUseCase {
   async resolveProfile(url: string) {
     let postId = extractFacebookId(url);
     if (url.includes('share')) {
-      postId = await this.getIdForLinkShare();
+      postId = await this.getIdForLinkShare(url);
     }
 
     if (!postId) {
@@ -156,7 +156,7 @@ export class AutoGetProfileUrlUseCase {
     };
   }
 
-  async getIdForLinkShare() {
+  async getIdForLinkShare(url: string) {
     try {
       const res = await fetch('https://id.traodoisub.com/api.php', {
         headers: {
@@ -173,7 +173,7 @@ export class AutoGetProfileUrlUseCase {
           'sec-fetch-site': 'same-origin',
           Referer: 'https://id.traodoisub.com/',
         },
-        body: 'link=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fr%2F14dPZtpUPqs%2F%3Fmibextid%3DwwXIfr',
+        body: `link=${url}`,
         method: 'POST',
       });
 
