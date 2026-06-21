@@ -203,10 +203,19 @@ export class SyncPostFromPageUseCase {
     }
   }
 
-  extractAssociatedVideoId(text) {
-    const match = text.match(
+  extractAssociatedVideoId(text: string) {
+    // Ưu tiên live_video_for_comet_live_ring.id
+    let match = text.match(
       /"live_video_for_comet_live_ring"\s*:\s*\{[^}]*"id"\s*:\s*"(\d+)"/,
     );
+
+    if (match) {
+      return match[1];
+    }
+
+    // Fallback sang videoId
+    match = text.match(/"videoId"\s*:\s*"(\d+)"/);
+
     return match ? match[1] : null;
   }
 
