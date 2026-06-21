@@ -40,47 +40,47 @@ export class CronjobControler {
     private readonly autoUpdatePhoneNumberUseCase: AutoUpdatePhoneNumberUseCase,
   ) {}
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   shareLinkExecuteComment() {
     return this.shareLinkExecuteCommentUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  // @Cron(CronExpression.EVERY_5_SECONDS)
   handleGetProfileUrl() {
     return this.autoGetProfileUrlUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  // @Cron(CronExpression.EVERY_30_SECONDS)
   syncInfoPage() {
     return this.getInfoLinkUseCase.getInfoPage();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   checkProxy() {
     return this.checkProxyBlockUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  // @Cron(CronExpression.EVERY_5_SECONDS)
   async updateUUIDUser() {
     return this.getUuidUserUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   updatePostId() {
     return this.updatePostIdV1UseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   autoLoadResource() {
     return this.autoLoadResourceUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   syncNewPostGroup() {
     return this.syncNewPostGroupUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   updateInfoLink() {
     return this.updateInfoLinkUseCase.execute();
   }
@@ -100,27 +100,22 @@ export class CronjobControler {
     return this.autoGenTokenUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  // @Cron(CronExpression.EVERY_MINUTE)
   updateUserActive() {
     return this.updateUserActiveUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_MINUTES)
+  // @Cron(CronExpression.EVERY_10_MINUTES)
   checkAccountExpired() {
     return this.checkAccountExpiredUseCase.execute();
   }
 
-  // @Cron(CronExpression.EVERY_MINUTE)
-  // syncOldCmt() {
-  //   return this.syncOldCmtUseCase.execute();
-  // }
-
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   healthCheckVps() {
     return this.healthCheckVpsUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   updatePhoneNumber() {
     return this.autoUpdatePhoneNumberUseCase.execute();
   }
