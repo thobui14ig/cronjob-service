@@ -34,9 +34,9 @@ export class AutoUpdatePhoneNumberUseCase {
         cmt.isProcessPhone = true;
         await this.commentRepository.save(cmt);
       } catch (error) {
-        console.log('Loi lay sdt');
+        console.log('Loi lay sdt', error);
       } finally {
-        await delay(1200);
+        await delay(500);
       }
     }
     this.isRuning = false;
