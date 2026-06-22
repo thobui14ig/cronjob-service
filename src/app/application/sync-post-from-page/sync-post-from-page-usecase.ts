@@ -47,7 +47,7 @@ export class SyncPostFromPageUseCase {
           p.username 
         FROM page p
         join users u on u.id = p.user_id and u.is_active = true
-        where p.is_active = true and u.id = ANY($1)
+        where p.is_active = true and u.id = ANY($1) and p.username is not null
       `,
       [usersValid],
     );
