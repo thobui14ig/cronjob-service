@@ -1,5 +1,5 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
-import { delay, getHttpAgent } from '@common/utils/helper';
+import { delay, getHttpAgent, getRandomDelay } from '@common/utils/helper';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { CommentRepository } from '@infrastructure/repositories/comment-repository/comment-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
@@ -40,7 +40,8 @@ export class AutoUpdatePhoneNumberUseCase {
       } catch (error) {
         console.log('Loi lay sdt', error);
       } finally {
-        await delay(500);
+        const ms = getRandomDelay(500, 700);
+        await delay(ms);
       }
     }
     this.isRuning = false;
