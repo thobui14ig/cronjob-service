@@ -31,6 +31,10 @@ export class AutoUpdatePhoneNumberUseCase {
           console.log('Rate limit');
           continue;
         }
+        if (phone === 'error') {
+          console.log('Errorrr');
+          continue;
+        }
         console.log(cmtId, phone);
         if (phone) {
           cmt.phoneNumber = phone;
@@ -89,7 +93,7 @@ export class AutoUpdatePhoneNumberUseCase {
       return null;
     } catch (error) {
       console.log(error);
-      return null;
+      return 'error';
     }
   }
 
