@@ -27,6 +27,10 @@ export class AutoUpdatePhoneNumberUseCase {
 
       try {
         const phone = await this.callApi(userUid);
+        if (phone === 429) {
+          console.log('Rate limit');
+          continue;
+        }
         console.log(cmtId, phone);
         if (phone) {
           cmt.phoneNumber = phone;
@@ -76,6 +80,9 @@ export class AutoUpdatePhoneNumberUseCase {
       const result = await res.json();
       if (result?.status === 'success' && result?.data?.number) {
         return result?.data?.number;
+      }
+      if (result?.status === 'error' && result?.code === '429') {
+        return 429;
       }
 
       return null;
