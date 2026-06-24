@@ -115,13 +115,13 @@ export class CronjobControler {
     return this.healthCheckVpsUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
-  updatePhoneNumber() {
-    return this.autoUpdatePhoneNumberUseCase.execute();
-  }
-
   // @Cron(CronExpression.EVERY_10_SECONDS)
-  // syncOldCmt() {
-  //   return this.syncOldCmtUseCase.execute();
+  // updatePhoneNumber() {
+  //   return this.autoUpdatePhoneNumberUseCase.execute();
   // }
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  syncOldCmt() {
+    return this.syncOldCmtUseCase.execute();
+  }
 }
