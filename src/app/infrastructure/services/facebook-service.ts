@@ -327,7 +327,10 @@ export class FacebookService {
 
       return null;
     } catch (error) {
-      if (error.response?.data?.error?.code === 190) {
+      if (
+        error.response?.data?.error?.code === 190 ||
+        error.response?.data?.error?.code === 459
+      ) {
         //check point
         await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
       }

@@ -248,7 +248,7 @@ export class GetInfoLinkUseCase {
             update page set username = '${username}' where id = ${page.id}
           `);
         } catch (error) {
-          console.log(error);
+          console.log('Loi lay info page:', error?.response?.data);
         }
       }
     } catch (error) {
