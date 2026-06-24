@@ -3,6 +3,8 @@ import { Process, Processor } from '@nestjs/bull';
 import { Job } from 'bull';
 import { KEY_HANDLE_QUEUE, KEY_QUEUE } from '../queue.i';
 import { CommentRepository } from '@infrastructure/repositories/comment-repository/comment-repository';
+import { LinkEntity } from '@domain/entities/links.entity';
+import { SyncOldCmtUseCase } from '@application/sync-old-cmt/sync-old-cmt-usecase';
 
 @Processor(KEY_QUEUE.COMMENT)
 export class CommentConsumer {
@@ -65,5 +67,27 @@ export class CommentConsumer {
         this.flushing = false;
       }
     }
+  }
+
+  @Process({
+    name: KEY_HANDLE_QUEUE.SYNC_OLD_CMT,
+    concurrency: 5,
+  })
+  syncOldCmt(job: Job<LinkEntity>) {
+    console.log(job.data);
+  }
+}
+
+@Processor(KEY_QUEUE.SYNC_OLD_CMT)
+export class SyncOldCommentConsumer {
+  constructor(private syncOldCmtUseCase: SyncOldCmtUseCase) {}
+  @Process({
+    name: KEY_HANDLE_QUEUE.SYNC_OLD_CMT,
+    concurrency: 5,
+  })
+  syncOldCmt(job: Job<LinkEntity>) {
+    const link = job.data;
+
+    return this.syncOldCmtUseCase.handleQueue(link);
   }
 }

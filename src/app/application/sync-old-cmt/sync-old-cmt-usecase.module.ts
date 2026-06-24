@@ -5,6 +5,8 @@ import { HttpModule } from '@nestjs/axios';
 import { LinkRepositoryModule } from '@infrastructure/repositories/link-repository';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CommentEntity } from '@domain/entities/comment.entity';
+import { BullModule } from '@nestjs/bull';
+import { KEY_QUEUE } from '@infrastructure/queue/queue.i';
 
 @Module({
   imports: [
@@ -12,6 +14,9 @@ import { CommentEntity } from '@domain/entities/comment.entity';
     HttpModule,
     LinkRepositoryModule,
     TypeOrmModule.forFeature([CommentEntity]),
+    BullModule.registerQueue({
+      name: KEY_QUEUE.SYNC_OLD_CMT,
+    }),
   ],
   providers: [SyncOldCmtUseCase],
   exports: [SyncOldCmtUseCase],

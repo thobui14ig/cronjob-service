@@ -8,10 +8,12 @@ import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Queue } from 'bull';
 import fetch from 'node-fetch';
 import { DataSource, Repository } from 'typeorm';
+import { InjectQueue } from '@nestjs/bull';
+import { KEY_HANDLE_QUEUE, KEY_QUEUE } from '@infrastructure/queue/queue.i';
 
 @Injectable()
 export class SyncOldCmtUseCase {
@@ -26,42 +28,57 @@ export class SyncOldCmtUseCase {
     @InjectRepository(CommentEntity)
     private commentRepo: Repository<CommentEntity>,
     private connection: DataSource,
+    @InjectQueue(KEY_QUEUE.SYNC_OLD_CMT) private queue: Queue,
   ) {}
-
-  // @Cron(CronExpression.EVERY_MINUTE)
-  // updateLinkUser19() {
-  //   return this.connection.query(
-  //     `update links set is_get_old_comment  = false where user_id=19`,
-  //   );
-  // }
 
   async execute() {
     if (this.isRunning) return;
+
+    const waiting = await this.queue.getWaiting();
+    const active = await this.queue.getActive();
+    const delayed = await this.queue.getDelayed();
+
+    const hasJobs =
+      waiting.length > 0 || active.length > 0 || delayed.length > 0;
+    if (hasJobs) return;
+
     this.isRunning = true;
 
     try {
       const links = await this.linkRepository.getAllLinkGetOldCmt();
-      console.log(2222, links.length);
+      console.log('Chờ cũ xử lý', links.length);
       for (const link of links) {
-        try {
-          const res = await this.executeMany(link);
-
-          await this.insertComment((res as any).comments, link);
-          if ((res as any)?.cursor?.has_next_page) {
-            await this.run(link, (res as any)?.cursor?.end_cursor);
-          } else {
-            await this.linkRepository.update(link.id, {
-              isGetOldComment: true,
-            });
-          }
-        } catch (error) {
-        } finally {
-          await delay(5000);
-        }
+        await this.queue.add(KEY_HANDLE_QUEUE.SYNC_OLD_CMT, link, {
+          jobId: `sync-old-cmt:${link.id}`,
+          removeOnComplete: true,
+          removeOnFail: true,
+          attempts: 3,
+        });
       }
     } catch (error) {
     } finally {
       this.isRunning = false;
+    }
+  }
+
+  async handleQueue(link: LinkEntity) {
+    try {
+      console.log('handle', link.id);
+      const res = await this.executeMany(link);
+
+      (res as any)?.comments &&
+        (await this.insertComment((res as any).comments, link));
+      if ((res as any)?.cursor?.has_next_page) {
+        await this.run(link, (res as any)?.cursor?.end_cursor);
+      } else {
+        await this.linkRepository.update(link.id, {
+          isGetOldComment: true,
+        });
+      }
+    } catch (error) {
+    } finally {
+      console.log('xonggggggg', link.id);
+      await delay(5000);
     }
   }
 

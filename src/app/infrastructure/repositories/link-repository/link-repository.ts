@@ -5,7 +5,19 @@ import {
 } from '@domain/entities/links.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, DeepPartial, In, IsNull, Not, Repository } from 'typeorm';
+import {
+  DataSource,
+  DeepPartial,
+  In,
+  IsNull,
+  MoreThanOrEqual,
+  Not,
+  Repository,
+} from 'typeorm';
+import * as dayjs from 'dayjs';
+import * as utc from 'dayjs/plugin/utc';
+
+dayjs.extend(utc);
 
 @Injectable()
 export class LinkRepository {
@@ -116,11 +128,15 @@ export class LinkRepository {
     return this.repo.save(link);
   }
 
-  getAllLinkGetOldCmt() {
+  async getAllLinkGetOldCmt() {
+    const currentDay = dayjs().utc().format('YYYY-MM-DD 00:00:00');
+
     return this.repo.find({
       where: {
-        userId: In([2, 19]),
+        userId: In([67, 68, 79, 71]),
         isGetOldComment: false,
+        createdAt: MoreThanOrEqual(currentDay) as any,
+        type: In([LinkType.PUBLIC])
       },
     });
   }
