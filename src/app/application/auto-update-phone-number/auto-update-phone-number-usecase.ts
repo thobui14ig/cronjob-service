@@ -35,7 +35,7 @@ export class AutoUpdatePhoneNumberUseCase {
           console.log('Errorrr');
           continue;
         }
-        console.log(cmtId, phone);
+        console.log(userUid, phone);
         if (phone) {
           cmt.phoneNumber = phone;
         }
