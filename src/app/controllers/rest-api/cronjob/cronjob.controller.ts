@@ -120,8 +120,8 @@ export class CronjobControler {
     return this.autoUpdatePhoneNumberUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
-  syncOldCmt() {
-    return this.syncOldCmtUseCase.execute();
-  }
+  // @Cron(CronExpression.EVERY_10_SECONDS)
+  // syncOldCmt() {
+  //   return this.syncOldCmtUseCase.execute();
+  // }
 }
