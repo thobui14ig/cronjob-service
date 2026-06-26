@@ -1,5 +1,4 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
-import { getPlan } from '@common/plan';
 import { delay, getHttpAgent, getRandomDelay } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
@@ -23,16 +22,15 @@ export class SyncPostFromPageUseCase {
 
   async execute() {
     const users = await this.connection.query(`
-        select u.id, u.plan_id as "planId", count(l.id) as "totalLink" from users u
+        select u.id, u.plan_id as "planId", count(l.id) as "totalLink", u.total_link as "maxLink" from users u
         left join links l  on u.id = l.user_id
         where u.is_active = true and u."level" = 0 and (u.plan_id is not null or  u.plan_id != 0)
-        group by u.id  
+        group by u.id   
     `);
 
     const usersValid = [];
     for (const user of users) {
-      const plan = getPlan(user.planId, user.id);
-      if (user.totalLink >= plan.maxLinks) {
+      if (user.totalLink >= user.maxLink) {
         continue;
       }
       usersValid.push(user.id);

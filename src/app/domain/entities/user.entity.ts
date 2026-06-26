@@ -38,4 +38,7 @@ export class UserEntity {
 
   @Column({ name: 'plan_id' })
   planId: number;
+
+  @Column({ name: 'total_link' })
+  totalLink: number;
 }

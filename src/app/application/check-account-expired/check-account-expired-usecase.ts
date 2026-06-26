@@ -1,4 +1,3 @@
-import { getPlan } from '@common/plan';
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import * as dayjs from 'dayjs';
@@ -30,15 +29,14 @@ export class CheckAccountExpiredUseCase {
 
     try {
       const users = await this.connection.query(`
-            select u.id, u.plan_id as "planId", count(l.id) as "totalLink" from users u
+            select u.id, u.plan_id as "planId", count(l.id) as "totalLink", u.total_link as "maxLink" from users u
             left join links l  on u.id = l.user_id
             where u.is_active = true and u."level" = 0 and (u.plan_id is not null or  u.plan_id != 0)
             group by u.id  
         `);
 
       for (const user of users) {
-        const plan = getPlan(user.planId, user.id);
-        if (user.totalLink == plan.maxLinks) {
+        if (user.totalLink == user.maxLink) {
           //add maxlink notification
           const now = dayjs().utc().format('YYYY-MM-DD');
 

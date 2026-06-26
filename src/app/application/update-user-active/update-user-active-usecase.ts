@@ -18,7 +18,12 @@ export class UpdateUserActiveUseCase {
       const { id, expiredAt } = user;
 
       if (expiredAt && now.isAfter(dayjs.utc(expiredAt))) {
-        await this.userRepository.save({ id, isActive: false, planId: null });
+        await this.userRepository.save({
+          id,
+          isActive: false,
+          planId: null,
+          totalLink: 0,
+        });
       }
     }
   }
