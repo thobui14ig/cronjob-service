@@ -4,4 +4,5 @@ export enum LoadResource {
   PROXY_INFO = 'proxy-info',
   PROXY_PAGE = 'proxy-page',
   TOKEN = 'token-active',
+  FB_NUMBER = 'fb-number-active',
 }

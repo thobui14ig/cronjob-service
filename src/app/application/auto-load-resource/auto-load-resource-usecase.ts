@@ -5,6 +5,7 @@ import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable } from '@nestjs/common';
 import { LoadResource } from './auto-load-resource-usecase.i';
 import { ProxyType } from '@domain/entities/proxy.entity';
+import { DataSource } from 'typeorm';
 
 @Injectable()
 export class AutoLoadResourceUseCase {
@@ -14,6 +15,7 @@ export class AutoLoadResourceUseCase {
     private readonly tokenRepository: TokenRepository,
     private readonly cookieRepository: CookieRepository,
     private readonly redisService: RedisService,
+    private readonly connection: DataSource,
   ) {}
 
   async execute() {
@@ -25,6 +27,7 @@ export class AutoLoadResourceUseCase {
       await this.loadProxy(ProxyType.GET_PAGE, LoadResource.PROXY_PAGE);
       await this.loadCookie();
       await this.loadToken();
+      await this.loadFbNumber();
     } catch (error) {
       console.log(error.message);
     } finally {
@@ -48,6 +51,13 @@ export class AutoLoadResourceUseCase {
     const proxies = await this.tokenRepository.getAllTokenActive();
 
     return this.setRedis(proxies, LoadResource.TOKEN);
+  }
+
+  async loadFbNumber() {
+    const fbNumbers = await this.connection.query(`
+      select * from fb_number
+    `);
+    return this.setRedis(fbNumbers, LoadResource.FB_NUMBER);
   }
 
   setRedis(data: any, key: string) {
