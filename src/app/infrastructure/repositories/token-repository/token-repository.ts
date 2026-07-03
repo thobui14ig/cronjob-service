@@ -54,4 +54,13 @@ export class TokenRepository {
   deleteAll() {
     return this.repo.deleteAll();
   }
+
+  getAllTokenLive() {
+    return this.repo.count({
+      where: {
+        status: In([TokenStatus.ACTIVE]),
+        type: TokenHandle.GET_INFO,
+      },
+    });
+  }
 }

@@ -2,7 +2,6 @@ import { delay } from '@common/utils/helper';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
 import puppeteer from 'puppeteer';
 import { DataSource } from 'typeorm';
 

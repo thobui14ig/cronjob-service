@@ -1,7 +1,7 @@
 import { AutoGenTokenUseCase } from '@application/auto-gen-token/auto-gen-token-usecase';
 import { AutoGetProfileUrlUseCase } from '@application/auto-get-profile-url/auto-get-profile-url-usecase';
 import { AutoLoadResourceUseCase } from '@application/auto-load-resource/auto-load-resource-usecase';
-import { AutoUpdatePhoneNumberUseCase } from '@application/auto-update-phone-number/auto-update-phone-number-usecase';
+import { AutoGetResourcePhoneNumberUseCase } from '@application/auto-get-resource-phone-number/auto-get-resource-phone-number-usecase';
 import { CheckAccountExpiredUseCase } from '@application/check-account-expired/check-account-expired-usecase';
 import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-proxy-block-usecase';
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
@@ -37,7 +37,7 @@ export class CronjobControler {
     private readonly checkAccountExpiredUseCase: CheckAccountExpiredUseCase,
     private readonly syncOldCmtUseCase: SyncOldCmtUseCase,
     private readonly healthCheckVpsUseCase: HealthCheckVpsUsecase,
-    private readonly autoUpdatePhoneNumberUseCase: AutoUpdatePhoneNumberUseCase,
+    private readonly autoGetResourcePhoneNumberUseCase: AutoGetResourcePhoneNumberUseCase,
   ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
@@ -115,14 +115,13 @@ export class CronjobControler {
     return this.healthCheckVpsUseCase.execute();
   }
 
-  // @Cron(CronExpression.EVERY_10_SECONDS)
-  // updatePhoneNumber() {
-  //   return this.autoUpdatePhoneNumberUseCase.execute();
-  // }
-
-
   @Cron(CronExpression.EVERY_10_SECONDS)
   syncOldCmt() {
     return this.syncOldCmtUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  autoByResource() {
+    return this.autoGetResourcePhoneNumberUseCase.execute();
   }
 }
