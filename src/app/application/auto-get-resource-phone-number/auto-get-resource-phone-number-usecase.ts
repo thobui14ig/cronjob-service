@@ -39,7 +39,6 @@ export class AutoGetResourcePhoneNumberUseCase {
           };
           listTokens.push(input);
         }
-        console.log('listTokens', listTokens);
         return this.tokenRepository.save(listTokens);
       }
     }
