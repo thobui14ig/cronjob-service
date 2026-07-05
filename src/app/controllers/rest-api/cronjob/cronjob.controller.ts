@@ -15,7 +15,7 @@ import { UpdateDelayPostAfterDayUseCase } from '@application/update-delay-post-a
 import { UpdateInfoLinkUseCase } from '@application/update-info-link/update-info-link-usecase';
 import { UpdatePostIdV1UseCase } from '@application/update-post-id-v1/update-post-id-v1-usecase';
 import { UpdateUserActiveUseCase } from '@application/update-user-active/update-user-active-usecase';
-import { Controller } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Controller()
@@ -123,5 +123,18 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_10_SECONDS)
   autoByResource() {
     return this.autoGetResourcePhoneNumberUseCase.execute();
+  }
+
+  @Get('restart')
+  restart() {
+    console.log('Restart service...');
+
+    setTimeout(() => {
+      process.exit(1);
+    }, 1000);
+
+    return {
+      message: 'Service is restarting...',
+    };
   }
 }
