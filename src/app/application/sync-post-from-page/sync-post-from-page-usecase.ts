@@ -27,6 +27,10 @@ export class SyncPostFromPageUseCase {
         where u.is_active = true and u."level" = 0 and (u.plan_id is not null or  u.plan_id != 0)
         group by u.id   
     `);
+    console.log(
+      22222222222,
+      users.map((item) => item.id),
+    );
 
     const usersValid = [];
     for (const user of users) {
