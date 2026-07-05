@@ -27,14 +27,10 @@ export class SyncPostFromPageUseCase {
         where u.is_active = true and u."level" = 0 and (u.plan_id is not null or  u.plan_id != 0)
         group by u.id   
     `);
-    console.log(
-      22222222222,
-      users.map((item) => item.id),
-    );
 
     const usersValid = [];
     for (const user of users) {
-      if (user.totalLink >= user.maxLink) {
+      if (Number(user.totalLink) >= Number(user.maxLink)) {
         continue;
       }
       usersValid.push(user.id);
@@ -62,7 +58,7 @@ export class SyncPostFromPageUseCase {
     //     username: '100063482233256',
     //   },
     // ];
-    const allPageStart = res.map((item) => item.pageId);
+    const allPageStart = res.map((item) => `${item.pageId}:${item.userId}`);
     if ((allPageStart as any[]).length === 0) {
       return (this.pageIdsRunning = []);
     }
@@ -73,20 +69,20 @@ export class SyncPostFromPageUseCase {
     );
     this.pageIdsRunning = allPageStart;
 
-    const postHandle = groupIdsShouldStart.flatMap((pageId) => {
-      const pages = res.filter((item) => item.pageId == pageId);
-
-      return pages.map((page) =>
-        this.crawl(page.username, pageId, page.userId),
-      );
-    });
+    const postHandle = res
+      .filter((page) => {
+        const key = `${page.pageId}:${page.userId}`;
+        return groupIdsShouldStart.includes(key);
+      })
+      .map((page) => this.crawl(page.username, page.pageId, page.userId));
 
     return Promise.all(postHandle);
   }
 
   async crawl(pageUsername: string, pageId: string, userId: number) {
     // console.log(pageUsername, pageId);
-    while (this.pageIdsRunning.includes(pageId)) {
+    const key = `${pageId}:${userId}`;
+    while (this.pageIdsRunning.includes(key)) {
       try {
         const proxy = await this.proxyRepository.getRandomProxy(
           ProxyType.GET_PAGE,
