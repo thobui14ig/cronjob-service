@@ -70,13 +70,4 @@ export class ProxyRepository {
   updateProxyActive(proxy: ProxyEntity) {
     return this.repo.update(proxy.id, { status: ProxyStatus.ACTIVE });
   }
-
-  updateProxyDie(proxy: ProxyEntity) {
-    return this.repo.update(proxy.id, { status: ProxyStatus.IN_ACTIVE });
-  }
-
-  save(proxy: ProxyEntity) {
-    const { id, ...props } = proxy;
-    return this.repo.update(id, { ...props });
-  }
 }

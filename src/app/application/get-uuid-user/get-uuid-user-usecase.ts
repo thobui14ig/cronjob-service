@@ -33,7 +33,6 @@ export class GetUuidUserUseCase {
           batch.map(async (comment) => {
             try {
               const uid = await this.getUuidUser(comment.userUid);
-              console.log(2222, uid);
 
               if (uid) {
                 comment.userUid = uid;
