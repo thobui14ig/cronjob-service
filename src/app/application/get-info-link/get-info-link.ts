@@ -30,27 +30,14 @@ export class GetInfoLinkUseCase {
   ) {}
 
   async getInfoLink(postId: string): Promise<IGetInfoLinkResponse> | null {
-    let token = null;
-    const proxy = await this.proxyRepository.getRandomProxy(
-      ProxyType.GET_INFO,
-      LoadResource.PROXY_INFO,
-    );
-    const newToken = await this.tokenRepository.getTokenGetInfoActiveFromDb();
+    // let token = null;
+    // const proxy = await this.proxyRepository.getRandomProxy(
+    //   ProxyType.GET_INFO,
+    //   LoadResource.PROXY_INFO,
+    // );
+    const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
 
-    if (!newToken) {
-      token = {
-        id: 0,
-        tokenValue:
-          'EAAGNO4a7r2wBRLDZCU7XmeiWZARf6ph1XfZBw4MMCi2qxoO6nzzGMtFcVEXp8TysjgrSgRXZAyqqdGYZC8pjhx62BADIe72Ay0ZCQP44EdqzZBB4yTlLCsgrZCKZAffj8sZBtlVqmPgKEU0MwMBbyuiTgH1eNTwKffSJzmat9BPBZAzggjz6qWZCLa7A9e02T12q3x1Q6wZDZD',
-        tokenValueV1:
-          'EAAGNO4a7r2wBRLDZCU7XmeiWZARf6ph1XfZBw4MMCi2qxoO6nzzGMtFcVEXp8TysjgrSgRXZAyqqdGYZC8pjhx62BADIe72Ay0ZCQP44EdqzZBB4yTlLCsgrZCKZAffj8sZBtlVqmPgKEU0MwMBbyuiTgH1eNTwKffSJzmat9BPBZAzggjz6qWZCLa7A9e02T12q3x1Q6wZDZD',
-        cookie:
-          'sb=s99Qab9MKEYpU6mACBnWxl25;ps_l=1;ps_n=1;vpd=v1%3B844x390x3;pas=61586861332974%3AjqfZIaUUhP%2C100051999244276%3AdM7aobL2qW;wl_cbv=v2%3Bclient_version%3A3097%3Btimestamp%3A1771943004;datr=_V-taTCryfUNiimq-bvEfjlN;c_user=100012345991862;wd=1440x900;xs=14%3AtplYQaEsDepBVA%3A2%3A1773547642%3A-1%3A-1%3A%3AAczp3aIejeLmh5cK3-jSjb5rgXfFI1vwJT04ZR_CNdw;fr=1LofrsD7VAaHKHTKe.AWejlrGoAjeo-rQ1-7SLbxOhTHd7deCXI2gdKBVdwaRld6IO_Fk.Bpw-oC..AAA.0.0.Bpw-0W.AWeyuv5-uJ76nfDEu57rUNrP7Is;presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1774447888495%2C%22v%22%3A1%7D;',
-      } as TokenEntity;
-    } else {
-      token = newToken;
-    }
-    if (!proxy || !token) {
+    if (!token) {
       this.logger.debug({
         message: 'Không còn proxy hoặc token',
       });
@@ -60,14 +47,14 @@ export class GetInfoLinkUseCase {
     }
 
     try {
-      const httpsAgent = getHttpAgent(proxy);
+      // const httpsAgent = getHttpAgent(proxy);
       const tokenValue = token.tokenValue;
       const cookies = changeCookiesFb(token.cookie);
 
       const response = await fetch(
         `https://graph.facebook.com/${postId}?access_token=${tokenValue}`,
         {
-          agent: httpsAgent,
+          // agent: httpsAgent,
           headers: {
             accept:
               'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
@@ -118,13 +105,13 @@ export class GetInfoLinkUseCase {
           await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
         }
 
-        if (
-          (result?.error?.error?.message as string)?.includes(
-            'Client network socket disconnected before secure TLS connection was established',
-          )
-        ) {
-          await this.proxyRepository.updateProxyDie(proxy);
-        }
+        // if (
+        //   (result?.error?.error?.message as string)?.includes(
+        //     'Client network socket disconnected before secure TLS connection was established',
+        //   )
+        // ) {
+        //   await this.proxyRepository.updateProxyDie(proxy);
+        // }
         return {
           linkType: LinkType.UNDEFINED,
         };
@@ -169,13 +156,13 @@ export class GetInfoLinkUseCase {
         await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
       }
 
-      if (
-        (error?.response?.data?.error?.message as string)?.includes(
-          'Client network socket disconnected before secure TLS connection was established',
-        )
-      ) {
-        await this.proxyRepository.updateProxyDie(proxy);
-      }
+      // if (
+      //   (error?.response?.data?.error?.message as string)?.includes(
+      //     'Client network socket disconnected before secure TLS connection was established',
+      //   )
+      // ) {
+      //   await this.proxyRepository.updateProxyDie(proxy);
+      // }
       return {
         linkType: LinkType.UNDEFINED,
       };
