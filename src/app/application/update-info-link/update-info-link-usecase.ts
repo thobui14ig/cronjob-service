@@ -38,7 +38,8 @@ export class UpdateInfoLinkUseCase {
             };
 
             if (info.linkType === LinkType.DIE) {
-              input.type = info.linkType;
+              // input.type = info.linkType;
+              continue;
             }
             console.log(input);
             await this.linkRepository.save(input);
