@@ -1,10 +1,10 @@
+import { SyncOldCmtUseCase } from '@application/sync-old-cmt/sync-old-cmt-usecase';
 import { CommentEntity } from '@domain/entities/comment.entity';
+import { LinkEntity } from '@domain/entities/links.entity';
+import { CommentRepository } from '@infrastructure/repositories/comment-repository/comment-repository';
 import { Process, Processor } from '@nestjs/bull';
 import { Job } from 'bull';
 import { KEY_HANDLE_QUEUE, KEY_QUEUE } from '../queue.i';
-import { CommentRepository } from '@infrastructure/repositories/comment-repository/comment-repository';
-import { LinkEntity } from '@domain/entities/links.entity';
-import { SyncOldCmtUseCase } from '@application/sync-old-cmt/sync-old-cmt-usecase';
 
 @Processor(KEY_QUEUE.COMMENT)
 export class CommentConsumer {
@@ -16,9 +16,7 @@ export class CommentConsumer {
 
   private flushTimer: NodeJS.Timeout;
 
-  constructor(private readonly commentRepository: CommentRepository) {
-    console.log('abc');
-  }
+  constructor(private readonly commentRepository: CommentRepository) {}
 
   onModuleInit() {
     this.flushTimer = setInterval(async () => {
