@@ -6,61 +6,29 @@ import { firstValueFrom } from 'rxjs';
 import { ApiResponse } from './auto-gen-token.i';
 
 const accFbs = [
-  // {
-  //   uid: '61580368163245',
-  //   password: 'hosamarvir38n',
-  // },
   {
-    uid: '61579830145177',
-    password: 'luubuchanan282j',
-  },
-  {
-    uid: '61579658596127',
-    password: 'tasinan47q',
-  },
-  {
-    uid: '61580506732914',
-    password: 'nguyenizabel772',
-  },
-  {
-    uid: '61580085032550',
-    password: 'tieucaotien47t',
-  },
-  {
-    uid: '61580641041004',
-    password: 'lachison104f',
-  },
-  {
-    uid: '61580405038220',
-    password: 'transreshta38p',
-  },
-  {
-    uid: '61579830145177',
-    password: 'luubuchanan282j',
-  },
-  {
-    uid: '61580368163245',
-    password: 'hosamarvir38n',
+    uid: '61588646562073',
+    password: 'X7aMC5LiTdNI',
   },
   {
     uid: 'buithanhtho23ig@gmail.com',
     password: 'Thitanh98@',
   },
   {
-    uid: '61588479217383',
-    password: 'malik23',
+    uid: '61581313836474',
+    password: 'rZ4FLwfUT3Te',
   },
   {
-    uid: '61588464817992',
-    password: 'malik23',
+    uid: '61555769558309',
+    password: 'BmnH3IJ41wDK',
   },
   {
-    uid: '61587210916026',
-    password: 'hoangbair158h',
+    uid: '61586385891658',
+    password: 'uC2vsgdyGpoz',
   },
   {
-    uid: '61587843470050',
-    password: 'chunieko651',
+    uid: '61590726086525',
+    password: 'IZsQJGnVaC',
   },
 ];
 
