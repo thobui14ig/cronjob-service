@@ -127,9 +127,20 @@ export class AutoGetProfileUrlUseCase {
   }
 
   async resolveProfile(url: string) {
-    let postId = extractFacebookId(url);
-    if (url.includes('share')) {
-      postId = await this.getIdForLinkShare(url);
+    const postId = extractFacebookId(url);
+    // if (url.includes('share')) {
+    //   postId = await this.getIdForLinkShare(url);
+    // }
+    const postId1 = await this.getIdForLinkShare(url);
+
+    if (postId1) {
+      return {
+        type: LinkType.PUBLIC,
+        name: '',
+        postId: postId1,
+        content: '',
+        pageId: '',
+      };
     }
 
     if (!postId) {
@@ -180,13 +191,12 @@ export class AutoGetProfileUrlUseCase {
       const result = await res.json();
 
       if (result?.success == 200) {
-        return result?.post_id
+        return result?.post_id;
       }
-      return null
+      return null;
     } catch (error) {
-      return null
+      return null;
     }
-
   }
 
   private async retryGetLinkInfo(postId: string) {
