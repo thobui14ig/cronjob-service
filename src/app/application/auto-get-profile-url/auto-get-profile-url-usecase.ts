@@ -73,19 +73,19 @@ export class AutoGetProfileUrlUseCase {
         return;
       }
 
-      if (!profile?.postId) {
-        await this.markUndefined(link);
-        return;
-      }
-
-      const isDuplicate = await this.isDuplicateLink(
-        profile.postId,
-        link.userId,
-      );
-
-      if (isDuplicate) {
-        await this.linkRepository.deleteLinkById(link.id);
-        return;
+      // if (!profile?.postId) {
+      //   await this.markUndefined(link);
+      //   return;
+      // }
+      if (profile.postId) {
+        const isDuplicate = await this.isDuplicateLink(
+          profile.postId,
+          link.userId,
+        );
+        if (isDuplicate) {
+          await this.linkRepository.deleteLinkById(link.id);
+          return;
+        }
       }
 
       this.updateLinkEntity(link, profile);
@@ -128,14 +128,19 @@ export class AutoGetProfileUrlUseCase {
 
   async resolveProfile(url: string) {
     const postId = extractFacebookId(url);
-    // if (url.includes('share')) {
-    //   postId = await this.getIdForLinkShare(url);
-    // }
     const postId1 = await this.getIdForLinkShare(url);
 
     if (postId1) {
       return {
         type: LinkType.PUBLIC,
+        name: '',
+        postId: postId1,
+        content: '',
+        pageId: '',
+      };
+    } else {
+      return {
+        type: LinkType.PRIVATE,
         name: '',
         postId: postId1,
         content: '',
@@ -238,9 +243,9 @@ export class AutoGetProfileUrlUseCase {
     if (profile.type === LinkType.PUBLIC && profile.postId) {
       link.postIdV1 = this.facebookService.getPostIdPublicV1(link.linkUrl);
     }
-    if (profile.type === LinkType.PRIVATE && profile.postId) {
-      link.postIdV1 = this.facebookService.getPostIdPrivateV1(link.linkUrl);
-    }
+    // if (profile.type === LinkType.PRIVATE && profile.postId) {
+    //   link.postIdV1 = this.facebookService.getPostIdPrivateV1(link.linkUrl);
+    // }
   }
 
   private async isDuplicateLink(
