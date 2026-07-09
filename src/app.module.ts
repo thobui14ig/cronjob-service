@@ -14,7 +14,6 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { RestApiModule } from './app/controllers/rest-api/rest-api.module';
 import { BullModule } from '@nestjs/bull';
-import { AutoCrawlMemberGroupUseCaseModule } from '@application/auto-crawl-member-group/auto-crawl-member-group-usecase.module';
 
 @Module({
   imports: [
@@ -56,7 +55,6 @@ import { AutoCrawlMemberGroupUseCaseModule } from '@application/auto-crawl-membe
     ScheduleModule.forRoot(),
     RestApiModule,
     CommentQueueModule,
-    AutoCrawlMemberGroupUseCaseModule,
   ],
   controllers: [],
   providers: [],

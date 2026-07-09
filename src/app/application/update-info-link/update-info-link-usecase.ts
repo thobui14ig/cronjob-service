@@ -2,15 +2,12 @@ import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
 import { delay } from '@common/utils/helper';
 import { LinkType } from '@domain/entities/links.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
-import { FacebookService } from '@infrastructure/services/facebook-service';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class UpdateInfoLinkUseCase {
   isRunning = false;
-  private readonly logger = new Logger(UpdateInfoLinkUseCase.name);
   constructor(
-    private facebookService: FacebookService,
     private linkRepository: LinkRepository,
     private getInfoLinkUseCase: GetInfoLinkUseCase,
   ) {}

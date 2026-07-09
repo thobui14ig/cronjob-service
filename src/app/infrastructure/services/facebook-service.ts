@@ -1,19 +1,17 @@
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import {
   changeCookiesFb,
   formatCookies,
   getHttpAgent,
 } from '@common/utils/helper';
-import { ProxyEntity, ProxyType } from '@domain/entities/proxy.entity';
+import { ProxyType } from '@domain/entities/proxy.entity';
+import { TokenStatus } from '@domain/entities/token.entity';
 import { CookieRepository } from '@infrastructure/repositories/cookie-repository/cookie-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
-import puppeteer, { Browser } from 'puppeteer';
 import { firstValueFrom } from 'rxjs';
-import { IAutoCommentParams } from './service.i';
-import { TokenStatus } from '@domain/entities/token.entity';
-import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 
 @Injectable()
 export class FacebookService {
@@ -279,125 +277,6 @@ export class FacebookService {
         response: error.response?.data,
       });
       return null;
-    }
-  }
-
-  private parseCookieString(cookieStr: string) {
-    return cookieStr
-      .split(';')
-      .map((c) => {
-        const [name, ...rest] = c.trim().split('=');
-        return {
-          name,
-          value: rest.join('='),
-          domain: '.facebook.com',
-          path: '/',
-        };
-      })
-      .filter((c) => c.name && c.value);
-  }
-
-  async autoComment(params: IAutoCommentParams): Promise<boolean> {
-    const { cookie, postUrl } = params;
-
-    let browser: Browser | null = null;
-
-    try {
-      browser = await puppeteer.launch({
-        headless: true,
-        executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-gpu',
-          '--no-zygote',
-          '--single-process',
-        ],
-      });
-
-      const page = await browser.newPage();
-      await page.setUserAgent(
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-      );
-      await page.bringToFront();
-
-      // 1️⃣ Vào Facebook
-      // await page.goto('https://www.facebook.com', {
-      //   waitUntil: 'networkidle2',
-      // });
-
-      await page.goto(postUrl, {
-        waitUntil: 'domcontentloaded',
-        timeout: 60000,
-      });
-
-      // 2️⃣ Set cookie
-      const cookies = this.parseCookieString(cookie);
-      await page.setCookie(...cookies);
-
-      // 3️⃣ Reload cho cookie có hiệu lực
-      await page.reload({ waitUntil: 'networkidle2' });
-
-      // 4️⃣ Mở link bài viết
-      await page.goto(postUrl, { waitUntil: 'networkidle2' });
-
-      await new Promise((resolve) => setTimeout(resolve, 5000));
-      this.logger.log(`✅ Đã vào bài ${postUrl} viết bằng cookie`);
-
-      // 5️⃣ Scroll để hiện comment box
-      await page.evaluate(() => {
-        window.scrollBy(0, window.innerHeight);
-      });
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-
-      // 6️⃣ Selector textbox (class + notranslate)
-      const selector = 'div.xzsf02u.x1a2a7pz.x1n2onr6.x14wi4xw.notranslate';
-
-      await page.waitForSelector(selector, { timeout: 20000 });
-      await page.click(selector);
-
-      // 7️⃣ Force focus (bắt buộc với Lexical editor)
-      await page.evaluate((selector) => {
-        const el = document.querySelector(selector) as HTMLElement;
-        if (el) {
-          el.focus();
-          el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-          el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
-        }
-      }, selector);
-
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const lines = [
-        `${new Date().toDateString()}`,
-        'Chạy Ads phải biết tool này để lấy đúng tệp khách hàng, tool bên mình có thể: ',
-        '- Lấy comment bài viết realtime',
-        '- Lấy comment livestream realtime',
-        '- Lấy comment tiktok realtime',
-        '- Đặc biệt: Lấy được cả comment ẩn, SDT user, xuất ra excel',
-        'Phục vụ cho người cần lấy tệp khách hàng chạy ADS, quản lý fanpage.',
-        'Website: https://thotool.com',
-        'zl: 0898456907',
-      ];
-
-      // 8️⃣ Gõ nội dung
-      for (const line of lines) {
-        await page.keyboard.type(line, { delay: 80 });
-        await page.keyboard.down('Shift');
-        await page.keyboard.press('Enter');
-        await page.keyboard.up('Shift');
-      }
-      await page.keyboard.press('Enter');
-
-      this.logger.log('✅ Comment thành công');
-      return true;
-    } catch (error) {
-      this.logger.error('❌ Comment Facebook thất bại', postUrl, error);
-      throw new Error('❌ Comment Facebook thất bại');
-    } finally {
-      if (browser) {
-        await browser.close();
-      }
     }
   }
 }

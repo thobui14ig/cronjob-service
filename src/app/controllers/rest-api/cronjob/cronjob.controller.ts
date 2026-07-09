@@ -80,7 +80,7 @@ export class CronjobControler {
     return this.syncNewPostGroupUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   updateInfoLink() {
     return this.updateInfoLinkUseCase.execute();
   }

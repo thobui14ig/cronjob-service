@@ -7,7 +7,7 @@ import {
 import { LinkType } from '@domain/entities/links.entity';
 import { PageEntity } from '@domain/entities/page.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
-import { TokenEntity, TokenStatus } from '@domain/entities/token.entity';
+import { TokenStatus } from '@domain/entities/token.entity';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { HttpService } from '@nestjs/axios';
