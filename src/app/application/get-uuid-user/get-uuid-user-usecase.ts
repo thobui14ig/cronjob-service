@@ -17,13 +17,12 @@ export class GetUuidUserUseCase {
     this.isRunning = true;
 
     const comments = await this.commentRepository.getCommentCrawlUuid();
-
     if (!comments.length) {
       this.isRunning = false;
       return;
     }
 
-    const BATCH_SIZE = 10;
+    const BATCH_SIZE = 50;
 
     try {
       for (let i = 0; i < comments.length; i += BATCH_SIZE) {
@@ -33,7 +32,6 @@ export class GetUuidUserUseCase {
           batch.map(async (comment) => {
             try {
               const uid = await this.getUuidUser(comment.userUid);
-
               if (uid) {
                 comment.userUid = uid;
                 await this.commentRepository.save(comment);
