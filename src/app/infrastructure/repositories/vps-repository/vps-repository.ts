@@ -32,6 +32,7 @@ export class VpsRepository {
   }
 
   updateVpsStatis(vpsId: number, value: number) {
+    console.log('----------------------', vpsId, value);
     return this.connection.query(
       `INSERT INTO vps_statistical (vps_id, value)
         VALUES ($1, ARRAY[$2])
