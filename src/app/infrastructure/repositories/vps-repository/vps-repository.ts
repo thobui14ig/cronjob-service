@@ -9,7 +9,9 @@ export class VpsRepository {
     @InjectRepository(VpsEntity)
     private repo: Repository<VpsEntity>,
     private connection: DataSource,
-  ) {}
+  ) {
+    this.updateVpsStatis(1, 0.13)
+  }
 
   getVpsLive() {
     return this.repo.find({
@@ -32,18 +34,20 @@ export class VpsRepository {
   }
 
   updateVpsStatis(vpsId: number, value: number) {
-    console.log('----------------------', vpsId, value);
     return this.connection.query(
       `INSERT INTO vps_statistical (vps_id, value)
-      VALUES ($1, ARRAY[$2])
-      ON CONFLICT (vps_id)
-      DO UPDATE
-      SET value = CASE
-          WHEN cardinality(vps_statistical.value) < 100
-              THEN vps_statistical.value || ARRAY[EXCLUDED.value[1]]
-          ELSE
-              vps_statistical.value[2:100] || ARRAY[EXCLUDED.value[1]]
-      END;`,
+        VALUES ($1, ARRAY[$2::double precision])
+        ON CONFLICT (vps_id)
+        DO UPDATE
+        SET value = (
+            SELECT
+                CASE
+                    WHEN cardinality(vps_statistical.value) < 100
+                        THEN vps_statistical.value || ARRAY[$2::double precision]
+                    ELSE
+                        vps_statistical.value[2:100] || ARRAY[$2::double precision]
+                END
+        );`,
       [vpsId, value],
     );
   }
