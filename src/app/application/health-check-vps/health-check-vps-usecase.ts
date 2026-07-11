@@ -32,6 +32,7 @@ export class HealthCheckVpsUsecase {
           status: vps.status,
           speed: vps.speed,
         });
+        await this.vpsRepository.updateVpsStatis(vps.id, vps.speed);
       } catch (error) {}
     }
   }

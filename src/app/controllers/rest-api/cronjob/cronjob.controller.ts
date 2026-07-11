@@ -1,7 +1,7 @@
 import { AutoGenTokenUseCase } from '@application/auto-gen-token/auto-gen-token-usecase';
 import { AutoGetProfileUrlUseCase } from '@application/auto-get-profile-url/auto-get-profile-url-usecase';
-import { AutoLoadResourceUseCase } from '@application/auto-load-resource/auto-load-resource-usecase';
 import { AutoGetResourcePhoneNumberUseCase } from '@application/auto-get-resource-phone-number/auto-get-resource-phone-number-usecase';
+import { AutoLoadResourceUseCase } from '@application/auto-load-resource/auto-load-resource-usecase';
 import { CheckAccountExpiredUseCase } from '@application/check-account-expired/check-account-expired-usecase';
 import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-proxy-block-usecase';
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
@@ -12,7 +12,6 @@ import { SyncNewPostGroupUseCase } from '@application/sync-new-post-group/sync-n
 import { SyncOldCmtUseCase } from '@application/sync-old-cmt/sync-old-cmt-usecase';
 import { SyncPostFromPageUseCase } from '@application/sync-post-from-page/sync-post-from-page-usecase';
 import { UpdateDelayPostAfterDayUseCase } from '@application/update-delay-post-affter-day/update-delay-post-affter-day-usecase';
-import { UpdateInfoLinkUseCase } from '@application/update-info-link/update-info-link-usecase';
 import { UpdatePostIdV1UseCase } from '@application/update-post-id-v1/update-post-id-v1-usecase';
 import { UpdateUserActiveUseCase } from '@application/update-user-active/update-user-active-usecase';
 import { Controller, Get } from '@nestjs/common';
@@ -28,7 +27,6 @@ export class CronjobControler {
     private readonly updatePostIdV1UseCase: UpdatePostIdV1UseCase,
     private readonly autoLoadResourceUseCase: AutoLoadResourceUseCase,
     private readonly syncNewPostGroupUseCase: SyncNewPostGroupUseCase,
-    private readonly updateInfoLinkUseCase: UpdateInfoLinkUseCase,
     private readonly updateDelayPostAfterDayUseCase: UpdateDelayPostAfterDayUseCase,
     private readonly syncPostFromPageUseCase: SyncPostFromPageUseCase,
     private readonly autoGenTokenUseCase: AutoGenTokenUseCase,
@@ -78,11 +76,6 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_10_SECONDS)
   syncNewPostGroup() {
     return this.syncNewPostGroupUseCase.execute();
-  }
-
-  // @Cron(CronExpression.EVERY_10_SECONDS)
-  updateInfoLink() {
-    return this.updateInfoLinkUseCase.execute();
   }
 
   @Cron('0 0 1 * * *')
