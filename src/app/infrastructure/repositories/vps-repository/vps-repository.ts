@@ -35,19 +35,15 @@ export class VpsRepository {
     console.log('----------------------', vpsId, value);
     return this.connection.query(
       `INSERT INTO vps_statistical (vps_id, value)
-        VALUES ($1, ARRAY[$2])
-        ON CONFLICT (vps_id)
-        DO UPDATE
-        SET value = (
-            CASE
-                WHEN array_length(vps_statistical.value, 1) IS NULL
-                    THEN ARRAY[EXCLUDED.value[1]]
-                WHEN array_length(vps_statistical.value, 1) < 100
-                    THEN vps_statistical.value || EXCLUDED.value[1]
-                ELSE
-                    vps_statistical.value[2:100] || EXCLUDED.value[1]
-            END
-        );`,
+      VALUES ($1, ARRAY[$2])
+      ON CONFLICT (vps_id)
+      DO UPDATE
+      SET value = CASE
+          WHEN cardinality(vps_statistical.value) < 100
+              THEN vps_statistical.value || ARRAY[EXCLUDED.value[1]]
+          ELSE
+              vps_statistical.value[2:100] || ARRAY[EXCLUDED.value[1]]
+      END;`,
       [vpsId, value],
     );
   }
