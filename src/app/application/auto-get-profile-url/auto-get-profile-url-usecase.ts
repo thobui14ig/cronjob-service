@@ -10,7 +10,6 @@ import { FacebookService } from '@infrastructure/services/facebook-service';
 import { Injectable, Logger } from '@nestjs/common';
 import fetch from 'node-fetch';
 
-
 const MAX_RETRY_GET_INFO = 5;
 const RETRY_DELAY_MS = 300;
 
@@ -135,6 +134,8 @@ export class AutoGetProfileUrlUseCase {
   async resolveProfile(url: string) {
     const postId = extractFacebookId(url);
     const postId1 = await this.getIdForLinkShare(url);
+    console.log(url);
+    console.log(postId1);
 
     if (postId1) {
       return {
@@ -177,31 +178,50 @@ export class AutoGetProfileUrlUseCase {
         LoadResource.PROXY_INFO,
       );
       const httpsAgent = getHttpAgent(proxy);
-      const res = await fetch('https://id.traodoisub.com/api.php', {
-        agent: proxy ? httpsAgent : undefined,
-        headers: {
-          accept: '*/*',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded',
-          priority: 'u=1, i',
-          'sec-ch-ua':
-            '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
-          'sec-ch-ua-mobile': '?1',
-          'sec-ch-ua-platform': '"Android"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          Referer: 'https://id.traodoisub.com/',
-        },
-        body: `link=${url}`,
-        method: 'POST',
-      });
 
-      const result = await res.json();
+      const MAX_RETRY = 3;
 
-      if (result?.success == 200) {
-        return result?.post_id;
+      for (let attempt = 1; attempt <= MAX_RETRY; attempt++) {
+        try {
+          const res = await fetch('https://id.traodoisub.com/api.php', {
+            agent: proxy ? httpsAgent : undefined,
+            headers: {
+              accept: '*/*',
+              'accept-language': 'en-US,en;q=0.9',
+              'content-type': 'application/x-www-form-urlencoded',
+              priority: 'u=1, i',
+              'sec-ch-ua':
+                '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
+              'sec-ch-ua-mobile': '?1',
+              'sec-ch-ua-platform': '"Android"',
+              'sec-fetch-dest': 'empty',
+              'sec-fetch-mode': 'cors',
+              'sec-fetch-site': 'same-origin',
+              Referer: 'https://id.traodoisub.com/',
+            },
+            body: `link=${url}`,
+            method: 'POST',
+          });
+
+          const result = await res.json();
+
+          if (result?.success === 200) {
+            return result.post_id;
+          }
+
+          console.log(
+            `Attempt ${attempt}/${MAX_RETRY} failed. Success: ${result}`, result,
+          );
+        } catch (err) {
+          console.log(`Attempt ${attempt}/${MAX_RETRY} error:`, err);
+        }
+
+        // Không sleep sau lần retry cuối
+        if (attempt < MAX_RETRY) {
+          await new Promise((resolve) => setTimeout(resolve, 1000)); // đợi 1 giây
+        }
       }
+
       return null;
     } catch (error) {
       return null;
