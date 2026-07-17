@@ -4,6 +4,7 @@ import { LinkRepositoryModule } from '@infrastructure/repositories/link-reposito
 import { ServiceModule } from '@infrastructure/services/service.module';
 import { GetInfoLinkUseCaseModule } from '@application/get-info-link/get-info-link-usecase.module';
 import { GetCommentPublicUseCaseModule } from '@application/get-comment-public/get-comment-public.module';
+import { ProxyRepositoryModule } from '@infrastructure/repositories/proxy-repository';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { GetCommentPublicUseCaseModule } from '@application/get-comment-public/g
     ServiceModule,
     GetInfoLinkUseCaseModule,
     GetCommentPublicUseCaseModule,
+    ProxyRepositoryModule,
   ],
   providers: [AutoGetProfileUrlUseCase],
   exports: [AutoGetProfileUrlUseCase],

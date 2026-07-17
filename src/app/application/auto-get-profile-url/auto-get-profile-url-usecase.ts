@@ -1,10 +1,15 @@
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
-import { delay, extractFacebookId } from '@common/utils/helper';
+import { delay, extractFacebookId, getHttpAgent } from '@common/utils/helper';
 import { LinkType } from '@domain/entities/links.entity';
+import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
+import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { FacebookService } from '@infrastructure/services/facebook-service';
 import { Injectable, Logger } from '@nestjs/common';
+import fetch from 'node-fetch';
+
 
 const MAX_RETRY_GET_INFO = 5;
 const RETRY_DELAY_MS = 300;
@@ -19,6 +24,7 @@ export class AutoGetProfileUrlUseCase {
     private facebookService: FacebookService,
     private getInfoUseCase: GetInfoLinkUseCase,
     private getCommentPublicUseCase: GetCommentPublicUseCase,
+    private readonly proxyRepository: ProxyRepository,
   ) {}
 
   async execute(): Promise<void> {
@@ -166,16 +172,22 @@ export class AutoGetProfileUrlUseCase {
 
   async getIdForLinkShare(url: string) {
     try {
+      const proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_INFO,
+        LoadResource.PROXY_INFO,
+      );
+      const httpsAgent = getHttpAgent(proxy);
       const res = await fetch('https://id.traodoisub.com/api.php', {
+        agent: proxy ? httpsAgent : undefined,
         headers: {
           accept: '*/*',
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded',
           priority: 'u=1, i',
           'sec-ch-ua':
-            '"Chromium";v="148", "Google Chrome";v="148", "Not/A)Brand";v="99"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"macOS"',
+            '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
+          'sec-ch-ua-mobile': '?1',
+          'sec-ch-ua-platform': '"Android"',
           'sec-fetch-dest': 'empty',
           'sec-fetch-mode': 'cors',
           'sec-fetch-site': 'same-origin',
