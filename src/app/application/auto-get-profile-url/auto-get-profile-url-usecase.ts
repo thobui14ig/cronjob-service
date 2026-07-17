@@ -38,7 +38,7 @@ export class AutoGetProfileUrlUseCase {
       this.logger.error({
         message: `Có ${links.length} link chưa lấy info`,
       });
-      const CONCURRENCY = 10;
+      const CONCURRENCY = 1;
 
       for (let i = 0; i < links.length; i += CONCURRENCY) {
         const batch = links.slice(i, i + CONCURRENCY);
