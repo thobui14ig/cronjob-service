@@ -3,6 +3,7 @@ export enum LoadResource {
   PROXY_CMT = 'proxy-cmt',
   PROXY_INFO = 'proxy-info',
   PROXY_PAGE = 'proxy-page',
+  PROXY_OLD_CMT = 'proxy-old-cmt',
   TOKEN = 'token-active',
   FB_NUMBER = 'fb-number-active',
 }

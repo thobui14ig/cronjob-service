@@ -354,8 +354,8 @@ export class SyncOldCmtUseCase {
 
   protected async getProxyAgent() {
     const proxy = await this.proxyRepository.getRandomProxy(
-      ProxyType.GET_CMT,
-      LoadResource.PROXY_CMT,
+      ProxyType.GET_OLD_CMT,
+      LoadResource.PROXY_OLD_CMT,
     );
 
     if (!proxy) return null;

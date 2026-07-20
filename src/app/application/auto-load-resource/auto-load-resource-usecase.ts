@@ -25,6 +25,7 @@ export class AutoLoadResourceUseCase {
       await this.loadProxy(ProxyType.GET_CMT, LoadResource.PROXY_CMT);
       await this.loadProxy(ProxyType.GET_INFO, LoadResource.PROXY_INFO);
       await this.loadProxy(ProxyType.GET_PAGE, LoadResource.PROXY_PAGE);
+      await this.loadProxy(ProxyType.GET_OLD_CMT, LoadResource.PROXY_OLD_CMT);
       await this.loadCookie();
       await this.loadToken();
       await this.loadFbNumber();
