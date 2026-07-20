@@ -145,6 +145,14 @@ export class AutoGetProfileUrlUseCase {
         content: '',
         pageId: '',
       };
+    } else {
+      return {
+        type: LinkType.PRIVATE,
+        name: '',
+        postId: postId1,
+        content: '',
+        pageId: '',
+      };
     }
 
     if (!postId) {
