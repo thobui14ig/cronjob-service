@@ -135,7 +135,7 @@ export class LinkRepository {
       where: {
         userId: In([67, 68, 79, 71, 73, 77, 2]),
         isGetOldComment: false,
-        createdAt: MoreThanOrEqual(currentDay) as any,
+        // createdAt: MoreThanOrEqual(currentDay) as any,
         type: In([LinkType.PUBLIC])
       },
     });
