@@ -23,7 +23,7 @@ export class GetUuidUserUseCase {
       return;
     }
 
-    const BATCH_SIZE = 100;
+    const BATCH_SIZE = 1000;
 
     try {
       for (let i = 0; i < comments.length; i += BATCH_SIZE) {
@@ -61,8 +61,8 @@ export class GetUuidUserUseCase {
   }
 
   async getUuidUser(uuid: string) {
-    // const uidPublic = await this.facebookService.getUuidUserPublic(uuid);
-    // if (uidPublic) return uidPublic;
+    const uidPublic = await this.facebookService.getUuidUserPublic(uuid);
+    if (uidPublic) return uidPublic;
     const idTraoDoiSub = await this.getUidTraoDoiSub(uuid);
     if (idTraoDoiSub) return idTraoDoiSub;
     const uidPrivate = await this.getUidVnFarm(uuid);
@@ -96,7 +96,6 @@ export class GetUuidUserUseCase {
       method: 'POST',
     });
     const result = await res.json();
-    console.log(result);
     return result?.id;
   }
 
