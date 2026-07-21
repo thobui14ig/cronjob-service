@@ -68,7 +68,8 @@ export class GetUuidUserUseCase {
     const uidPrivate = await this.getUidVnFarm(uuid);
 
     if (uidPrivate) return uidPrivate;
-
+    const id3 = await this.getUid3(uuid);
+    if (id3) return id3;
     // if (uidPrivate) return uidPrivate;
 
     return null;
@@ -95,6 +96,7 @@ export class GetUuidUserUseCase {
       method: 'POST',
     });
     const result = await res.json();
+    console.log(result);
     return result?.id;
   }
 
@@ -120,7 +122,34 @@ export class GetUuidUserUseCase {
       method: 'POST',
     });
     const result = await res.json();
-
     return result?.data?.fb_id;
+  }
+
+  async getUid3(uid: string) {
+    const res = await fetch('https://socialautopro.com/api/tools', {
+      headers: {
+        accept: '*/*',
+        'accept-language': 'en-US,en;q=0.9',
+        'content-type': 'application/json',
+        'sec-ch-ua':
+          '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"macOS"',
+        'sec-fetch-dest': 'empty',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-site': 'same-origin',
+        'x-csrf-token':
+          'mrtxec7g.299eb3dfc11884a8b1c9d7578844c9ad.It1tYYxrXnV9mOL8yW16n3wCjdRkPPREvTyOhggFFJs',
+        'x-requested-with': 'SocialAutoPro',
+        cookie:
+          '_csrf=mrtxec7g.299eb3dfc11884a8b1c9d7578844c9ad.It1tYYxrXnV9mOL8yW16n3wCjdRkPPREvTyOhggFFJs; __Host-next-auth.csrf-token=f7b96b4cee7aee0aee5406cf0697690298a38cde24528afc35bdb52b110c30f3%7C91cfdeb3ba5a7631a5800e36f68418744dd14e0ec0637126c9b12198482ddd86; __Secure-next-auth.callback-url=https%3A%2F%2Fsocialautopro.com',
+        Referer: 'https://socialautopro.com/tools/get-uid-facebook',
+      },
+      body: `{"action":"get_facebook_uid_batch","urls":["https://www.facebook.com/${uid}"]}`,
+      method: 'POST',
+    });
+    const result = await res.json();
+
+    return result.results?.[0]?.uid;
   }
 }
