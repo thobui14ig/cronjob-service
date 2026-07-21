@@ -17,12 +17,13 @@ export class GetUuidUserUseCase {
     this.isRunning = true;
 
     const comments = await this.commentRepository.getCommentCrawlUuid();
+    console.log(2222, comments.length);
     if (!comments.length) {
       this.isRunning = false;
       return;
     }
 
-    const BATCH_SIZE = 1000;
+    const BATCH_SIZE = 100;
 
     try {
       for (let i = 0; i < comments.length; i += BATCH_SIZE) {
@@ -60,14 +61,15 @@ export class GetUuidUserUseCase {
   }
 
   async getUuidUser(uuid: string) {
-    const uidPublic = await this.facebookService.getUuidUserPublic(uuid);
-    if (uidPublic) return uidPublic;
+    // const uidPublic = await this.facebookService.getUuidUserPublic(uuid);
+    // if (uidPublic) return uidPublic;
     const idTraoDoiSub = await this.getUidTraoDoiSub(uuid);
-
     if (idTraoDoiSub) return idTraoDoiSub;
-    const uidPrivate = await this.facebookService.getUuidUserToken(uuid);
+    const uidPrivate = await this.getUidVnFarm(uuid);
 
     if (uidPrivate) return uidPrivate;
+
+    // if (uidPrivate) return uidPrivate;
 
     return null;
   }
@@ -93,7 +95,32 @@ export class GetUuidUserUseCase {
       method: 'POST',
     });
     const result = await res.json();
-
     return result?.id;
+  }
+
+  async getUidVnFarm(uid: string) {
+    const res = await fetch('https://vnfame.com/wp-admin/admin-ajax.php', {
+      headers: {
+        accept: 'application/json, text/plain, */*',
+        'accept-language': 'en-US,en;q=0.9',
+        'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        priority: 'u=1, i',
+        'sec-ch-ua':
+          '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"macOS"',
+        'sec-fetch-dest': 'empty',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-site': 'same-origin',
+        cookie:
+          '_fbp=fb.1.1784593911344.207487326981637151; _ga_BYPD60EF9M=GS2.1.s1784593911$o1$g0$t1784593911$j60$l0$h0; _ga=GA1.2.184358462.1784593911; _gid=GA1.2.1092611659.1784593911; _gat_gtag_UA_262557656_1=1',
+        Referer: 'https://vnfame.com/lay-id-facebook/',
+      },
+      body: `action=get_facebook_id&fb_url=https%3A%2F%2Fwww.facebook.com%2F${uid}`,
+      method: 'POST',
+    });
+    const result = await res.json();
+
+    return result?.data?.fb_id;
   }
 }
