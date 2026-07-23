@@ -8,6 +8,10 @@ import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable, Logger } from '@nestjs/common';
 import fetch from 'node-fetch';
 import { DataSource } from 'typeorm';
+import * as dayjs from 'dayjs';
+import * as utc from 'dayjs/plugin/utc';
+
+dayjs.extend(utc);
 
 @Injectable()
 export class SyncPostFromPageUseCase {
@@ -46,6 +50,10 @@ export class SyncPostFromPageUseCase {
         FROM page p
         join users u on u.id = p.user_id and u.is_active = true
         where p.is_active = true and u.id = ANY($1) and p.username is not null
+        AND (
+          p.last_update_time IS NULL
+          OR p.last_update_time <= NOW() AT TIME ZONE 'UTC' - INTERVAL '3 minutes'
+        );
       `,
       [usersValid],
     );
@@ -137,7 +145,7 @@ export class SyncPostFromPageUseCase {
             pageName: '',
             pageId,
           };
-          await this.insertLinks([link], userId);
+          await this.insertLinks([link], userId, pageId);
         }
       } catch (error) {
         this.logger.error(JSON.stringify(error));
@@ -194,6 +202,7 @@ export class SyncPostFromPageUseCase {
       pageId: string;
     }[],
     userId: number,
+    pageId: string,
   ) {
     try {
       const links = posts.map((item) => {
@@ -211,8 +220,16 @@ export class SyncPostFromPageUseCase {
           pageId: item.pageId,
         };
       });
+      const now = dayjs().utc().format('YYYY-MM-DD HH:mm:ss');
 
+      await this.updateLastRunTimePage(pageId, now);
       return await this.linkRepository.save(links);
     } catch (_) {}
+  }
+
+  updateLastRunTimePage(pageId: string, lastUpdateTime: string) {
+    return this.connection.query(`
+      update page set last_update_time = '${lastUpdateTime}' where page_id='${pageId}'  
+    `);
   }
 }
