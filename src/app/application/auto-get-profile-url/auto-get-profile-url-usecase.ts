@@ -1,7 +1,7 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
-import { delay, extractFacebookId, getHttpAgent } from '@common/utils/helper';
+import { delay, getHttpAgent } from '@common/utils/helper';
 import { LinkType } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
@@ -118,6 +118,8 @@ export class AutoGetProfileUrlUseCase {
 
     for (let i = 0; i < maxRetry; i++) {
       const profile = await this.resolveProfile(url);
+      console.log(url);
+      console.log(profile);
       lastProfile = profile;
 
       if (profile?.type !== LinkType.DIE) {
@@ -132,10 +134,8 @@ export class AutoGetProfileUrlUseCase {
   }
 
   async resolveProfile(url: string) {
-    const postId = extractFacebookId(url);
+    // const postId = extractFacebookId(url);
     const postId1 = await this.getIdForLinkShare(url);
-    console.log(url);
-    console.log(postId1);
 
     if (postId1) {
       return {
@@ -145,38 +145,50 @@ export class AutoGetProfileUrlUseCase {
         content: '',
         pageId: '',
       };
-    } else {
-      return {
-        type: LinkType.PRIVATE,
-        name: '',
-        postId: postId1,
-        content: '',
-        pageId: '',
-      };
     }
 
-    if (!postId) {
+    if (!postId1) {
+      const postId2 = await this.getIdLinkByIMTA(url);
+      if (postId2) {
+        const hasPublicComment = await this.hasPublicComment(postId2);
+
+        return {
+          type: hasPublicComment ? LinkType.PUBLIC : LinkType.PRIVATE,
+          name: '',
+          postId: postId2,
+          content: '',
+          pageId: '',
+        };
+      }
+    } else {
       this.logger.error({
         message: 'Không tìm được postId',
         url,
       });
       return { type: LinkType.UNDEFINED };
     }
+    //else {
+    //   return {
+    //     type: LinkType.PRIVATE,
+    //     name: '',
+    //     postId: postId1,
+    //     content: '',
+    //     pageId: '',
+    //   };
+    // }
 
-    const info = await this.retryGetLinkInfo(postId);
-    if (!info?.id) {
-      return { type: info?.linkType ?? LinkType.UNDEFINED };
-    }
+    // if (!postId) {
+    //   this.logger.error({
+    //     message: 'Không tìm được postId',
+    //     url,
+    //   });
+    //   return { type: LinkType.UNDEFINED };
+    // }
 
-    const hasPublicComment = await this.hasPublicComment(info.id);
-
-    return {
-      type: hasPublicComment ? LinkType.PUBLIC : LinkType.PRIVATE,
-      name: info.linkName,
-      postId: info.id,
-      content: info.content,
-      pageId: info.pageId,
-    };
+    // const info = await this.retryGetLinkInfo(postId);
+    // if (!info?.id) {
+    //   return { type: info?.linkType ?? LinkType.UNDEFINED };
+    // }
   }
 
   async getIdForLinkShare(url: string) {
@@ -187,7 +199,7 @@ export class AutoGetProfileUrlUseCase {
       );
       const httpsAgent = getHttpAgent(proxy);
 
-      const MAX_RETRY = 3;
+      const MAX_RETRY = 5;
 
       for (let attempt = 1; attempt <= MAX_RETRY; attempt++) {
         try {
@@ -218,7 +230,8 @@ export class AutoGetProfileUrlUseCase {
           }
 
           console.log(
-            `Attempt ${attempt}/${MAX_RETRY} failed. Success: ${result}`, result,
+            `Attempt ${attempt}/${MAX_RETRY} failed. Success: ${result}`,
+            result,
           );
         } catch (err) {
           console.log(`Attempt ${attempt}/${MAX_RETRY} error:`, err);
@@ -226,7 +239,75 @@ export class AutoGetProfileUrlUseCase {
 
         // Không sleep sau lần retry cuối
         if (attempt < MAX_RETRY) {
-          await new Promise((resolve) => setTimeout(resolve, 1000)); // đợi 1 giây
+          await new Promise((resolve) => setTimeout(resolve, 5000)); // đợi 1 giây
+        }
+      }
+
+      return null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async getIdLinkByIMTA(url: string) {
+    try {
+      const proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_INFO,
+        LoadResource.PROXY_INFO,
+      );
+      const httpsAgent = getHttpAgent(proxy);
+
+      const MAX_RETRY = 3;
+
+      for (let attempt = 1; attempt <= MAX_RETRY; attempt++) {
+        try {
+          const res = await fetch(
+            'https://imta.edu.vn/wp-admin/admin-ajax.php',
+            {
+              agent: proxy ? httpsAgent : undefined,
+              headers: {
+                accept: '*/*',
+                'accept-language': 'en-US,en;q=0.9',
+                'content-type':
+                  'application/x-www-form-urlencoded; charset=UTF-8',
+                priority: 'u=1, i',
+                'sec-ch-ua':
+                  '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
+                'sec-ch-ua-mobile': '?0',
+                'sec-ch-ua-platform': '"macOS"',
+                'sec-fetch-dest': 'empty',
+                'sec-fetch-mode': 'cors',
+                'sec-fetch-site': 'same-origin',
+                'x-requested-with': 'XMLHttpRequest',
+                cookie:
+                  '_gcl_au=1.1.1497555369.1784959325; _ga_CP1PXYVPJR=GS2.1.s1784959325$o1$g0$t1784959325$j60$l0$h0; _ga=GA1.1.1493440658.1784959325; _tt_enable_cookie=1; _ttp=01KYBXVNBADDA2K3NWXTDM3DTG_.tt.2; _fbp=fb.2.1784959325562.678251590448169797; ttcsid=1784959325548::MTCyDfELVArVf3irh3Q3.1.1784960622929.0::1.-1575.0::1297374.10.0.590::1297054.32.590; ttcsid_CR0TB6JC77U8E82MUF00=1784959325548::vSB3fzTVFx8UT1NPSUsC.1.1784960622929.1',
+                Referer:
+                  'https://imta.edu.vn/cong-cu-lay-id-bai-viet-fanpage-facebook/',
+              },
+              body: 'action=imta_find_post_id&url=https%3A%2F%2Fwww.facebook.com%2Freel%2F1682932069402592&nonce=85ebba6048',
+              method: 'POST',
+            },
+          );
+
+          const resultText = await res.text();
+          const result = JSON.parse(resultText);
+          console.log(result);
+
+          if (result?.success) {
+            return result?.data?.id;
+          }
+
+          console.log(
+            `Attempt ${attempt}/${MAX_RETRY} failed. Success: ${result}`,
+            result,
+          );
+        } catch (err) {
+          console.log(`Attempt ${attempt}/${MAX_RETRY} error:`, err);
+        }
+
+        // Không sleep sau lần retry cuối
+        if (attempt < MAX_RETRY) {
+          await new Promise((resolve) => setTimeout(resolve, 5000)); // đợi 1 giây
         }
       }
 
