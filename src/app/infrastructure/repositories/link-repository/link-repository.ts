@@ -1,21 +1,14 @@
 import {
+  EPlatform,
   LinkEntity,
   LinkStatus,
   LinkType,
 } from '@domain/entities/links.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import {
-  DataSource,
-  DeepPartial,
-  In,
-  IsNull,
-  MoreThanOrEqual,
-  Not,
-  Repository,
-} from 'typeorm';
 import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
+import { DataSource, DeepPartial, In, IsNull, Not, Repository } from 'typeorm';
 
 dayjs.extend(utc);
 
@@ -36,6 +29,7 @@ export class LinkRepository {
       where: {
         postId: Not(postId),
         type: LinkType.PRIVATE,
+        platform: EPlatform.FACEBOOK,
       },
     });
   }
@@ -57,12 +51,13 @@ export class LinkRepository {
             WHERE link.status IN ('started', 'pending')
               AND link.type NOT IN ('die', 'undefined')
               AND link.delay_time >= 0  
+              AND link.platform = 'facebook'
               AND link.is_deleted = false
               AND (
                 link.page_id IS NULL 
                 OR (link.page_id IS NOT NULL AND page.is_active = true)
               )
-              and (link.type = 'public' or link.type ='private' and link.user_id=2)
+              and link.type = 'public'
       `);
   }
 
@@ -72,6 +67,7 @@ export class LinkRepository {
         process: false,
         postId: IsNull(),
         type: LinkType.UNDEFINED,
+        platform: EPlatform.FACEBOOK,
       },
     });
   }
@@ -82,6 +78,7 @@ export class LinkRepository {
         postId,
         userId,
         isDelete: true,
+        platform: EPlatform.FACEBOOK,
       },
     });
   }
@@ -94,6 +91,7 @@ export class LinkRepository {
         // type: In([LinkType.PUBLIC]),
         pageId: IsNull(),
         postIdV1: IsNull(),
+        platform: EPlatform.FACEBOOK,
       },
     });
   }
@@ -103,21 +101,11 @@ export class LinkRepository {
       .createQueryBuilder('l')
       .where('l.isLinkGroup = :isLinkGroup', { isLinkGroup: false })
       .andWhere('l.type NOT IN (:...types)', { types: [LinkType.DIE] })
+      .andWhere('l.platform = :platform', { platform: EPlatform.FACEBOOK })
       .andWhere(
         "(l.linkName IS NULL OR l.linkName = '') AND (l.content IS NULL OR l.content = '')",
       )
       .getMany();
-  }
-
-  getAllLinkProcessTotal() {
-    return this.repo.find({
-      where: {
-        isLinkGroup: false,
-        type: LinkType.PUBLIC,
-        pageId: Not(IsNull()),
-        userId: 3,
-      },
-    });
   }
 
   deleteLinkById(id: number) {
@@ -136,7 +124,8 @@ export class LinkRepository {
         userId: In([67, 68, 79, 71, 73, 77, 2]),
         isGetOldComment: false,
         // createdAt: MoreThanOrEqual(currentDay) as any,
-        type: In([LinkType.PUBLIC])
+        type: In([LinkType.PUBLIC]),
+        platform: EPlatform.FACEBOOK,
       },
     });
   }

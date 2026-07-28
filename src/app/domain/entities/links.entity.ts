@@ -12,6 +12,11 @@ export enum LinkType {
   PRIVATE = 'private',
 }
 
+export enum EPlatform {
+  TIKTOK = 'tiktok',
+  FACEBOOK = 'facebook',
+}
+
 @Entity('links')
 export class LinkEntity {
   @PrimaryGeneratedColumn()
@@ -70,6 +75,9 @@ export class LinkEntity {
 
   @Column({ name: 'thumbnail' })
   thumbnail: string;
+
+  @Column({ name: 'platform' })
+  platform: EPlatform;
 
   @Column({ name: 'group_auto_id' })
   groupAutoId: number;
