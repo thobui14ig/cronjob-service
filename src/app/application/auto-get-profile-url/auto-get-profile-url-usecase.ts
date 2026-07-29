@@ -302,7 +302,7 @@ export class AutoGetProfileUrlUseCase {
             result,
           );
         } catch (err) {
-          console.log(`Attempt ${attempt}/${MAX_RETRY} error:`, err);
+          console.log(`Attempt ${attempt}/${MAX_RETRY} error:`);
         }
 
         // Không sleep sau lần retry cuối
