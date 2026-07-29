@@ -154,16 +154,17 @@ export class SyncPostFromPageUseCase {
 
   extractAssociatedVideoId(text: string) {
     // Ưu tiên live_video_for_comet_live_ring.id
-    let match = text.match(
+    const match = text.match(
       /"live_video_for_comet_live_ring"\s*:\s*\{[^}]*"id"\s*:\s*"(\d+)"/,
     );
+    // if (match) {
 
-    if (match) {
-      return match[1];
-    }
+    //   return match[1];
+    // }
 
     // Fallback sang videoId
-    match = text.match(/"videoId"\s*:\s*"(\d+)"/);
+    // match = text.match(/"videoId"\s*:\s*"(\d+)"/);
+    // console.log(2222, match[1]);
 
     return match ? match[1] : null;
   }
