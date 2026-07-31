@@ -33,6 +33,7 @@ export class GetUuidUserUseCase {
           batch.map(async (comment) => {
             try {
               const uid = await this.getUuidUser(comment.userUid);
+              console.log(uid);
               if (uid) {
                 comment.userUid = uid;
                 await this.commentRepository.save(comment);
@@ -76,52 +77,60 @@ export class GetUuidUserUseCase {
   }
 
   async getUidTraoDoiSub(uid: string) {
-    const res = await fetch('https://id.traodoisub.com/api.php', {
-      headers: {
-        accept: 'application/json, text/javascript, */*; q=0.01',
-        'accept-language': 'en-US,en;q=0.9',
-        'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        priority: 'u=1, i',
-        'sec-ch-ua':
-          '"Not:A-Brand";v="99", "Google Chrome";v="145", "Chromium";v="145"',
-        'sec-ch-ua-mobile': '?0',
-        'sec-ch-ua-platform': '"macOS"',
-        'sec-fetch-dest': 'empty',
-        'sec-fetch-mode': 'cors',
-        'sec-fetch-site': 'same-origin',
-        'x-requested-with': 'XMLHttpRequest',
-        Referer: 'https://id.traodoisub.com/',
-      },
-      body: `link=https://www.facebook.com/${uid}`,
-      method: 'POST',
-    });
-    const result = await res.json();
-    return result?.id;
+    try {
+      const res = await fetch('https://id.traodoisub.com/api.php', {
+        headers: {
+          accept: 'application/json, text/javascript, */*; q=0.01',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          priority: 'u=1, i',
+          'sec-ch-ua':
+            '"Not:A-Brand";v="99", "Google Chrome";v="145", "Chromium";v="145"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"macOS"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'x-requested-with': 'XMLHttpRequest',
+          Referer: 'https://id.traodoisub.com/',
+        },
+        body: `link=https://www.facebook.com/${uid}`,
+        method: 'POST',
+      });
+      const result = await res.json();
+      return result?.id;
+    } catch (error) {
+      return null;
+    }
   }
 
   async getUidVnFarm(uid: string) {
-    const res = await fetch('https://vnfame.com/wp-admin/admin-ajax.php', {
-      headers: {
-        accept: 'application/json, text/plain, */*',
-        'accept-language': 'en-US,en;q=0.9',
-        'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
-        priority: 'u=1, i',
-        'sec-ch-ua':
-          '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
-        'sec-ch-ua-mobile': '?0',
-        'sec-ch-ua-platform': '"macOS"',
-        'sec-fetch-dest': 'empty',
-        'sec-fetch-mode': 'cors',
-        'sec-fetch-site': 'same-origin',
-        cookie:
-          '_fbp=fb.1.1784593911344.207487326981637151; _ga_BYPD60EF9M=GS2.1.s1784593911$o1$g0$t1784593911$j60$l0$h0; _ga=GA1.2.184358462.1784593911; _gid=GA1.2.1092611659.1784593911; _gat_gtag_UA_262557656_1=1',
-        Referer: 'https://vnfame.com/lay-id-facebook/',
-      },
-      body: `action=get_facebook_id&fb_url=https%3A%2F%2Fwww.facebook.com%2F${uid}`,
-      method: 'POST',
-    });
-    const result = await res.json();
-    return result?.data?.fb_id;
+    try {
+      const res = await fetch('https://vnfame.com/wp-admin/admin-ajax.php', {
+        headers: {
+          accept: 'application/json, text/plain, */*',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          priority: 'u=1, i',
+          'sec-ch-ua':
+            '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"macOS"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          cookie:
+            '_fbp=fb.1.1784593911344.207487326981637151; _ga_BYPD60EF9M=GS2.1.s1784593911$o1$g0$t1784593911$j60$l0$h0; _ga=GA1.2.184358462.1784593911; _gid=GA1.2.1092611659.1784593911; _gat_gtag_UA_262557656_1=1',
+          Referer: 'https://vnfame.com/lay-id-facebook/',
+        },
+        body: `action=get_facebook_id&fb_url=https%3A%2F%2Fwww.facebook.com%2F${uid}`,
+        method: 'POST',
+      });
+      const result = await res.json();
+      return result?.data?.fb_id;
+    } catch (error) {
+      return null;
+    }
   }
 
   async getUid3(uid: string) {
