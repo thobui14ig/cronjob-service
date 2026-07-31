@@ -1,3 +1,4 @@
+import { EPlatform } from '@domain/entities/links.entity';
 import { RedisService } from '@infrastructure/redis/redis.service';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { VpsRepository } from '@infrastructure/repositories/vps-repository/vps-repository';
@@ -11,11 +12,13 @@ export class ShareLinkExecuteCommentUseCase {
     private readonly redisService: RedisService,
   ) {}
 
-  async execute() {
+  async executeFacebook() {
     const linkVps = {};
     const vpsLive = await this.vpsRepository.getVpsLive();
 
-    const postsStarted = await this.linkRepository.getPostStarted();
+    const postsStarted = await this.linkRepository.getPostStarted(
+      EPlatform.FACEBOOK,
+    );
     console.log(postsStarted.length);
     if (!postsStarted?.length) {
       for (const vps of vpsLive) {
@@ -41,6 +44,24 @@ export class ShareLinkExecuteCommentUseCase {
     return await this.redisService.setJson(
       'share-link:execute-comment',
       linkVps,
+    );
+  }
+
+  async executeTiktok() {
+    const postsStarted = await this.linkRepository.getPostStarted(
+      EPlatform.TIKTOK,
+    );
+    console.log(postsStarted.length);
+    if (!postsStarted?.length) {
+      return await this.redisService.setJson(
+        'share-link-tiktok:execute-comment',
+        [],
+      );
+    }
+
+    return await this.redisService.setJson(
+      'share-link-tiktok:execute-comment',
+      postsStarted,
     );
   }
 }

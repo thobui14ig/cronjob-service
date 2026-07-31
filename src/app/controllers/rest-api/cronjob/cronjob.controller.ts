@@ -39,8 +39,9 @@ export class CronjobControler {
   ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
-  shareLinkExecuteComment() {
-    return this.shareLinkExecuteCommentUseCase.execute();
+  async shareLinkExecuteComment() {
+    await this.shareLinkExecuteCommentUseCase.executeFacebook();
+    await this.shareLinkExecuteCommentUseCase.executeTiktok();
   }
 
   @Cron(CronExpression.EVERY_5_SECONDS)

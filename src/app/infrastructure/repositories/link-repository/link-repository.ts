@@ -34,7 +34,7 @@ export class LinkRepository {
     });
   }
 
-  getPostStarted(): Promise<LinkEntity[]> {
+  getPostStarted(platform: EPlatform): Promise<LinkEntity[]> {
     return this.conenction.query(`
      SELECT 
               link.id,
@@ -51,7 +51,7 @@ export class LinkRepository {
             WHERE link.status IN ('started', 'pending')
               AND link.type NOT IN ('die', 'undefined')
               AND link.delay_time >= 0  
-              AND link.platform = 'facebook'
+              AND link.platform = '${platform}'
               AND link.is_deleted = false
               AND (
                 link.page_id IS NULL 
