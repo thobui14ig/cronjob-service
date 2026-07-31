@@ -136,7 +136,16 @@ export class AutoGetProfileUrlUseCase {
   async resolveProfile(url: string) {
     // const postId = extractFacebookId(url);
     const postId1 = await this.getIdForLinkShare(url);
-
+    if (postId1 == 'PRIVATE') {
+      return {
+        type: LinkType.PRIVATE,
+        name: '',
+        postId: null,
+        content: '',
+        pageId: '',
+      };
+    }
+    console.log('postId1', postId1);
     if (postId1) {
       return {
         type: LinkType.PUBLIC,
@@ -149,6 +158,8 @@ export class AutoGetProfileUrlUseCase {
 
     if (!postId1) {
       const postId2 = await this.getIdLinkByIMTA(url);
+      console.log('postId2', postId2);
+
       if (postId2) {
         const hasPublicComment = await this.hasPublicComment(postId2);
 
@@ -233,6 +244,12 @@ export class AutoGetProfileUrlUseCase {
             `Attempt ${attempt}/${MAX_RETRY} failed. Success: ${result}`,
             result,
           );
+          if (
+            result.code == 400 &&
+            result.error == 'Link không tồn tại hoặc chưa để chế độ công khai!!'
+          ) {
+            return 'PRIVATE';
+          }
         } catch (err) {
           console.log(`Attempt ${attempt}/${MAX_RETRY} error:`, err);
         }
