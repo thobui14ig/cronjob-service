@@ -116,6 +116,18 @@ export class LinkRepository {
     return this.repo.save(link);
   }
 
+  saveOne(link: DeepPartial<LinkEntity>) {
+    return this.repo.save(link);
+  }
+
+  getByPostId(postId: string) {
+    return this.repo.findOne({
+      where: {
+        postId,
+      },
+    });
+  }
+
   async getAllLinkGetOldCmt() {
     const currentDay = dayjs().utc().format('YYYY-MM-DD 00:00:00');
 

@@ -8,6 +8,7 @@ import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
 import { GetUuidUserUseCase } from '@application/get-uuid-user/get-uuid-user-usecase';
 import { HealthCheckVpsUsecase } from '@application/health-check-vps/health-check-vps-usecase';
 import { ShareLinkExecuteCommentUseCase } from '@application/share-link-execute-comment/share-link-execute-comment.usecase';
+import { SyncLiveStreamTikTokUseCase } from '@application/sync-livestream-tiktok/sync-livestream-tiktok-usecase';
 import { SyncNewPostGroupUseCase } from '@application/sync-new-post-group/sync-new-post-group.usecase';
 import { SyncOldCmtUseCase } from '@application/sync-old-cmt/sync-old-cmt-usecase';
 import { SyncPostFromPageUseCase } from '@application/sync-post-from-page/sync-post-from-page-usecase';
@@ -36,6 +37,7 @@ export class CronjobControler {
     private readonly syncOldCmtUseCase: SyncOldCmtUseCase,
     private readonly healthCheckVpsUseCase: HealthCheckVpsUsecase,
     private readonly autoGetResourcePhoneNumberUseCase: AutoGetResourcePhoneNumberUseCase,
+    private readonly syncLiveStreamTikTokUseCase: SyncLiveStreamTikTokUseCase,
   ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
@@ -117,6 +119,11 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_10_SECONDS)
   autoByResource() {
     return this.autoGetResourcePhoneNumberUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  syncLiveStreamTikTok() {
+    return this.syncLiveStreamTikTokUseCase.execute();
   }
 
   @Get('restart')

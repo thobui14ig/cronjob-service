@@ -82,6 +82,9 @@ export class LinkEntity {
   @Column({ name: 'group_auto_id' })
   groupAutoId: number;
 
+  @Column({ name: 'tiktok_id' })
+  tiktokId: number;
+
   @Column({ default: false, name: 'is_get_old_comment' })
   isGetOldComment: boolean;
 

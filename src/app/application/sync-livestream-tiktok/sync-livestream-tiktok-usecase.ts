@@ -1,0 +1,176 @@
+import { CommentEntity } from '@domain/entities/comment.entity';
+import { EPlatform, LinkStatus, LinkType } from '@domain/entities/links.entity';
+import { KEY_HANDLE_QUEUE, KEY_QUEUE } from '@infrastructure/queue/queue.i';
+import { LinkRepository } from '@infrastructure/repositories/link-repository';
+import { InjectQueue } from '@nestjs/bull';
+import { Injectable } from '@nestjs/common';
+import { Queue } from 'bull';
+import * as dayjs from 'dayjs';
+import * as utc from 'dayjs/plugin/utc';
+import { writeFile } from 'fs/promises';
+
+import {
+  ControlEvent,
+  TikTokLiveConnection,
+  WebcastEvent,
+} from 'tiktok-live-connector';
+import { DataSource } from 'typeorm';
+
+dayjs.extend(utc);
+
+@Injectable()
+export class SyncLiveStreamTikTokUseCase {
+  isRunning = false;
+  private readonly connections = new Map<number, TikTokLiveConnection>();
+
+  constructor(
+    private connection: DataSource,
+    private linkRepository: LinkRepository,
+    @InjectQueue(KEY_QUEUE.COMMENT) private queue: Queue,
+  ) {}
+
+  async execute(): Promise<void> {
+    if (this.isRunning) return;
+
+    this.isRunning = true;
+
+    const tiktoks = await this.getAllTiktokLive();
+    console.log(tiktoks);
+    for (const tiktok of tiktoks) {
+      try {
+        const conn = new TikTokLiveConnection('lm51r', {} as any);
+
+        const state = await conn.connect();
+
+        console.log(`${tiktok.nickname} live`, state.roomId);
+
+        await this.updateOnline(tiktok.id, true);
+        const link = await this.insertLinks(
+          state.roomId,
+          tiktok.id,
+          tiktok.nickname,
+          tiktok.userId,
+        );
+
+        this.connections.set(tiktok.id, conn);
+
+        this.registerEvents(conn, tiktok.id, state.roomId, link?.id);
+      } catch (e) {
+        console.log(e);
+        // Không live hoặc connect lỗi
+        await this.updateOnline(tiktok.id, false);
+      }
+    }
+
+    this.isRunning = false;
+  }
+
+  private registerEvents(
+    conn: TikTokLiveConnection,
+    tiktokId: number,
+    roomId: string,
+    linkId: number,
+  ) {
+    conn.on(WebcastEvent.CHAT, async (data) => {
+      const entity: Partial<CommentEntity> = {
+        message: data.content,
+        userUid: data.user.id,
+        linkId: linkId,
+        username: data.user.nickname,
+        cmtId: data.common.msgId,
+        createdAt: dayjs(Number(data.common.createTime))
+          .utc()
+          .format('YYYY-MM-DD HH:mm:ss') as any,
+        postId: roomId,
+      };
+      await this.queue.addBulk(
+        [entity].map((c) => ({
+          name: KEY_HANDLE_QUEUE.ADD_COMMENT,
+          data: c,
+          opts: {
+            removeOnComplete: true,
+            removeOnFail: true,
+            attempts: 3,
+          },
+        })),
+      );
+    });
+
+    conn.on(WebcastEvent.STREAM_END, async () => {
+      console.log('STREAM_END');
+
+      await this.handleDisconnect(tiktokId);
+    });
+
+    conn.on(ControlEvent.DISCONNECTED, async () => {
+      console.log('DISCONNECTED');
+
+      await this.handleDisconnect(tiktokId);
+    });
+
+    conn.on(ControlEvent.ERROR, async (err) => {
+      console.error(err);
+
+      await this.handleDisconnect(tiktokId);
+    });
+  }
+
+  private async handleDisconnect(tiktokId: number) {
+    const conn = this.connections.get(tiktokId);
+
+    if (conn) {
+      try {
+        await conn.disconnect();
+      } catch {}
+    }
+
+    this.connections.delete(tiktokId);
+
+    await this.updateOnline(tiktokId, false);
+  }
+
+  getAllTiktokLive() {
+    return this.connection.query(
+      `select tu.id, tu.nickname , tu.name, tu.is_online as "isOnline", tu.user_id as "userId" from tiktok_users tu
+        join users u on u.id = tu.user_id and u.is_active =true
+        where tu.is_online = false`,
+    );
+  }
+
+  updateOnline(id: number, status: boolean) {
+    return this.connection.query(
+      `update tiktok_users set is_online = ${status} where id = ${id}`,
+    );
+  }
+
+  async insertLinks(
+    roomId: string,
+    tiktokId: number,
+    nickname: string,
+    userId: number,
+  ) {
+    try {
+      const existingLink = await this.linkRepository.getByPostId(roomId);
+
+      if (existingLink) {
+        return existingLink;
+      }
+      const link = {
+        linkUrl: `https://www.tiktok.com/${nickname}`,
+        linkName: '',
+        content: '',
+        postId: roomId,
+        type: LinkType.PUBLIC,
+        status: LinkStatus.Started,
+        delayTime: 10,
+        userId,
+        isLinkGroup: false,
+        process: true,
+        tiktokId: tiktokId,
+        platform: EPlatform.TIKTOK,
+      };
+
+      return await this.linkRepository.saveOne(link);
+    } catch (_) {}
+  }
+}
