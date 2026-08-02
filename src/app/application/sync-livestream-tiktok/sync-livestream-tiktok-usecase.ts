@@ -150,7 +150,7 @@ export class SyncLiveStreamTikTokUseCase {
     userId: number,
   ) {
     try {
-      const existingLink = await this.linkRepository.getByPostId(roomId);
+      const existingLink = await this.linkRepository.getByPostId(roomId, userId);
 
       if (existingLink) {
         return existingLink;

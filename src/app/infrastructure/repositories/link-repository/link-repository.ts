@@ -120,10 +120,11 @@ export class LinkRepository {
     return this.repo.save(link);
   }
 
-  getByPostId(postId: string) {
+  getByPostId(postId: string, userId: number) {
     return this.repo.findOne({
       where: {
         postId,
+        userId,
       },
     });
   }
