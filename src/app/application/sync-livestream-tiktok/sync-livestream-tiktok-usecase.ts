@@ -38,7 +38,7 @@ export class SyncLiveStreamTikTokUseCase {
     console.log(tiktoks);
     for (const tiktok of tiktoks) {
       try {
-        const conn = new TikTokLiveConnection('lm51r', {} as any);
+        const conn = new TikTokLiveConnection(tiktok.nickname, {} as any);
 
         const state = await conn.connect();
 
