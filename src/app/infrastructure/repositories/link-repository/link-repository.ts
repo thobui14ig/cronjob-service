@@ -129,6 +129,14 @@ export class LinkRepository {
     });
   }
 
+  getById(linkId: number) {
+    return this.repo.findOne({
+      where: {
+        id: linkId,
+      },
+    });
+  }
+
   async getAllLinkGetOldCmt() {
     const currentDay = dayjs().utc().format('YYYY-MM-DD 00:00:00');
 

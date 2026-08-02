@@ -7,7 +7,6 @@ import { Injectable } from '@nestjs/common';
 import { Queue } from 'bull';
 import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
-import { writeFile } from 'fs/promises';
 
 import {
   ControlEvent,
@@ -52,9 +51,10 @@ export class SyncLiveStreamTikTokUseCase {
           tiktok.userId,
         );
 
-        this.connections.set(tiktok.id, conn);
-
-        this.registerEvents(conn, tiktok.id, state.roomId, link?.id);
+        if (!this.connections.has(tiktok.id)) {
+          this.connections.set(tiktok.id, conn);
+          this.registerEvents(conn, tiktok.id, state.roomId, link.id);
+        }
       } catch (e) {
         console.log(e);
         // Không live hoặc connect lỗi
@@ -71,6 +71,21 @@ export class SyncLiveStreamTikTokUseCase {
     roomId: string,
     linkId: number,
   ) {
+    const interval = setInterval(async () => {
+      const link = await this.linkRepository.getById(linkId);
+
+      if (!link) {
+        console.log(`Link ${linkId} đã bị xóa, disconnect...`);
+
+        clearInterval(interval);
+        await conn.disconnect();
+      }
+    }, 10000); // 10 giây
+
+    const cleanup = async () => {
+      clearInterval(interval);
+      await this.handleDisconnect(tiktokId);
+    };
     conn.on(WebcastEvent.CHAT, async (data) => {
       const entity: Partial<CommentEntity> = {
         message: data.content,
@@ -100,6 +115,7 @@ export class SyncLiveStreamTikTokUseCase {
       console.log('STREAM_END');
 
       await this.handleDisconnect(tiktokId);
+      cleanup();
     });
 
     conn.on(ControlEvent.DISCONNECTED, async () => {
@@ -150,7 +166,10 @@ export class SyncLiveStreamTikTokUseCase {
     userId: number,
   ) {
     try {
-      const existingLink = await this.linkRepository.getByPostId(roomId, userId);
+      const existingLink = await this.linkRepository.getByPostId(
+        roomId,
+        userId,
+      );
 
       if (existingLink) {
         return existingLink;
