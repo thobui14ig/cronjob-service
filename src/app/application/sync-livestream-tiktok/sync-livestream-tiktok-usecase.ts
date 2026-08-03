@@ -56,7 +56,6 @@ export class SyncLiveStreamTikTokUseCase {
           this.registerEvents(conn, tiktok.id, state.roomId, link.id);
         }
       } catch (e) {
-        console.log(e);
         // Không live hoặc connect lỗi
         await this.updateOnline(tiktok.id, false);
       }
