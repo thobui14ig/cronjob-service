@@ -26,7 +26,9 @@ export class SyncLiveStreamTikTokUseCase {
     private connection: DataSource,
     private linkRepository: LinkRepository,
     @InjectQueue(KEY_QUEUE.COMMENT) private queue: Queue,
-  ) {}
+  ) {
+    this.init();
+  }
 
   async execute(): Promise<void> {
     if (this.isRunning) return;
@@ -135,9 +137,10 @@ export class SyncLiveStreamTikTokUseCase {
 
     // Fallback in case the connector emits a generic 'close' event
     try {
-      (conn as any).on && (conn as any).on('close', async () => {
-        await cleanup();
-      });
+      (conn as any).on &&
+        (conn as any).on('close', async () => {
+          await cleanup();
+        });
     } catch (e) {
       // ignore
     }
@@ -203,5 +206,11 @@ export class SyncLiveStreamTikTokUseCase {
 
       return await this.linkRepository.saveOne(link);
     } catch (_) {}
+  }
+
+  init() {
+    return this.connection.query(
+      `update tiktok_users tu set is_online = false`,
+    );
   }
 }
