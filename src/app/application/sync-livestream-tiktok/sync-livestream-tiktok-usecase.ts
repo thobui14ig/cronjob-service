@@ -81,10 +81,18 @@ export class SyncLiveStreamTikTokUseCase {
       }
     }, 10000); // 10 giây
 
+    let cleaned = false;
     const cleanup = async () => {
+      if (cleaned) return;
+      cleaned = true;
       clearInterval(interval);
-      await this.handleDisconnect(tiktokId);
+      try {
+        await this.handleDisconnect(tiktokId);
+      } catch (e) {
+        console.error('cleanup error', e);
+      }
     };
+
     conn.on(WebcastEvent.CHAT, async (data) => {
       const entity: Partial<CommentEntity> = {
         message: data.content,
@@ -112,22 +120,27 @@ export class SyncLiveStreamTikTokUseCase {
 
     conn.on(WebcastEvent.STREAM_END, async () => {
       console.log('STREAM_END');
-
-      await this.handleDisconnect(tiktokId);
-      cleanup();
+      await cleanup();
     });
 
     conn.on(ControlEvent.DISCONNECTED, async () => {
       console.log('DISCONNECTED');
-
-      await this.handleDisconnect(tiktokId);
+      await cleanup();
     });
 
     conn.on(ControlEvent.ERROR, async (err) => {
       console.error(err);
-
-      await this.handleDisconnect(tiktokId);
+      await cleanup();
     });
+
+    // Fallback in case the connector emits a generic 'close' event
+    try {
+      (conn as any).on && (conn as any).on('close', async () => {
+        await cleanup();
+      });
+    } catch (e) {
+      // ignore
+    }
   }
 
   private async handleDisconnect(tiktokId: number) {
