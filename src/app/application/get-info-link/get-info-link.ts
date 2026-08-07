@@ -183,14 +183,14 @@ export class GetInfoLinkUseCase {
     try {
       for (const page of pages) {
         try {
-          const proxy = await this.proxyRepository.getRandomProxy(
-            ProxyType.GET_INFO,
-            LoadResource.PROXY_INFO,
-          );
+          // const proxy = await this.proxyRepository.getRandomProxy(
+          //   ProxyType.GET_INFO,
+          //   LoadResource.PROXY_INFO,
+          // );
           const token =
             await this.tokenRepository.getTokenGetInfoActiveFromDb();
 
-          if (!proxy || !token) {
+          if (!token) {
             this.logger.debug({
               message: 'Không còn proxy hoặc token',
             });
@@ -198,7 +198,7 @@ export class GetInfoLinkUseCase {
             this.isRunningPage = false;
             return;
           }
-          const httpsAgent = getHttpAgent(proxy);
+          // const httpsAgent = getHttpAgent(proxy);
           const tokenValue = token.tokenValue;
           const cookies = changeCookiesFb(token.cookie);
 
@@ -225,17 +225,18 @@ export class GetInfoLinkUseCase {
               `https://graph.facebook.com/${page.pageId}?access_token=${tokenValue}`,
               {
                 headers,
-                httpsAgent,
+                // httpsAgent,
               },
             ),
           );
           const username = response.data?.username ?? page.pageId;
+          console.log(1111, username);
 
-          await this.connection.query(`
-            update page set username = '${username}' where id = ${page.id}
-          `);
+          // await this.connection.query(`
+          //   update page set username = '${username}' where id = ${page.id}
+          // `);
         } catch (error) {
-          console.log('Loi lay info page:', error?.response?.data);
+          console.log('Loi lay info page:', error);
         }
       }
     } catch (error) {
