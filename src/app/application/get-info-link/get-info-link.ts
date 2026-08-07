@@ -230,11 +230,10 @@ export class GetInfoLinkUseCase {
             ),
           );
           const username = response.data?.username ?? page.pageId;
-          console.log(1111, username);
 
-          // await this.connection.query(`
-          //   update page set username = '${username}' where id = ${page.id}
-          // `);
+          await this.connection.query(`
+            update page set username = '${username}' where id = ${page.id}
+          `);
         } catch (error) {
           console.log('Loi lay info page:', error);
         }
