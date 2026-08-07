@@ -87,11 +87,11 @@ export class SyncPostFromPageUseCase {
     // console.log(pageUsername, pageId);
     const key = `${pageId}:${userId}`;
     while (this.pageIdsRunning.includes(key)) {
+      const proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_PAGE,
+        LoadResource.PROXY_PAGE,
+      );
       try {
-        const proxy = await this.proxyRepository.getRandomProxy(
-          ProxyType.GET_PAGE,
-          LoadResource.PROXY_PAGE,
-        );
         const httpsAgent = getHttpAgent(proxy);
         const isAllDigits = /^\d+$/.test(pageUsername);
         const url = isAllDigits
@@ -144,7 +144,8 @@ export class SyncPostFromPageUseCase {
           await this.insertLinks([link], userId, pageId);
         }
       } catch (error) {
-        this.logger.error(JSON.stringify(error));
+        console.log('error', proxy);
+        // this.logger.error(JSON.stringify(error));
       } finally {
         const seconds = getRandomDelay(30, 40);
         await delay(seconds * 1000);

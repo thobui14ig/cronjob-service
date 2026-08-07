@@ -85,6 +85,7 @@ export class SyncLiveStreamTikTokUseCase {
           this.registerEvents(conn, tiktok.id, state.roomId, link.id);
         }
       } catch (e) {
+        console.error(`Error connecting to ${tiktok.nickname}:`, e.message);
         if (e.message.includes(`The requested user isn't online`)) {
           await this.handleDisconnect(tiktok.id);
         }

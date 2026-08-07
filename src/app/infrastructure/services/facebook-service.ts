@@ -229,7 +229,7 @@ export class FacebookService {
 
       return null;
     } catch (error) {
-      console.log('🚀 ~ getUuidPublic ~ error:', error?.message);
+      // console.log('🚀 ~ getUuidPublic ~ error:', error?.message);
       return null;
     }
   }
