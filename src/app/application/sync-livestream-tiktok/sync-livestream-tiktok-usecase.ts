@@ -41,6 +41,7 @@ export class SyncLiveStreamTikTokUseCase {
     this.isRunning = true;
 
     const tiktoks = await this.getAllTiktokLive();
+    console.log('tiktoks', tiktoks.length);
     for (const tiktok of tiktoks) {
       try {
         const p = await this.proxyRepository.getRandomProxy(
@@ -89,6 +90,7 @@ export class SyncLiveStreamTikTokUseCase {
         }
         // Không live hoặc connect lỗi
       } finally {
+        console.log('wait 2s before next tiktok');
         await new Promise((resolve) => setTimeout(resolve, 2000));
       }
     }
