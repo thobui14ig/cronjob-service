@@ -1,12 +1,16 @@
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { EPlatform, LinkStatus, LinkType } from '@domain/entities/links.entity';
+import { ProxyType } from '@domain/entities/proxy.entity';
 import { KEY_HANDLE_QUEUE, KEY_QUEUE } from '@infrastructure/queue/queue.i';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
+import { ProxyRepository } from '@infrastructure/repositories/proxy-repository/proxy-repository';
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
 import { Queue } from 'bull';
 import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
+import { HttpsProxyAgent } from 'https-proxy-agent';
 
 import {
   ControlEvent,
@@ -25,6 +29,7 @@ export class SyncLiveStreamTikTokUseCase {
   constructor(
     private connection: DataSource,
     private linkRepository: LinkRepository,
+    private proxyRepository: ProxyRepository,
     @InjectQueue(KEY_QUEUE.COMMENT) private queue: Queue,
   ) {
     this.init();
@@ -36,11 +41,32 @@ export class SyncLiveStreamTikTokUseCase {
     this.isRunning = true;
 
     const tiktoks = await this.getAllTiktokLive();
-    console.log(tiktoks);
     for (const tiktok of tiktoks) {
       try {
-        const conn = new TikTokLiveConnection(tiktok.nickname, {} as any);
+        const p = await this.proxyRepository.getRandomProxy(
+          ProxyType.GET_CMT,
+          LoadResource.PROXY_CMT,
+        );
+        const proxy = p.proxyAddress.split(':');
+        const proxyUser = proxy[2];
+        const proxyPass = proxy[3];
+        const proxyHost = proxy[0];
+        const proxyPort = proxy[1];
 
+        const proxyUrl = `http://${proxyUser}:${proxyPass}@${proxyHost}:${proxyPort}`;
+        const httpsAgent = new HttpsProxyAgent(proxyUrl);
+
+        const conn = new TikTokLiveConnection(tiktok.nickname, {
+          // pass agent for websocket (wss) connections and https agent for axios requests
+          websocketOptions: {
+            agent: httpsAgent,
+            timeout: 10000,
+          },
+          requestOptions: {
+            httpsAgent,
+            timeout: 10000,
+          },
+        } as any);
         const state = await conn.connect();
 
         console.log(`${tiktok.nickname} live`, state.roomId);
@@ -58,11 +84,12 @@ export class SyncLiveStreamTikTokUseCase {
           this.registerEvents(conn, tiktok.id, state.roomId, link.id);
         }
       } catch (e) {
-        console.log(e)
+        if (e.message.includes(`The requested user isn't online`)) {
+          await this.handleDisconnect(tiktok.id);
+        }
         // Không live hoặc connect lỗi
-        await this.updateOnline(tiktok.id, false);
       } finally {
-        await new Promise((resolve) => setTimeout(resolve, 10000));
+        await new Promise((resolve) => setTimeout(resolve, 2000));
       }
     }
 
