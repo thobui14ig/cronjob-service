@@ -73,6 +73,8 @@ export class AutoGetProfileUrlUseCase {
     try {
       const profile = await this.resolveProfileWithRetry(link.linkUrl, 3);
 
+      if (!profile) return;
+
       if (profile?.type === LinkType.DIE) {
         await this.markDie(link);
         return;
@@ -82,7 +84,7 @@ export class AutoGetProfileUrlUseCase {
       //   await this.markUndefined(link);
       //   return;
       // }
-      if (profile.postId) {
+      if (profile?.postId) {
         const isDuplicate = await this.isDuplicateLink(
           profile.postId,
           link.userId,
@@ -205,8 +207,8 @@ export class AutoGetProfileUrlUseCase {
   async getIdForLinkShare(url: string) {
     try {
       const proxy = await this.proxyRepository.getRandomProxy(
-        ProxyType.GET_INFO,
-        LoadResource.PROXY_INFO,
+        ProxyType.GET_CMT,
+        LoadResource.PROXY_CMT,
       );
       const httpsAgent = getHttpAgent(proxy);
 
