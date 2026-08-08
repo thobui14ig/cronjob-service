@@ -6,25 +6,45 @@ import { KEY_HANDLE_QUEUE, KEY_QUEUE } from '@infrastructure/queue/queue.i';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository/proxy-repository';
 import { InjectQueue } from '@nestjs/bull';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bull';
 import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
-import { HttpsProxyAgent } from 'https-proxy-agent';
+import { HttpProxyAgent, HttpsProxyAgent } from 'hpagent';
 
 import {
   ControlEvent,
   TikTokLiveConnection,
+  UserOfflineError,
   WebcastEvent,
 } from 'tiktok-live-connector';
 import { DataSource } from 'typeorm';
 
 dayjs.extend(utc);
 
+interface TikTokUser {
+  id: number;
+  nickname: string;
+  name: string;
+  isOnline: boolean;
+  userId: number;
+}
+
+interface ProxyConfig {
+  url: string;
+}
+
+interface ConnectionMetadata {
+  interval: NodeJS.Timeout;
+  cleanup: () => Promise<void>;
+}
+
 @Injectable()
 export class SyncLiveStreamTikTokUseCase {
-  isRunning = false;
+  private readonly logger = new Logger(SyncLiveStreamTikTokUseCase.name);
+  private isRunning = false;
   private readonly connections = new Map<number, TikTokLiveConnection>();
+  private readonly connectionMetadata = new Map<number, ConnectionMetadata>();
 
   constructor(
     private connection: DataSource,
@@ -35,195 +55,427 @@ export class SyncLiveStreamTikTokUseCase {
     this.init();
   }
 
+  /**
+   * Parses and validates proxy address format: host:port:username:password
+   */
+  private parseProxyConfig(proxyAddress: string): ProxyConfig {
+    const parts = proxyAddress.split(':');
+
+    if (parts.length !== 4) {
+      throw new Error(
+        `Invalid proxy format: ${proxyAddress}. Expected format: host:port:username:password`,
+      );
+    }
+
+    const [host, portStr, username, password] = parts;
+
+    if (!host || !portStr || !username || !password) {
+      throw new Error(`Proxy config contains empty values: ${proxyAddress}`);
+    }
+
+    const port = parseInt(portStr, 10);
+    if (isNaN(port) || port <= 0 || port > 65535) {
+      throw new Error(
+        `Invalid proxy port: ${portStr}. Must be a number between 1-65535`,
+      );
+    }
+
+    // Build proxy URL for hpagent
+    const proxyUrl = `http://${username}:${password}@${host}:${port}`;
+    return { url: proxyUrl };
+  }
+
+  /**
+   * Creates proxy agents (HTTP and HTTPS) from proxy config
+   */
+  private createProxyAgents(proxyConfig: ProxyConfig): {
+    http: HttpProxyAgent;
+    https: HttpsProxyAgent;
+  } {
+    return {
+      http: new HttpProxyAgent({ proxy: proxyConfig.url, keepAlive: true }),
+      https: new HttpsProxyAgent({ proxy: proxyConfig.url, keepAlive: true }),
+    };
+  }
+
   async execute(): Promise<void> {
     if (this.isRunning) return;
 
     this.isRunning = true;
 
-    const tiktoks = await this.getAllTiktokLive();
-    console.log('tiktoks', tiktoks.length);
-    for (const tiktok of tiktoks) {
-      try {
-        const p = await this.proxyRepository.getRandomProxy(
-          ProxyType.GET_CMT,
-          LoadResource.PROXY_CMT,
-        );
-        const proxy = p.proxyAddress.split(':');
-        const proxyUser = proxy[2];
-        const proxyPass = proxy[3];
-        const proxyHost = proxy[0];
-        const proxyPort = proxy[1];
+    try {
+      const tiktoks = [
+        {
+          id: '57',
+          nickname: 'chituu43',
+          name: 'bé hân',
+          isOnline: false,
+          userId: '67',
+        },
+      ] as any;
+      console.log(tiktoks);
+      this.logger.debug(
+        `Found ${tiktoks.length} offline TikTok accounts to sync`,
+      );
 
-        const proxyUrl = `http://${proxyUser}:${proxyPass}@${proxyHost}:${proxyPort}`;
-        const httpsAgent = new HttpsProxyAgent(proxyUrl);
-
-        const conn = new TikTokLiveConnection(tiktok.nickname, {
-          // pass agent for websocket (wss) connections and https agent for axios requests
-          websocketOptions: {
-            agent: httpsAgent,
-            timeout: 10000,
-          },
-          requestOptions: {
-            httpsAgent,
-            timeout: 10000,
-          },
-        } as any);
-        const state = await conn.connect();
-
-        console.log(`${tiktok.nickname} live`, state.roomId);
-
-        await this.updateOnline(tiktok.id, true);
-        const link = await this.insertLinks(
-          state.roomId,
-          tiktok.id,
-          tiktok.nickname,
-          tiktok.userId,
-        );
-
-        if (!this.connections.has(tiktok.id)) {
-          this.connections.set(tiktok.id, conn);
-          this.registerEvents(conn, tiktok.id, state.roomId, link.id);
+      for (const tiktok of tiktoks) {
+        if (this.connections.has(tiktok.id)) {
+          this.logger.debug(
+            `TikTok ${tiktok.nickname} already connected, skipping`,
+          );
+          continue;
         }
-      } catch (e) {
-        console.error(`Error connecting to ${tiktok.nickname}:`, e.message);
-        if (e.message.includes(`The requested user isn't online`)) {
-          await this.handleDisconnect(tiktok.id);
+
+        try {
+          await this.connectAndRegisterTikTok(tiktok);
+        } catch (error) {
+          await this.handleConnectionError(tiktok, error);
+        } finally {
+          await new Promise((resolve) => setTimeout(resolve, 2000));
         }
-        // Không live hoặc connect lỗi
-      } finally {
-        console.log('wait 2s before next tiktok');
-        await new Promise((resolve) => setTimeout(resolve, 2000));
       }
+    } catch (error) {
+      this.logger.error('Fatal error in execute', error);
+    } finally {
+      this.isRunning = false;
     }
-
-    this.isRunning = false;
   }
 
+  /**
+   * Connects to a TikTok account and registers event listeners
+   */
+  private async connectAndRegisterTikTok(tiktok: TikTokUser): Promise<void> {
+    // Get proxy
+    const proxyEntity = await this.proxyRepository.getRandomProxy(
+      ProxyType.GET_CMT,
+      LoadResource.PROXY_CMT,
+    );
+
+    // Parse and validate proxy
+    const proxyConfig = this.parseProxyConfig(
+      'zl47182.ipv4dancu.com:18440:hgo6k:xfqn6',
+    );
+    const proxyAgents = this.createProxyAgents(proxyConfig);
+
+    // Create connection with correct v2.4.3 API
+    // Proxy must be passed to both webClientOptions (for HTTP requests) and wsClientOptions (for WebSocket)
+    const conn = new TikTokLiveConnection(tiktok.nickname, {
+      // HTTP client options (used for API requests with 'got')
+      webClientOptions: {
+        agent: proxyAgents,
+      } as any,
+      // WebSocket client options (used for wss:// connections with 'ws')
+      wsClientOptions: {
+        agent: proxyAgents.https,
+        handshakeTimeout: 10000,
+      },
+      // Fetch room info to detect if streamer is offline
+      fetchRoomInfoOnConnect: true,
+      // Process historical messages
+      processInitialData: true,
+    });
+
+    // Connect to live chat
+    const state = await conn.connect();
+    this.logger.log(
+      `Successfully connected to ${tiktok.nickname}, roomId: ${state.roomId}`,
+    );
+
+    // Update online status
+    await this.updateOnline(tiktok.id, true);
+
+    // Create/get link record
+    const link = await this.insertLinks(
+      state.roomId,
+      tiktok.id,
+      tiktok.nickname,
+      tiktok.userId,
+    );
+
+    if (!link) {
+      this.logger.warn(`Failed to create link for ${tiktok.nickname}`);
+      await conn.disconnect();
+      return;
+    }
+
+    // Store connection and register event listeners
+    this.connections.set(tiktok.id, conn);
+    this.registerEvents(conn, tiktok.id, state.roomId, link.id);
+  }
+
+  /**
+   * Handles connection errors with proper error categorization
+   */
+  private async handleConnectionError(
+    tiktok: TikTokUser,
+    error: any,
+  ): Promise<void> {
+    const errorMessage = error?.message || String(error);
+
+    // Streamer is not currently live
+    if (
+      error instanceof UserOfflineError ||
+      errorMessage.includes("isn't online") ||
+      errorMessage.includes('User is not live')
+    ) {
+      this.logger.debug(`${tiktok.nickname} is not online`);
+      await this.handleDisconnect(tiktok.id);
+      return;
+    }
+
+    // Network/proxy related errors
+    if (
+      errorMessage.includes('ECONNREFUSED') ||
+      errorMessage.includes('ETIMEDOUT') ||
+      errorMessage.includes('EHOSTUNREACH') ||
+      errorMessage.includes('proxy')
+    ) {
+      this.logger.warn(
+        `Network error connecting to ${tiktok.nickname}: ${errorMessage}`,
+      );
+      return;
+    }
+
+    // Rate limit errors
+    if (errorMessage.includes('429') || errorMessage.includes('rate limit')) {
+      this.logger.warn(`Rate limited for ${tiktok.nickname}, will retry later`);
+      return;
+    }
+
+    // Authentication errors
+    if (
+      errorMessage.includes('401') ||
+      errorMessage.includes('403') ||
+      errorMessage.includes('Unauthorized')
+    ) {
+      this.logger.error(
+        `Authentication error for ${tiktok.nickname}: ${errorMessage}`,
+      );
+      return;
+    }
+
+    // Generic error logging
+    this.logger.error(
+      `Error connecting to ${tiktok.nickname}: ${errorMessage}`,
+      error?.stack,
+    );
+  }
+
+  /**
+   * Registers event listeners for TikTok connection
+   * Handles chat messages, stream end, disconnection, and errors
+   */
   private registerEvents(
     conn: TikTokLiveConnection,
     tiktokId: number,
     roomId: string,
     linkId: number,
-  ) {
-    const interval = setInterval(async () => {
-      const link = await this.linkRepository.getById(linkId);
-
-      if (!link) {
-        console.log(`Link ${linkId} đã bị xóa, disconnect...`);
-
-        clearInterval(interval);
-        await conn.disconnect();
-      }
-    }, 10000); // 10 giây
-
+  ): void {
     let cleaned = false;
-    const cleanup = async () => {
-      if (cleaned) return;
+    const cleanupLock = { inProgress: false };
+
+    /**
+     * Performs cleanup with mutex to prevent race conditions
+     * Multiple events might trigger cleanup simultaneously
+     */
+    const performCleanup = async (): Promise<void> => {
+      // Prevent concurrent cleanups
+      if (cleaned || cleanupLock.inProgress) {
+        return;
+      }
+
       cleaned = true;
-      clearInterval(interval);
+      cleanupLock.inProgress = true;
+
       try {
+        clearInterval(interval);
         await this.handleDisconnect(tiktokId);
-      } catch (e) {
-        console.error('cleanup error', e);
+        this.connectionMetadata.delete(tiktokId);
+      } catch (error) {
+        this.logger.error(`Cleanup error for TikTok ${tiktokId}`, error);
+      } finally {
+        cleanupLock.inProgress = false;
       }
     };
 
-    conn.on(WebcastEvent.CHAT, async (data) => {
-      const entity: Partial<CommentEntity> = {
-        message: data.content,
-        userUid: data.user.id,
-        linkId: linkId,
-        username: data.user.nickname,
-        cmtId: data.common.msgId,
-        createdAt: dayjs(Number(data.common.createTime))
-          .utc()
-          .format('YYYY-MM-DD HH:mm:ss') as any,
-        postId: roomId,
-      };
-      await this.queue.addBulk(
-        [entity].map((c) => ({
-          name: KEY_HANDLE_QUEUE.ADD_COMMENT,
-          data: c,
-          opts: {
-            removeOnComplete: true,
-            removeOnFail: true,
-            attempts: 3,
-          },
-        })),
-      );
-    });
-
-    conn.on(WebcastEvent.STREAM_END, async () => {
-      console.log('STREAM_END');
-      await cleanup();
-    });
-
-    conn.on(ControlEvent.DISCONNECTED, async () => {
-      console.log('DISCONNECTED');
-      await cleanup();
-    });
-
-    conn.on(ControlEvent.ERROR, async (err) => {
-      console.error(err);
-      await cleanup();
-    });
-
-    // Fallback in case the connector emits a generic 'close' event
-    try {
-      (conn as any).on &&
-        (conn as any).on('close', async () => {
-          await cleanup();
-        });
-    } catch (e) {
-      // ignore
-    }
-  }
-
-  private async handleDisconnect(tiktokId: number) {
-    const conn = this.connections.get(tiktokId);
-
-    if (conn) {
+    // Periodic check if link still exists in database
+    const interval = setInterval(async () => {
       try {
-        await conn.disconnect();
-      } catch {}
+        const link = await this.linkRepository.getById(linkId);
+
+        if (!link) {
+          this.logger.log(
+            `Link ${linkId} was deleted, disconnecting TikTok ${tiktokId}`,
+          );
+          await performCleanup();
+        }
+      } catch (error) {
+        this.logger.error(`Error checking link ${linkId}`, error);
+      }
+    }, 10000); // Check every 10 seconds
+
+    // Store cleanup function for manual cleanup if needed
+    this.connectionMetadata.set(tiktokId, {
+      interval,
+      cleanup: performCleanup,
+    });
+
+    // Handle incoming chat messages
+    conn.on(WebcastEvent.CHAT, async (data) => {
+      try {
+        // Validate required fields
+        if (!data?.user?.id || !data?.content) {
+          this.logger.warn(`Received invalid chat data for link ${linkId}`);
+          return;
+        }
+
+        // Parse timestamp - TikTok sends createTime in milliseconds
+        const timestamp = dayjs(Number(data.common?.createTime) || Date.now())
+          .utc()
+          .format('YYYY-MM-DD HH:mm:ss');
+
+        const entity: Partial<CommentEntity> = {
+          message: data.content,
+          userUid: String(data.user.id),
+          linkId: linkId,
+          username: data.user.nickname || data.user.uniqueId || 'Unknown',
+          cmtId: String(data.common?.msgId || ''),
+          createdAt: timestamp as any,
+          postId: roomId,
+        };
+
+        // Add to queue for processing
+        await this.queue.addBulk([
+          {
+            name: KEY_HANDLE_QUEUE.ADD_COMMENT,
+            data: entity,
+            opts: {
+              removeOnComplete: true,
+              removeOnFail: true,
+              attempts: 3,
+            },
+          },
+        ]);
+      } catch (error) {
+        this.logger.error(
+          `Error processing chat message for link ${linkId}`,
+          error,
+        );
+      }
+    });
+
+    // Stream ended (streamer stopped broadcasting)
+    conn.on(WebcastEvent.STREAM_END, async () => {
+      this.logger.log(`Stream ended for TikTok ${tiktokId}`);
+      await performCleanup();
+    });
+
+    // Connection disconnected
+    conn.on(ControlEvent.DISCONNECTED, async () => {
+      this.logger.log(`TikTok ${tiktokId} disconnected`);
+      await performCleanup();
+    });
+
+    // Connection error occurred
+    conn.on(ControlEvent.ERROR, async (error) => {
+      this.logger.error(`TikTok ${tiktokId} connection error`, error);
+      await performCleanup();
+    });
+  }
+
+  /**
+   * Handles proper disconnection and cleanup of a TikTok connection
+   */
+  private async handleDisconnect(tiktokId: number): Promise<void> {
+    const conn = this.connections.get(tiktokId);
+    const metadata = this.connectionMetadata.get(tiktokId);
+
+    try {
+      // Clear interval if metadata exists
+      if (metadata?.interval) {
+        clearInterval(metadata.interval);
+      }
+
+      // Disconnect the TikTok connection
+      if (conn) {
+        try {
+          await conn.disconnect();
+        } catch (error) {
+          this.logger.debug(`Error disconnecting TikTok ${tiktokId}`, error);
+        }
+      }
+
+      // Remove from maps
+      this.connections.delete(tiktokId);
+      this.connectionMetadata.delete(tiktokId);
+
+      // Update database status
+      await this.updateOnline(tiktokId, false);
+
+      this.logger.log(`TikTok ${tiktokId} fully disconnected and cleaned up`);
+    } catch (error) {
+      this.logger.error(`Error in handleDisconnect for ${tiktokId}`, error);
+      // Force cleanup anyway
+      this.connections.delete(tiktokId);
+      this.connectionMetadata.delete(tiktokId);
     }
-
-    this.connections.delete(tiktokId);
-
-    await this.updateOnline(tiktokId, false);
   }
 
-  getAllTiktokLive() {
+  /**
+   * Fetches all offline TikTok accounts for current active users
+   */
+  private async getAllTiktokLive(): Promise<TikTokUser[]> {
     return this.connection.query(
-      `select tu.id, tu.nickname , tu.name, tu.is_online as "isOnline", tu.user_id as "userId" from tiktok_users tu
-        join users u on u.id = tu.user_id and u.is_active =true
-        where tu.is_online = false`,
+      `SELECT 
+        tu.id, 
+        tu.nickname, 
+        tu.name, 
+        tu.is_online as "isOnline", 
+        tu.user_id as "userId"
+      FROM tiktok_users tu
+      JOIN users u ON u.id = tu.user_id AND u.is_active = true
+      WHERE tu.is_online = false`,
     );
   }
 
-  updateOnline(id: number, status: boolean) {
-    return this.connection.query(
-      `update tiktok_users set is_online = ${status} where id = ${id}`,
-    );
+  /**
+   * Updates the online status of a TikTok account
+   */
+  private async updateOnline(id: number, status: boolean): Promise<void> {
+    try {
+      await this.connection.query(
+        `UPDATE tiktok_users SET is_online = $1 WHERE id = $2`,
+        [status, id],
+      );
+    } catch (error) {
+      this.logger.error(`Error updating online status for TikTok ${id}`, error);
+    }
   }
 
-  async insertLinks(
+  /**
+   * Inserts a new link record or returns existing one for a stream
+   */
+  private async insertLinks(
     roomId: string,
     tiktokId: number,
     nickname: string,
     userId: number,
   ) {
     try {
+      // Check if link already exists
       const existingLink = await this.linkRepository.getByPostId(
         roomId,
         userId,
       );
 
       if (existingLink) {
+        this.logger.debug(`Link already exists for room ${roomId}`);
         return existingLink;
       }
+
+      // Create new link record
       const link = {
-        linkUrl: `https://www.tiktok.com/${nickname}`,
+        linkUrl: `https://www.tiktok.com/@${nickname}`,
         linkName: '',
         content: '',
         postId: roomId,
@@ -237,13 +489,24 @@ export class SyncLiveStreamTikTokUseCase {
         platform: EPlatform.TIKTOK,
       };
 
-      return await this.linkRepository.saveOne(link);
-    } catch (_) {}
+      const savedLink = await this.linkRepository.saveOne(link);
+      this.logger.log(`Created new link ${savedLink.id} for room ${roomId}`);
+      return savedLink;
+    } catch (error) {
+      this.logger.error(`Error inserting link for room ${roomId}`, error);
+      return null;
+    }
   }
 
-  init() {
-    return this.connection.query(
-      `update tiktok_users tu set is_online = false`,
-    );
+  /**
+   * Initializes the service by marking all TikTok accounts as offline
+   */
+  private async init(): Promise<void> {
+    try {
+      await this.connection.query(`UPDATE tiktok_users SET is_online = false`);
+      this.logger.log('Initialized: marked all TikTok accounts as offline');
+    } catch (error) {
+      this.logger.error('Error during initialization', error);
+    }
   }
 }
