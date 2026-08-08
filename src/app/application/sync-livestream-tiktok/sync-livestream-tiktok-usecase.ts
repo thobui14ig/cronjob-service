@@ -104,15 +104,7 @@ export class SyncLiveStreamTikTokUseCase {
     this.isRunning = true;
 
     try {
-      const tiktoks = [
-        {
-          id: '57',
-          nickname: 'chituu43',
-          name: 'bé hân',
-          isOnline: false,
-          userId: '67',
-        },
-      ] as any;
+      const tiktoks = await this.getAllTiktokLive();
       console.log(tiktoks);
       this.logger.debug(
         `Found ${tiktoks.length} offline TikTok accounts to sync`,
@@ -255,10 +247,7 @@ export class SyncLiveStreamTikTokUseCase {
     }
 
     // Generic error logging
-    this.logger.error(
-      `Error connecting to ${tiktok.nickname}: ${errorMessage}`,
-      error?.stack,
-    );
+    this.logger.error(`Error connecting to ${tiktok.nickname}`, error?.stack);
   }
 
   /**
