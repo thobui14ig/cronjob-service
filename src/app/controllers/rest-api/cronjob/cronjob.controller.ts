@@ -121,10 +121,10 @@ export class CronjobControler {
     return this.autoGetResourcePhoneNumberUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
-  syncLiveStreamTikTok() {
-    return this.syncLiveStreamTikTokUseCase.execute();
-  }
+  // @Cron(CronExpression.EVERY_10_SECONDS)
+  // syncLiveStreamTikTok() {
+  //   return this.syncLiveStreamTikTokUseCase.execute();
+  // }
 
   @Get('restart')
   restart() {
