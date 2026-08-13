@@ -1,5 +1,5 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
-import { delay, getHttpAgent, getRandomDelay } from '@common/utils/helper';
+import { delay, getHttpAgent, getHttpAgentCrawlPost, getRandomDelay } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
@@ -29,7 +29,7 @@ export class SyncPostFromPageUseCase {
         select u.id, u.plan_id as "planId", count(l.id) as "totalLink", u.total_link as "maxLink" from users u
         left join links l  on u.id = l.user_id
         where u.is_active = true and u."level" = 0 and (u.plan_id is not null or  u.plan_id != 0)
-        group by u.id   
+        group by u.id
     `);
 
     const usersValid = [];
@@ -87,12 +87,12 @@ export class SyncPostFromPageUseCase {
     // console.log(pageUsername, pageId);
     const key = `${pageId}:${userId}`;
     while (this.pageIdsRunning.includes(key)) {
-      const proxy = await this.proxyRepository.getRandomProxy(
-        ProxyType.GET_PAGE,
-        LoadResource.PROXY_PAGE,
-      );
+      // const proxy = await this.proxyRepository.getRandomProxy(
+      //   ProxyType.GET_PAGE,
+      //   LoadResource.PROXY_PAGE,
+      // );
       try {
-        const httpsAgent = getHttpAgent(proxy);
+        const httpsAgent = getHttpAgentCrawlPost();
         const isAllDigits = /^\d+$/.test(pageUsername);
         const url = isAllDigits
           ? `https://www.facebook.com/profile.php?id=${pageUsername}#`
@@ -144,7 +144,7 @@ export class SyncPostFromPageUseCase {
           await this.insertLinks([link], userId, pageId);
         }
       } catch (error) {
-        console.log('error', proxy);
+        // console.log('error', proxy);
         // this.logger.error(JSON.stringify(error));
       } finally {
         const seconds = getRandomDelay(30, 40);
