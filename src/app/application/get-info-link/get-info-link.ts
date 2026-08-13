@@ -182,14 +182,12 @@ export class GetInfoLinkUseCase {
     console.log(pages);
     try {
       for (const page of pages) {
+        // const proxy = await this.proxyRepository.getRandomProxy(
+        //   ProxyType.GET_INFO,
+        //   LoadResource.PROXY_INFO,
+        // );
+        const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
         try {
-          // const proxy = await this.proxyRepository.getRandomProxy(
-          //   ProxyType.GET_INFO,
-          //   LoadResource.PROXY_INFO,
-          // );
-          const token =
-            await this.tokenRepository.getTokenGetInfoActiveFromDb();
-
           if (!token) {
             this.logger.debug({
               message: 'Không còn proxy hoặc token',
@@ -234,8 +232,18 @@ export class GetInfoLinkUseCase {
           await this.connection.query(`
             update page set username = '${username}' where id = ${page.id}
           `);
-        } catch (error) {
-          console.log('Loi lay info page:', error);
+        } catch (error: any) {
+          if (
+            error.response?.data?.error?.code === 368 ||
+            error.response?.data?.error?.code === 190
+          ) {
+            //check point
+            await this.tokenRepository.updateStatusToken(
+              token,
+              TokenStatus.DIE,
+            );
+          }
+          console.log('Loi lay info page:', error.response.data);
         }
       }
     } catch (error) {
