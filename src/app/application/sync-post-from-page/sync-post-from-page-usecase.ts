@@ -28,7 +28,7 @@ export class SyncPostFromPageUseCase {
     const users = await this.connection.query(`
         select u.id, u.plan_id as "planId", count(l.id) as "totalLink", u.total_link as "maxLink" from users u
         left join links l  on u.id = l.user_id
-        where u.is_active = true and u."level" = 0 and (u.plan_id is not null or  u.plan_id != 0)
+        where u.is_active = true and u."level" = 0 and (u.plan_id is not null or  u.plan_id != 0) 
         group by u.id
     `);
 
@@ -87,12 +87,12 @@ export class SyncPostFromPageUseCase {
     // console.log(pageUsername, pageId);
     const key = `${pageId}:${userId}`;
     while (this.pageIdsRunning.includes(key)) {
-      // const proxy = await this.proxyRepository.getRandomProxy(
-      //   ProxyType.GET_PAGE,
-      //   LoadResource.PROXY_PAGE,
-      // );
+      const proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_PAGE,
+        LoadResource.PROXY_PAGE,
+      );
       try {
-        const httpsAgent = getHttpAgentCrawlPost();
+        const httpsAgent = getHttpAgent(proxy);
         const isAllDigits = /^\d+$/.test(pageUsername);
         const url = isAllDigits
           ? `https://www.facebook.com/profile.php?id=${pageUsername}#`
