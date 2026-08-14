@@ -42,20 +42,20 @@ export class CommentConsumer {
             insertedKeys.has(`${comment.linkId}:${comment.cmtId}`),
           );
 
-          await this.clickHouseService.insert(
-            'comments',
-            newComments.map((comment) => ({
-              post_id: comment.postId,
-              user_uid: comment.userUid ?? null,
-              username: comment.username ?? null,
-              message: comment.message ?? null,
-              created_at: comment.createdAt,
-              phone_number: comment.phoneNumber ?? null,
-              cmt_id: comment.cmtId,
-              link_id: comment.linkId,
-              is_process_phone: comment.isProcessPhone ?? false,
-            })),
-          );
+          // await this.clickHouseService.insert(
+          //   'comments',
+          //   newComments.map((comment) => ({
+          //     post_id: comment.postId,
+          //     user_uid: comment.userUid ?? null,
+          //     username: comment.username ?? null,
+          //     message: comment.message ?? null,
+          //     created_at: comment.createdAt,
+          //     phone_number: comment.phoneNumber ?? null,
+          //     cmt_id: comment.cmtId,
+          //     link_id: comment.linkId,
+          //     is_process_phone: comment.isProcessPhone ?? false,
+          //   })),
+          // );
         }
         console.log(`Flush timer insert ${data.length}`);
       } catch (err) {
@@ -97,20 +97,20 @@ export class CommentConsumer {
               insertedKeys.has(`${comment.linkId}:${comment.cmtId}`),
             );
 
-            await this.clickHouseService.insert(
-              'comments',
-              newComments.map((comment) => ({
-                post_id: comment.postId,
-                user_uid: comment.userUid ?? null,
-                username: comment.username ?? null,
-                message: comment.message ?? null,
-                created_at: comment.createdAt,
-                phone_number: comment.phoneNumber ?? null,
-                cmt_id: comment.cmtId,
-                link_id: comment.linkId,
-                is_process_phone: comment.isProcessPhone ?? false,
-              })),
-            );
+            // await this.clickHouseService.insert(
+            //   'comments',
+            //   newComments.map((comment) => ({
+            //     post_id: comment.postId,
+            //     user_uid: comment.userUid ?? null,
+            //     username: comment.username ?? null,
+            //     message: comment.message ?? null,
+            //     created_at: comment.createdAt,
+            //     phone_number: comment.phoneNumber ?? null,
+            //     cmt_id: comment.cmtId,
+            //     link_id: comment.linkId,
+            //     is_process_phone: comment.isProcessPhone ?? false,
+            //   })),
+            // );
           }
         }
       } finally {
