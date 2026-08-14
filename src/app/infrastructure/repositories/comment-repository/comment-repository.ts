@@ -4,7 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import * as dayjs from 'dayjs';
 import * as timezone from 'dayjs/plugin/timezone';
 import * as utc from 'dayjs/plugin/utc';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -15,6 +15,7 @@ export class CommentRepository {
   constructor(
     @InjectRepository(CommentEntity)
     private repo: Repository<CommentEntity>,
+    private connection: DataSource,
   ) {}
 
   save(comment: CommentEntity) {
@@ -22,15 +23,56 @@ export class CommentRepository {
   }
 
   async upsert(comments: CommentEntity[]) {
-    const result = await this.repo
-      .createQueryBuilder()
-      .insert()
-      .into('comments')
-      .values(comments)
-      .onConflict(`("link_id", "cmt_id") DO NOTHING`)
-      // .returning(['id', 'linkId', 'cmtId'])
-      .execute();
-    // return result.raw;
+    if (!comments.length) return [];
+
+    const values: any[] = [];
+
+    const placeholders = comments.map((comment, index) => {
+      const offset = index * 9;
+
+      values.push(
+        comment.postId,
+        comment.userUid,
+        comment.username,
+        comment.message,
+        comment.createdAt,
+        comment.phoneNumber,
+        comment.cmtId,
+        comment.linkId,
+        comment.isProcessPhone,
+      );
+
+      return `(
+      $${offset + 1},
+      $${offset + 2},
+      $${offset + 3},
+      $${offset + 4},
+      $${offset + 5},
+      $${offset + 6},
+      $${offset + 7},
+      $${offset + 8},
+      $${offset + 9}
+    )`;
+    });
+
+    const query = `
+    INSERT INTO comments (
+      post_id,
+      user_uid,
+      username,
+      message,
+      created_at,
+      phone_number,
+      cmt_id,
+      link_id,
+      is_process_phone
+    )
+    VALUES ${placeholders.join(',')}
+    ON CONFLICT (link_id, cmt_id)
+    DO NOTHING
+  `;
+
+    return this.connection.query(query, values);
   }
 
   findOne(id: number) {

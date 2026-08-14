@@ -11,7 +11,7 @@ import { ClickHouseService } from '@infrastructure/database/clickhouse/clickhous
 export class CommentConsumer {
   private buffer: CommentEntity[] = [];
 
-  private readonly BATCH_SIZE = 100;
+  private readonly BATCH_SIZE = 500;
 
   private flushing = false;
 
@@ -32,7 +32,7 @@ export class CommentConsumer {
       const data = this.buffer.splice(0, this.buffer.length);
 
       try {
-        const inserted = await this.commentRepository.upsert(data);
+        await this.commentRepository.upsert(data);
         // if (inserted.length > 0) {
         //   const insertedKeys = new Set(
         //     inserted.map((item) => `${item.link_id}:${item.cmt_id}`),
@@ -87,7 +87,8 @@ export class CommentConsumer {
       try {
         while (this.buffer.length >= this.BATCH_SIZE) {
           const comments = this.buffer.splice(0, this.BATCH_SIZE);
-          const inserted = await this.commentRepository.upsert(comments);
+
+          await this.commentRepository.upsert(comments);
           // if (inserted.length > 0) {
           //   const insertedKeys = new Set(
           //     inserted.map((item) => `${item.link_id}:${item.cmt_id}`),
