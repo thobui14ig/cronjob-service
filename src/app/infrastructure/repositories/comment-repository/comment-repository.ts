@@ -39,7 +39,7 @@ export class CommentRepository {
         comment.phoneNumber,
         comment.cmtId,
         comment.linkId,
-        false,
+        comment.phoneNumber ? true : false,
       );
 
       return `(
