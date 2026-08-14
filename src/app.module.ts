@@ -14,6 +14,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { RestApiModule } from './app/controllers/rest-api/rest-api.module';
 import { BullModule } from '@nestjs/bull';
+import { ClickHouseModule } from '@infrastructure/database/clickhouse/clickhouse.module';
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import { BullModule } from '@nestjs/bull';
     ScheduleModule.forRoot(),
     RestApiModule,
     CommentQueueModule,
+    ClickHouseModule,
   ],
   controllers: [],
   providers: [],

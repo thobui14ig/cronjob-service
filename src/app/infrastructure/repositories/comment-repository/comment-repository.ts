@@ -21,14 +21,16 @@ export class CommentRepository {
     return this.repo.save(comment);
   }
 
-  upsert(comments: CommentEntity[]) {
-    return this.repo
+  async upsert(comments: CommentEntity[]) {
+    const result = await this.repo
       .createQueryBuilder()
       .insert()
       .into('comments')
       .values(comments)
       .onConflict(`("link_id", "cmt_id") DO NOTHING`)
+      .returning(['id', 'linkId', 'cmtId'])
       .execute();
+    return result.raw;
   }
 
   findOne(id: number) {
