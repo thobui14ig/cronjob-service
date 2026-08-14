@@ -33,30 +33,30 @@ export class CommentConsumer {
 
       try {
         const inserted = await this.commentRepository.upsert(data);
-        if (inserted.length > 0) {
-          const insertedKeys = new Set(
-            inserted.map((item) => `${item.link_id}:${item.cmt_id}`),
-          );
+        // if (inserted.length > 0) {
+        //   const insertedKeys = new Set(
+        //     inserted.map((item) => `${item.link_id}:${item.cmt_id}`),
+        //   );
 
-          const newComments = data.filter((comment) =>
-            insertedKeys.has(`${comment.linkId}:${comment.cmtId}`),
-          );
+        //   const newComments = data.filter((comment) =>
+        //     insertedKeys.has(`${comment.linkId}:${comment.cmtId}`),
+        //   );
 
-          // await this.clickHouseService.insert(
-          //   'comments',
-          //   newComments.map((comment) => ({
-          //     post_id: comment.postId,
-          //     user_uid: comment.userUid ?? null,
-          //     username: comment.username ?? null,
-          //     message: comment.message ?? null,
-          //     created_at: comment.createdAt,
-          //     phone_number: comment.phoneNumber ?? null,
-          //     cmt_id: comment.cmtId,
-          //     link_id: comment.linkId,
-          //     is_process_phone: comment.isProcessPhone ?? false,
-          //   })),
-          // );
-        }
+        //   await this.clickHouseService.insert(
+        //     'comments',
+        //     newComments.map((comment) => ({
+        //       post_id: comment.postId,
+        //       user_uid: comment.userUid ?? null,
+        //       username: comment.username ?? null,
+        //       message: comment.message ?? null,
+        //       created_at: comment.createdAt,
+        //       phone_number: comment.phoneNumber ?? null,
+        //       cmt_id: comment.cmtId,
+        //       link_id: comment.linkId,
+        //       is_process_phone: comment.isProcessPhone ?? false,
+        //     })),
+        //   );
+        // }
         console.log(`Flush timer insert ${data.length}`);
       } catch (err) {
         console.log('Flush timer error', err.message);
@@ -88,30 +88,30 @@ export class CommentConsumer {
         while (this.buffer.length >= this.BATCH_SIZE) {
           const comments = this.buffer.splice(0, this.BATCH_SIZE);
           const inserted = await this.commentRepository.upsert(comments);
-          if (inserted.length > 0) {
-            const insertedKeys = new Set(
-              inserted.map((item) => `${item.link_id}:${item.cmt_id}`),
-            );
+          // if (inserted.length > 0) {
+          //   const insertedKeys = new Set(
+          //     inserted.map((item) => `${item.link_id}:${item.cmt_id}`),
+          //   );
 
-            const newComments = comments.filter((comment) =>
-              insertedKeys.has(`${comment.linkId}:${comment.cmtId}`),
-            );
+          //   const newComments = comments.filter((comment) =>
+          //     insertedKeys.has(`${comment.linkId}:${comment.cmtId}`),
+          //   );
 
-            // await this.clickHouseService.insert(
-            //   'comments',
-            //   newComments.map((comment) => ({
-            //     post_id: comment.postId,
-            //     user_uid: comment.userUid ?? null,
-            //     username: comment.username ?? null,
-            //     message: comment.message ?? null,
-            //     created_at: comment.createdAt,
-            //     phone_number: comment.phoneNumber ?? null,
-            //     cmt_id: comment.cmtId,
-            //     link_id: comment.linkId,
-            //     is_process_phone: comment.isProcessPhone ?? false,
-            //   })),
-            // );
-          }
+          //   await this.clickHouseService.insert(
+          //     'comments',
+          //     newComments.map((comment) => ({
+          //       post_id: comment.postId,
+          //       user_uid: comment.userUid ?? null,
+          //       username: comment.username ?? null,
+          //       message: comment.message ?? null,
+          //       created_at: comment.createdAt,
+          //       phone_number: comment.phoneNumber ?? null,
+          //       cmt_id: comment.cmtId,
+          //       link_id: comment.linkId,
+          //       is_process_phone: comment.isProcessPhone ?? false,
+          //     })),
+          //   );
+          // }
         }
       } finally {
         this.flushing = false;
