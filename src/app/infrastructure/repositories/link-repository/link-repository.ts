@@ -8,7 +8,15 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
-import { DataSource, DeepPartial, In, IsNull, Not, Repository } from 'typeorm';
+import {
+  DataSource,
+  DeepPartial,
+  In,
+  IsNull,
+  MoreThanOrEqual,
+  Not,
+  Repository,
+} from 'typeorm';
 
 dayjs.extend(utc);
 
@@ -142,9 +150,9 @@ export class LinkRepository {
 
     return this.repo.find({
       where: {
-        userId: In([67, 68, 79, 71, 73, 77, 2]),
+        userId: Not(In([1, 4, 82])),
         isGetOldComment: false,
-        // createdAt: MoreThanOrEqual(currentDay) as any,
+        createdAt: MoreThanOrEqual(currentDay) as any,
         type: In([LinkType.PUBLIC]),
         platform: EPlatform.FACEBOOK,
       },
