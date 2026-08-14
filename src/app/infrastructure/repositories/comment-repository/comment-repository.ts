@@ -39,7 +39,7 @@ export class CommentRepository {
         comment.phoneNumber,
         comment.cmtId,
         comment.linkId,
-        comment.isProcessPhone,
+        false,
       );
 
       return `(
