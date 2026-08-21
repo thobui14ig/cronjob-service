@@ -19,6 +19,7 @@ import { UpdateUserActiveUseCaseModule } from '@application/update-user-active/u
 import { Module } from '@nestjs/common';
 import { CronjobControler } from './cronjob.controller';
 import { SyncLiveStreamTikTokUseCaseModule } from '@application/sync-livestream-tiktok/sync-livestream-tiktok-usecase.module';
+import { AutoDeleteUseCaseModule } from '@application/auto-delete/auto-delete-usecase.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { SyncLiveStreamTikTokUseCaseModule } from '@application/sync-livestream-
     HealthCheckVpsUseCaseModule,
     AutoGetResourcePhoneNumberUseCaseModule,
     SyncLiveStreamTikTokUseCaseModule,
+    AutoDeleteUseCaseModule,
   ],
   controllers: [CronjobControler],
 })
