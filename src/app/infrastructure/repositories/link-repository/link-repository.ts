@@ -54,7 +54,7 @@ export class LinkRepository {
               page.id AS "pageId",
               page.is_active AS "pageIsActive"
             FROM links link
-            LEFT JOIN page page ON page.page_id = link.page_id  
+            LEFT JOIN page page ON page.page_id = link.page_id and link.user_id =page.user_id 
             join users u on u.id= link.user_id and u.is_active =true
             WHERE link.status IN ('started', 'pending')
               AND link.type NOT IN ('die', 'undefined')
