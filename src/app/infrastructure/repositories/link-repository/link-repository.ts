@@ -150,7 +150,7 @@ export class LinkRepository {
 
     return this.repo.find({
       where: {
-        userId: In([102]),
+        userId: In([102, 67]),
         isGetOldComment: false,
         createdAt: MoreThanOrEqual(currentDay) as any,
         type: In([LinkType.PUBLIC]),
