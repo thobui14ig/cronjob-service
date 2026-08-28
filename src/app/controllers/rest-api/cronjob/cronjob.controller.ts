@@ -12,6 +12,7 @@ import { ShareLinkExecuteCommentUseCase } from '@application/share-link-execute-
 import { SyncNewPostGroupUseCase } from '@application/sync-new-post-group/sync-new-post-group.usecase';
 import { SyncOldCmtUseCase } from '@application/sync-old-cmt/sync-old-cmt-usecase';
 import { SyncPostFromPageUseCase } from '@application/sync-post-from-page/sync-post-from-page-usecase';
+import { SyncPostFromPageUseCaseV1 } from '@application/sync-post-from-page/sync-post-from-page-usecase-v1';
 import { UpdateDelayPostAfterDayUseCase } from '@application/update-delay-post-affter-day/update-delay-post-affter-day-usecase';
 import { UpdatePostIdV1UseCase } from '@application/update-post-id-v1/update-post-id-v1-usecase';
 import { UpdateUserActiveUseCase } from '@application/update-user-active/update-user-active-usecase';
@@ -30,6 +31,7 @@ export class CronjobControler {
     private readonly syncNewPostGroupUseCase: SyncNewPostGroupUseCase,
     private readonly updateDelayPostAfterDayUseCase: UpdateDelayPostAfterDayUseCase,
     private readonly syncPostFromPageUseCase: SyncPostFromPageUseCase,
+    private readonly syncPostFromPageUseCaseV1: SyncPostFromPageUseCaseV1,
     private readonly autoGenTokenUseCase: AutoGenTokenUseCase,
     private readonly getInfoLinkUseCase: GetInfoLinkUseCase,
     private readonly updateUserActiveUseCase: UpdateUserActiveUseCase,
@@ -89,6 +91,11 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_10_SECONDS)
   syncPostFromPage() {
     return this.syncPostFromPageUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  async syncPostFromPageV1() {
+    await this.syncPostFromPageUseCaseV1.execute();
   }
 
   @Cron('0 */15 * * * *')

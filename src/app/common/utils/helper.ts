@@ -136,6 +136,14 @@ function getHttpAgent(proxy: ProxyEntity) {
   return httpsAgent;
 }
 
+function getHttpAgentV1() {
+  const proxyArr = 'x5510.proxyfb.com:11554:user11554:3641'.split(':');
+  const agent = `http://${proxyArr[2]}:${proxyArr[3]}@${proxyArr[0]}:${proxyArr[1]}`;
+  const httpsAgent = new HttpsProxyAgent(agent);
+
+  return httpsAgent;
+}
+
 function getHttpAgentCrawlPost() {
   const proxyArr = 'zl47182.ipv4dancu.com:18440:hgo6k:xfqn6'.split(':');
   const agent = `http://${proxyArr[2]}:${proxyArr[3]}@${proxyArr[0]}:${proxyArr[1]}`;
@@ -273,4 +281,5 @@ export {
   getHttpAgentInfo,
   getHttpAgentCrawlPost,
   getRandomDelay,
+  getHttpAgentV1,
 };

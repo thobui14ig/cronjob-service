@@ -1,15 +1,15 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
-import { delay, getHttpAgent, getHttpAgentCrawlPost, getRandomDelay } from '@common/utils/helper';
+import { delay, getHttpAgent, getRandomDelay } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable, Logger } from '@nestjs/common';
-import fetch from 'node-fetch';
-import { DataSource } from 'typeorm';
 import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
+import fetch from 'node-fetch';
+import { DataSource } from 'typeorm';
 
 dayjs.extend(utc);
 
@@ -83,7 +83,6 @@ export class SyncPostFromPageUseCase {
   }
 
   async crawl(pageUsername: string, pageId: string, userId: number) {
-    // console.log(pageUsername, pageId);
     const key = `${pageId}:${userId}`;
     while (this.pageIdsRunning.includes(key)) {
       const proxy = await this.proxyRepository.getRandomProxy(
