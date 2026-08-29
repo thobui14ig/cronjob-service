@@ -2,8 +2,10 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { LinkEntity } from './links.entity';
 
 export enum LEVEL {
   ADMIN = 1,
@@ -41,4 +43,7 @@ export class UserEntity {
 
   @Column({ name: 'total_link' })
   totalLink: number;
+
+  @OneToMany(() => LinkEntity, (link) => link.user)
+  links: LinkEntity[];
 }

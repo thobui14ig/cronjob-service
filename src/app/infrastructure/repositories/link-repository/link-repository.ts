@@ -148,14 +148,31 @@ export class LinkRepository {
   async getAllLinkGetOldCmt() {
     const currentDay = dayjs().utc().format('YYYY-MM-DD 00:00:00');
 
-    return this.repo.find({
+    const arr1 = await this.repo.find({
       where: {
-        userId: In([102, 67]),
+        userId: Not(In([102, 1, 2, 4, 81, 82])),
         isGetOldComment: false,
         createdAt: MoreThanOrEqual(currentDay) as any,
         type: In([LinkType.PUBLIC]),
         platform: EPlatform.FACEBOOK,
+        user: {
+          isActive: true,
+        },
       },
     });
+
+    const arr2 = await this.repo.find({
+      where: {
+        userId: In([102]),
+        isGetOldComment: false,
+        type: In([LinkType.PUBLIC]),
+        platform: EPlatform.FACEBOOK,
+        user: {
+          isActive: true,
+        },
+      },
+    });
+
+    return [...arr1, ...arr2];
   }
 }

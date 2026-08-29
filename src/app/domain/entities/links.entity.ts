@@ -1,4 +1,11 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { UserEntity } from './user.entity';
 
 export enum LinkStatus {
   Pending = 'pending',
@@ -90,4 +97,8 @@ export class LinkEntity {
 
   @Column({ name: 'created_at' })
   createdAt: string;
+
+  @ManyToOne(() => UserEntity, (user) => user.links)
+  @JoinColumn({ name: 'user_id' })
+  user: UserEntity;
 }

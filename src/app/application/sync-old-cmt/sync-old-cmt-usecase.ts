@@ -3,17 +3,15 @@ import { delay, getHttpAgent, handleDataComment } from '@common/utils/helper';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { LinkEntity } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
-import { RedisService } from '@infrastructure/redis/redis.service';
+import { KEY_HANDLE_QUEUE, KEY_QUEUE } from '@infrastructure/queue/queue.i';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
-import { HttpService } from '@nestjs/axios';
+import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Queue } from 'bull';
 import fetch from 'node-fetch';
 import { DataSource, Repository } from 'typeorm';
-import { InjectQueue } from '@nestjs/bull';
-import { KEY_HANDLE_QUEUE, KEY_QUEUE } from '@infrastructure/queue/queue.i';
 
 @Injectable()
 export class SyncOldCmtUseCase {
@@ -21,10 +19,8 @@ export class SyncOldCmtUseCase {
   private readonly fbUrl = 'https://www.facebook.com';
   private readonly fbGraphql = 'https://www.facebook.com/api/graphql';
   constructor(
-    private readonly redisService: RedisService,
     public proxyRepository: ProxyRepository,
     public linkRepository: LinkRepository,
-    private httpService: HttpService,
     @InjectRepository(CommentEntity)
     private commentRepo: Repository<CommentEntity>,
     private connection: DataSource,
@@ -87,7 +83,7 @@ export class SyncOldCmtUseCase {
       const res = await this.executeMany(link, cursor);
       await this.insertComment((res as any).comments, link);
       if ((res as any)?.cursor?.has_next_page) {
-        await delay(5000);
+        await delay(4000);
 
         await this.run(link, (res as any)?.cursor?.end_cursor);
       } else {
@@ -100,11 +96,11 @@ export class SyncOldCmtUseCase {
 
   async executeMany(link: LinkEntity, cursor: string | null = null) {
     const postId = link.postIdV1 ?? link.postId;
-    return await this.getManyComments(postId, cursor);
+    return await this.getManyComments(link.userId, postId, cursor);
   }
 
-  async getManyComments(postId: string, cursor: string | null) {
-    const raws = await this.fetchRawEdges(postId, cursor);
+  async getManyComments(userId: number, postId: string, cursor: string | null) {
+    const raws = await this.fetchRawEdges(userId, postId, cursor);
     if (!raws || raws.edges.length === 0) return null;
     return {
       comments: raws?.edges.map((e) => handleDataComment(e)).filter(Boolean),
@@ -112,9 +108,13 @@ export class SyncOldCmtUseCase {
     };
   }
 
-  private async fetchRawEdges(postId: string, cursor: string | null) {
+  private async fetchRawEdges(
+    userId: number,
+    postId: string,
+    cursor: string | null,
+  ) {
     const encodedPostId = this.encodePostId(postId);
-    const proxyAgent = await this.getProxyAgent();
+    const proxyAgent = await this.getProxyAgent(userId);
     if (!proxyAgent) return null;
     const { httpsAgent } = proxyAgent;
 
@@ -352,15 +352,36 @@ export class SyncOldCmtUseCase {
     return Buffer.from(`feedback:${postId}`, 'utf8').toString('base64');
   }
 
-  protected async getProxyAgent() {
-    const proxy = await this.proxyRepository.getRandomProxy(
-      ProxyType.GET_OLD_CMT,
-      LoadResource.PROXY_OLD_CMT,
-    );
-
+  protected async getProxyAgent(userId: number) {
+    let proxy = null;
+    if (userId == 102) {
+      proxy = this.createProxy();
+    } else {
+      proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_OLD_CMT,
+        LoadResource.PROXY_OLD_CMT,
+      );
+    }
     if (!proxy) return null;
     const httpsAgent = getHttpAgent(proxy);
     return { proxy, httpsAgent };
+  }
+
+  createProxy() {
+    const proxies = [
+      'fb4951.proxyfb.com:11922:gts9z:tnh8m',
+      'fb8246.proxyfb.com:11921:32qdb:fqum1',
+      'fb7841.proxyfb.com:11920:9rfpc:t8a5n',
+      'fb3836.proxyfb.com:11919:0xweq:dtgo4',
+      'fb2431.proxyfb.com:11918:ahydz:hife1',
+    ];
+
+    const randomProxy = proxies[Math.floor(Math.random() * proxies.length)];
+
+    return {
+      id: proxies.indexOf(randomProxy),
+      proxyAddress: randomProxy,
+    };
   }
 
   async insertComment(dataComments, link) {
