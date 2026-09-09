@@ -23,7 +23,7 @@ export class GetUuidUserUseCase {
       return;
     }
 
-    const BATCH_SIZE = 1000;
+    const BATCH_SIZE = 20;
 
     try {
       for (let i = 0; i < comments.length; i += BATCH_SIZE) {
@@ -33,7 +33,7 @@ export class GetUuidUserUseCase {
           batch.map(async (comment) => {
             try {
               const uid = await this.getUuidUser(comment.userUid);
-              // console.log(uid);
+              // console.log(comment.userUid, uid);
               if (uid) {
                 comment.userUid = uid;
                 await this.commentRepository.save(comment);
@@ -80,21 +80,20 @@ export class GetUuidUserUseCase {
     try {
       const res = await fetch('https://id.traodoisub.com/api.php', {
         headers: {
-          accept: 'application/json, text/javascript, */*; q=0.01',
+          accept: '*/*',
           'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'content-type': 'application/x-www-form-urlencoded',
           priority: 'u=1, i',
           'sec-ch-ua':
-            '"Not:A-Brand";v="99", "Google Chrome";v="145", "Chromium";v="145"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"macOS"',
+            '"Chromium";v="152", "Not?A_Brand";v="24", "Google Chrome";v="152"',
+          'sec-ch-ua-mobile': '?1',
+          'sec-ch-ua-platform': '"iOS"',
           'sec-fetch-dest': 'empty',
           'sec-fetch-mode': 'cors',
           'sec-fetch-site': 'same-origin',
-          'x-requested-with': 'XMLHttpRequest',
           Referer: 'https://id.traodoisub.com/',
         },
-        body: `link=https://www.facebook.com/${uid}`,
+        body: `link=https%3A%2F%2Fwww.facebook.com%2F${uid}%23`,
         method: 'POST',
       });
       const result = await res.json();
@@ -139,18 +138,19 @@ export class GetUuidUserUseCase {
         accept: '*/*',
         'accept-language': 'en-US,en;q=0.9',
         'content-type': 'application/json',
+        priority: 'u=1, i',
         'sec-ch-ua':
-          '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
-        'sec-ch-ua-mobile': '?0',
-        'sec-ch-ua-platform': '"macOS"',
+          '"Chromium";v="152", "Not?A_Brand";v="24", "Google Chrome";v="152"',
+        'sec-ch-ua-mobile': '?1',
+        'sec-ch-ua-platform': '"iOS"',
         'sec-fetch-dest': 'empty',
         'sec-fetch-mode': 'cors',
         'sec-fetch-site': 'same-origin',
         'x-csrf-token':
-          'mrtxec7g.299eb3dfc11884a8b1c9d7578844c9ad.It1tYYxrXnV9mOL8yW16n3wCjdRkPPREvTyOhggFFJs',
+          'mtu55g6u.35fd89e0cc9035ba784cde2cbf1c917f.by-nGzk5pUd6b-4rRhkGQ1cL1w4k3zac1rdet_dhCF8',
         'x-requested-with': 'SocialAutoPro',
         cookie:
-          '_csrf=mrtxec7g.299eb3dfc11884a8b1c9d7578844c9ad.It1tYYxrXnV9mOL8yW16n3wCjdRkPPREvTyOhggFFJs; __Host-next-auth.csrf-token=f7b96b4cee7aee0aee5406cf0697690298a38cde24528afc35bdb52b110c30f3%7C91cfdeb3ba5a7631a5800e36f68418744dd14e0ec0637126c9b12198482ddd86; __Secure-next-auth.callback-url=https%3A%2F%2Fsocialautopro.com',
+          '_csrf=mtu55g6u.35fd89e0cc9035ba784cde2cbf1c917f.by-nGzk5pUd6b-4rRhkGQ1cL1w4k3zac1rdet_dhCF8; __Host-next-auth.csrf-token=75b53bebe851e61f26da80187c4269ab7daf9701e567c89e8d8cdd0f53c8372a%7C65c9463b0fd01e74c92b194ad4ce90617811c2291a697af5a767ff4a97e9b17b; __Secure-next-auth.callback-url=https%3A%2F%2Fsocialautopro.com',
         Referer: 'https://socialautopro.com/tools/get-uid-facebook',
       },
       body: `{"action":"get_facebook_uid_batch","urls":["https://www.facebook.com/${uid}"]}`,
