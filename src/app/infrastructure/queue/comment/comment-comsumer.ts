@@ -74,13 +74,12 @@ export class CommentConsumer {
 
   @Process({
     name: KEY_HANDLE_QUEUE.ADD_COMMENT,
-    concurrency: 10,
+    concurrency: 50,
   })
   async executeComment(job: Job<CommentEntity>) {
     this.buffer.push(job.data);
 
     if (this.flushing) return;
-
     if (this.buffer.length >= this.BATCH_SIZE) {
       this.flushing = true;
 
