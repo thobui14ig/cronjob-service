@@ -11,7 +11,7 @@ import { ClickHouseService } from '@infrastructure/database/clickhouse/clickhous
 export class CommentConsumer {
   private buffer: CommentEntity[] = [];
 
-  private readonly BATCH_SIZE = 200;
+  private readonly BATCH_SIZE = 100;
 
   private flushing = false;
 
@@ -74,12 +74,14 @@ export class CommentConsumer {
 
   @Process({
     name: KEY_HANDLE_QUEUE.ADD_COMMENT,
-    concurrency: 50,
+    concurrency: 30,
   })
   async executeComment(job: Job<CommentEntity>) {
     this.buffer.push(job.data);
 
     if (this.flushing) return;
+      console.log(`Flush timer insert ${this.buffer.length}`);
+
     if (this.buffer.length >= this.BATCH_SIZE) {
       this.flushing = true;
 
