@@ -93,7 +93,7 @@ export class CronjobControler {
     return this.syncPostFromPageUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_30_SECONDS)
   async syncPostFromPageV1() {
     await this.syncPostFromPageUseCaseV1.execute();
   }
