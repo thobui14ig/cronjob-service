@@ -137,7 +137,7 @@ export class AutoGetProfileUrlUseCase {
 
   async resolveProfile(url: string) {
     // const postId = extractFacebookId(url);
-    const postId1 = await this.getIdForLinkShare(url);
+    const postId1 = await this.getIdLinkByIMTA(url);
     if (postId1 == 'PRIVATE') {
       return {
         type: LinkType.PRIVATE,
@@ -159,7 +159,7 @@ export class AutoGetProfileUrlUseCase {
     }
 
     if (!postId1) {
-      const postId2 = await this.getIdLinkByIMTA(url);
+      const postId2 = await this.getIdForLinkShare(url);
       console.log('postId2', postId2);
 
       if (postId2) {
@@ -270,6 +270,7 @@ export class AutoGetProfileUrlUseCase {
 
   async getIdLinkByIMTA(url: string) {
     try {
+      const encodedUrl = encodeURIComponent(url);
       const proxy = await this.proxyRepository.getRandomProxy(
         ProxyType.GET_INFO,
         LoadResource.PROXY_INFO,
@@ -290,28 +291,20 @@ export class AutoGetProfileUrlUseCase {
                 'content-type':
                   'application/x-www-form-urlencoded; charset=UTF-8',
                 priority: 'u=1, i',
-                'sec-ch-ua':
-                  '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
-                'sec-ch-ua-mobile': '?0',
-                'sec-ch-ua-platform': '"macOS"',
-                'sec-fetch-dest': 'empty',
-                'sec-fetch-mode': 'cors',
-                'sec-fetch-site': 'same-origin',
                 'x-requested-with': 'XMLHttpRequest',
                 cookie:
-                  '_gcl_au=1.1.1497555369.1784959325; _ga_CP1PXYVPJR=GS2.1.s1784959325$o1$g0$t1784959325$j60$l0$h0; _ga=GA1.1.1493440658.1784959325; _tt_enable_cookie=1; _ttp=01KYBXVNBADDA2K3NWXTDM3DTG_.tt.2; _fbp=fb.2.1784959325562.678251590448169797; ttcsid=1784959325548::MTCyDfELVArVf3irh3Q3.1.1784960622929.0::1.-1575.0::1297374.10.0.590::1297054.32.590; ttcsid_CR0TB6JC77U8E82MUF00=1784959325548::vSB3fzTVFx8UT1NPSUsC.1.1784960622929.1',
+                  '_gcl_au=1.1.1902548493.1790982597; _ga=GA1.1.1797701944.1790982597; _tt_enable_cookie=1; _ttp=01M3ZE3B20WD56288JDASTSZB5_.tt.2.1790982597696; _fbp=fb.2.1790982597719.522662266446961417; imta_realuser=1; wordpress_test_cookie=WP%20Cookie%20check; _ga_CP1PXYVPJR=GS2.1.s1790982597$o1$g1$t1790982713$j60$l0$h0; ttcsid=1790982597700::2A25D6XnZqftzLfc45zF.1.1790982738237.0::1.114350.116162::140534.3.133.1119::139483.12.985; ttcsid_CR0TB6JC77U8E82MUF00=1790982597699::mXxyKhlM3yhhh_PsY71t.1.1790982738237.1',
                 Referer:
                   'https://imta.edu.vn/cong-cu-lay-id-bai-viet-fanpage-facebook/',
               },
-              body: 'action=imta_find_post_id&url=https%3A%2F%2Fwww.facebook.com%2Freel%2F1682932069402592&nonce=85ebba6048',
+              body: `action=imta_find_post_id&url=${encodedUrl}&nonce=fa285dd2b6`,
               method: 'POST',
             },
           );
 
           const resultText = await res.text();
           const result = JSON.parse(resultText);
-          console.log(result);
-
+          console.log('result', result);
           if (result?.success) {
             return result?.data?.id;
           }
