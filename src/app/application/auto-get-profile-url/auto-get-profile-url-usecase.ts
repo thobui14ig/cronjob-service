@@ -284,7 +284,7 @@ export class AutoGetProfileUrlUseCase {
           const res = await fetch(
             'https://imta.edu.vn/wp-admin/admin-ajax.php',
             {
-              agent: proxy ? httpsAgent : undefined,
+              // agent: proxy ? httpsAgent : undefined,
               headers: {
                 accept: '*/*',
                 'accept-language': 'en-US,en;q=0.9',
