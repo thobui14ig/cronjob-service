@@ -284,7 +284,6 @@ export class AutoGetProfileUrlUseCase {
           const res = await fetch(
             'https://imta.edu.vn/wp-admin/admin-ajax.php',
             {
-              // agent: proxy ? httpsAgent : undefined,
               headers: {
                 accept: '*/*',
                 'accept-language': 'en-US,en;q=0.9',
@@ -293,11 +292,11 @@ export class AutoGetProfileUrlUseCase {
                 priority: 'u=1, i',
                 'x-requested-with': 'XMLHttpRequest',
                 cookie:
-                  '_gcl_au=1.1.1902548493.1790982597; _ga=GA1.1.1797701944.1790982597; _tt_enable_cookie=1; _ttp=01M3ZE3B20WD56288JDASTSZB5_.tt.2.1790982597696; _fbp=fb.2.1790982597719.522662266446961417; imta_realuser=1; wordpress_test_cookie=WP%20Cookie%20check; _ga_CP1PXYVPJR=GS2.1.s1790982597$o1$g1$t1790982713$j60$l0$h0; ttcsid=1790982597700::2A25D6XnZqftzLfc45zF.1.1790982738237.0::1.114350.116162::140534.3.133.1119::139483.12.985; ttcsid_CR0TB6JC77U8E82MUF00=1790982597699::mXxyKhlM3yhhh_PsY71t.1.1790982738237.1',
+                  '_gcl_au=1.1.1902548493.1790982597; _ga=GA1.1.1797701944.1790982597; _tt_enable_cookie=1; _ttp=01M3ZE3B20WD56288JDASTSZB5_.tt.2.1790982597696; _fbp=fb.2.1790982597719.522662266446961417; wordpress_test_cookie=WP%20Cookie%20check; _ga_CP1PXYVPJR=GS2.1.s1791040970$o3$g0$t1791040970$j60$l0$h0; imta_realuser=1; ttcsid=1791040970924::4c4Cych4lKtnkujex2ky.3.1791040993317.0::1.-2374.0::22389.4.157.1120::18375.6.1057; ttcsid_CR0TB6JC77U8E82MUF00=1791040970924::oo8gZeE0iB4DWXNQGM-t.2.1791040993317.1',
                 Referer:
                   'https://imta.edu.vn/cong-cu-lay-id-bai-viet-fanpage-facebook/',
               },
-              body: `action=imta_find_post_id&url=${encodedUrl}&nonce=fa285dd2b6`,
+              body: `action=imta_find_post_id&url=${encodedUrl}&nonce=d96fd73791`,
               method: 'POST',
             },
           );
