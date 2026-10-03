@@ -1,5 +1,5 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
-import { delay, getHttpAgent, getRandomDelay } from '@common/utils/helper';
+import { delay, getHttpAgent, getHttpAgentV1, getRandomDelay } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
@@ -90,7 +90,7 @@ export class SyncPostFromPageUseCase {
         LoadResource.PROXY_PAGE,
       );
       try {
-        const httpsAgent = getHttpAgent(proxy);
+        const httpsAgent = getHttpAgentV1();
         const isAllDigits = /^\d+$/.test(pageUsername);
         const url = isAllDigits
           ? `https://www.facebook.com/profile.php?id=${pageUsername}#`
