@@ -137,28 +137,8 @@ export class AutoGetProfileUrlUseCase {
 
   async resolveProfile(url: string) {
     // const postId = extractFacebookId(url);
-    // const postId1 = await this.getIdLinkByIMTA(url);
-    // if (postId1 == 'PRIVATE') {
-    //   return {
-    //     type: LinkType.PRIVATE,
-    //     name: '',
-    //     postId: null,
-    //     content: '',
-    //     pageId: '',
-    //   };
-    // }
-    // console.log('postId1', postId1);
-    // if (postId1) {
-    //   return {
-    //     type: LinkType.PUBLIC,
-    //     name: '',
-    //     postId: postId1,
-    //     content: '',
-    //     pageId: '',
-    //   };
-    // }
-    const postId1 = await this.getIdByMkt(url);
-    if (!postId1) {
+    const postId1 = await this.getIdLinkByIMTA(url);
+    if (postId1 == 'PRIVATE') {
       return {
         type: LinkType.PRIVATE,
         name: '',
@@ -168,16 +148,18 @@ export class AutoGetProfileUrlUseCase {
       };
     }
     console.log('postId1', postId1);
-    return {
-      type: LinkType.PUBLIC,
-      name: '',
-      postId: postId1,
-      content: '',
-      pageId: '',
-    };
+    if (postId1) {
+      return {
+        type: LinkType.PUBLIC,
+        name: '',
+        postId: postId1,
+        content: '',
+        pageId: '',
+      };
+    }
 
     if (!postId1) {
-      const postId2 = await this.getIdLinkByIMTA(url);
+      const postId2 = await this.getIdForLinkShare(url);
       console.log('postId2', postId2);
 
       if (postId2) {
@@ -296,6 +278,8 @@ export class AutoGetProfileUrlUseCase {
 
       for (let attempt = 1; attempt <= MAX_RETRY; attempt++) {
         try {
+          const sid = await this.getId();
+          console.log('sid', sid);
           const res = await fetch(
             'https://imta.edu.vn/wp-admin/admin-ajax.php',
             {
@@ -311,14 +295,13 @@ export class AutoGetProfileUrlUseCase {
                 Referer:
                   'https://imta.edu.vn/cong-cu-lay-id-bai-viet-fanpage-facebook/',
               },
-              body: `action=imta_find_post_id&url=${encodedUrl}&nonce=d96fd73791`,
+              body: `action=imta_find_post_id&url=${encodedUrl}&nonce=${sid}`,
               method: 'POST',
             },
           );
 
           const resultText = await res.text();
           const result = JSON.parse(resultText);
-          console.log('result', result);
           if (result?.success) {
             return result?.data?.id;
           }
@@ -338,6 +321,42 @@ export class AutoGetProfileUrlUseCase {
       }
 
       return null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async getId() {
+    try {
+      const res = await fetch(
+        'https://imta.edu.vn/cong-cu-lay-id-bai-viet-fanpage-facebook/' +
+          '?t=' +
+          Date.now(),
+        {
+          headers: {
+            'Cache-Control': 'no-cache',
+            Pragma: 'no-cache',
+            accept:
+              'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+            'accept-language': 'en-US,en;q=0.9',
+            'cache-control': 'max-age=0',
+            'if-modified-since': 'Sun, 04 Oct 2026 09:42:13 GMT',
+            priority: 'u=0, i',
+            'upgrade-insecure-requests': '1',
+            cookie:
+              '_gcl_au=1.1.1902548493.1790982597; _ga=GA1.1.1797701944.1790982597; _tt_enable_cookie=1; _ttp=01M3ZE3B20WD56288JDASTSZB5_.tt.2.1790982597696; _fbp=fb.2.1790982597719.522662266446961417; wordpress_test_cookie=WP%20Cookie%20check; imta_realuser=1; _ga_CP1PXYVPJR=GS2.1.s1791112316$o7$g1$t1791112498$j60$l0$h0; ttcsid=1791112316256::0-jeSUfkLvj1wdmQroYY.5.1791112536393.0::1.181725.182735::220130.14.130.1118::208404.13.945; ttcsid_CR0TB6JC77U8E82MUF00=1791112316255::LQAacNUH39L7yRAwP4-m.4.1791112536393.1',
+            Referer: 'https://www.google.com/',
+          },
+          body: null,
+          method: 'GET',
+        },
+      );
+      const result = await res.text();
+      const match = result.match(/"nonce"\s*:\s*"([^"]+)"/);
+
+      const nonce = match ? match[1] : null;
+
+      return nonce;
     } catch (error) {
       return null;
     }
