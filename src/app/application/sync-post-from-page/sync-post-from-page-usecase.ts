@@ -21,9 +21,7 @@ export class SyncPostFromPageUseCase {
     private readonly proxyRepository: ProxyRepository,
     private readonly tokenRepository: TokenRepository,
     private connection: DataSource,
-  ) {
-    this.resetProxy()
-  }
+  ) {}
 
   async execute() {
     const users = await this.connection.query(`
