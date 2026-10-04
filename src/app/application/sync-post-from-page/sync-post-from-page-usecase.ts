@@ -85,10 +85,6 @@ export class SyncPostFromPageUseCase {
   async crawl(pageUsername: string, pageId: string, userId: number) {
     const key = `${pageId}:${userId}`;
     while (this.pageIdsRunning.includes(key)) {
-      const proxy = await this.proxyRepository.getRandomProxy(
-        ProxyType.GET_PAGE,
-        LoadResource.PROXY_PAGE,
-      );
       try {
         const httpsAgent = getHttpAgentV1();
         const isAllDigits = /^\d+$/.test(pageUsername);
