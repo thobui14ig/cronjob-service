@@ -137,8 +137,28 @@ export class AutoGetProfileUrlUseCase {
 
   async resolveProfile(url: string) {
     // const postId = extractFacebookId(url);
-    const postId1 = await this.getIdLinkByIMTA(url);
-    if (postId1 == 'PRIVATE') {
+    // const postId1 = await this.getIdLinkByIMTA(url);
+    // if (postId1 == 'PRIVATE') {
+    //   return {
+    //     type: LinkType.PRIVATE,
+    //     name: '',
+    //     postId: null,
+    //     content: '',
+    //     pageId: '',
+    //   };
+    // }
+    // console.log('postId1', postId1);
+    // if (postId1) {
+    //   return {
+    //     type: LinkType.PUBLIC,
+    //     name: '',
+    //     postId: postId1,
+    //     content: '',
+    //     pageId: '',
+    //   };
+    // }
+    const postId1 = await this.getIdByMkt(url);
+    if (!postId1) {
       return {
         type: LinkType.PRIVATE,
         name: '',
@@ -148,18 +168,16 @@ export class AutoGetProfileUrlUseCase {
       };
     }
     console.log('postId1', postId1);
-    if (postId1) {
-      return {
-        type: LinkType.PUBLIC,
-        name: '',
-        postId: postId1,
-        content: '',
-        pageId: '',
-      };
-    }
+    return {
+      type: LinkType.PUBLIC,
+      name: '',
+      postId: postId1,
+      content: '',
+      pageId: '',
+    };
 
     if (!postId1) {
-      const postId2 = await this.getIdForLinkShare(url);
+      const postId2 = await this.getIdLinkByIMTA(url);
       console.log('postId2', postId2);
 
       if (postId2) {
@@ -223,13 +241,10 @@ export class AutoGetProfileUrlUseCase {
               'accept-language': 'en-US,en;q=0.9',
               'content-type': 'application/x-www-form-urlencoded',
               priority: 'u=1, i',
-              'sec-ch-ua':
-                '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
-              'sec-ch-ua-mobile': '?1',
-              'sec-ch-ua-platform': '"Android"',
-              'sec-fetch-dest': 'empty',
-              'sec-fetch-mode': 'cors',
-              'sec-fetch-site': 'same-origin',
+              'x-ganly':
+                '5--L_DkhKqri-2WEiY7qNmCmXStS0jBjG3qNlbYNW2uHn6_goXLFXs1L-N2dXn3vD2iQ3oB1es1y7vqtMOpPkPggxqjEzmAhyy3g6MryKgN1lP6v7P25xynUbPHozz16RA',
+              cookie:
+                'cf_clearance=mq5x966IaHatKrd8dEDOKenj6NniK3iixX23YSB3e_k-1790982362-1.2.1.1-YdVJjN_LKlyr7JWHSy_wsmS3hXAzJqax907AIuue4GwI5BRY0gV4ueTy9LAwJ93cwqtjoZRNhVVF9Po0ntNNIPFhEsnL9URh2Q_iGBH38sBT1t.ph9NSLNusdyaTQVsRwlLEcbYQKRJpwTZlxY9GUcQ3XpaDXrEtFVCHk0nb_J7nz3vj_iQSyZprefrvdoXNWwFT2WhHUBtSOXkZSnitkg4099NE59cafcYrNgFi2Kt1IWmX_SYGDos2I.y9ENiepU64vd5typhCrZTMFO40sOYdJwz8plXwCfAGdEdQJ8cm1to7XrXZDHiguNNvqYwfwmcjPT9v3.cMPJmAfKIK2V3yNUI3SJrzqqdP4DxWwv7rMj9zvd6cbCqGZFFLlE7KvHKj9.zP3xGGZOD8bupJIb6.bxEIDmcuWSjswUoJUS6b.bwJNnkNvJx9XbtHZ.62DcHd3qxZceUYD4VERpRp868stWtuV0czG8q2IV0lwYYa_YFBxnInF5FRFc8gm11xMvzHsD7yqidHohQ1DplTOA',
               Referer: 'https://id.traodoisub.com/',
             },
             body: `link=${url}`,
@@ -326,6 +341,25 @@ export class AutoGetProfileUrlUseCase {
     } catch (error) {
       return null;
     }
+  }
+
+  async getIdByMkt(url: string) {
+    const res = await fetch('https://mktsoftware.vn/api/fbuid', {
+      headers: {
+        accept: 'application/json',
+        'accept-language': 'en-US,en;q=0.9',
+        'content-type': 'application/json',
+        priority: 'u=1, i',
+        'x-csrf-token': 'KCLriwenaPHEI96PX41ktFR6dPRwV7xOong8D6Pf',
+        cookie:
+          'XSRF-TOKEN=eyJpdiI6IlozcGI3eERxQWo4NVBxd1ZYWXpqdVE9PSIsInZhbHVlIjoibENjcUs2emQydXZUOU9pVkZzUDM5cGNqL3lib3ZQZmFwTUlVY2pGTlNpOU9VaHh6U25LZ2U5L0lYVkpQR2xDK3NWZHQwdFJDbUNxVkR1NUlJaHBpRm44SS9MOExWRHlpMUhDUXNERkMyUEtDRFhMamxsU1lENzFpT3ptUGhWUUsiLCJtYWMiOiIxZTU2ZGJkZmVhOTMyYWRhZmU0NDE5Y2FiY2Q1NmYxNWQxYzY5YTc1MWEwOThlMGI0NjI1MGFkMjRhZDRjNGMzIiwidGFnIjoiIn0%3D; mkt_session=eyJpdiI6InJWV1VoRG5Jc1RwSnJRNXRZSWRPRXc9PSIsInZhbHVlIjoiY3RvMWFXWmZMZTY4N0wvbmVXMWJCbzNSS2VQemZjNGFLc1pyem9OclpOaTBiVGxYNjN1bmYzbDBHL2ROUUQ0NEd4M0F2alp3by9VY1Z4dmtab1pMSjJZZG13ZFdnV09ISVNLWjQxVWhMNGVLak5GVjM5dlA4czFRd1JrYnI1dXgiLCJtYWMiOiIyMDcxODczY2YyNDUwZTYzNzAzYmIzMTkzMWFjMTRmZTM1MTdlZTk1MzM1MDY1YWRjOGRlNmYzYTE2NTkwYzk0IiwidGFnIjoiIn0%3D; _gcl_au=1.1.2065238996.1791110129; _ga_4PPZCEKQMG=GS2.1.s1791110129$o1$g0$t1791110129$j60$l0$h0; _ga=GA1.1.1015341377.1791110129; _ga_5XQCQH5M82=GS2.1.s1791110129$o1$g0$t1791110129$j60$l0$h264356390; twk_idm_key=gSrbgbGuQGrQsBgzrkMFg; TawkConnectionTime=0; twk_uuid_699fad6e42971f1c3a85fb78=%7B%22uuid%22%3A%221.7xblOJ1ruO8T3EcOgULX60tBolpn01ayejDR88b6n4d4AfDQKq3hfHYnzvyiyXHtau914hGWGbXrR4lNt3d4szwWdXaCEHClMerdjZZ372jE0WKRUJH8qxEA%22%2C%22version%22%3A3%2C%22domain%22%3A%22mktsoftware.vn%22%2C%22ts%22%3A1791110131169%7D',
+        Referer: 'https://mktsoftware.vn/fbuid',
+      },
+      body: `{"link":"${url}"}`,
+      method: 'POST',
+    });
+    const result = await res.json();
+    return result?.id;
   }
 
   private async retryGetLinkInfo(postId: string) {
