@@ -141,7 +141,9 @@ function getHttpAgentV1() {
     ':',
   );
   const agent = `http://${proxyArr[2]}:${proxyArr[3]}@${proxyArr[0]}:${proxyArr[1]}`;
-  const httpsAgent = new HttpsProxyAgent(agent);
+  const httpsAgent = new HttpsProxyAgent(agent, {
+    keepAlive: false,
+  });
 
   return httpsAgent;
 }
