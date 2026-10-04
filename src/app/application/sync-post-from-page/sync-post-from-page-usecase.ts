@@ -1,11 +1,10 @@
-import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
-import { delay, getHttpAgent, getHttpAgentV1, getRandomDelay } from '@common/utils/helper';
+import { delay, getHttpAgentV1, getRandomDelay } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
-import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable, Logger } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
 import fetch from 'node-fetch';
@@ -22,7 +21,9 @@ export class SyncPostFromPageUseCase {
     private readonly proxyRepository: ProxyRepository,
     private readonly tokenRepository: TokenRepository,
     private connection: DataSource,
-  ) {}
+  ) {
+    this.resetProxy()
+  }
 
   async execute() {
     const users = await this.connection.query(`
@@ -223,5 +224,13 @@ export class SyncPostFromPageUseCase {
     return this.connection.query(`
       update page set last_update_time = '${lastUpdateTime}' where page_id='${pageId}'  
     `);
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  async resetProxy() {
+    const url = 'https://proxy.mkvn.net/sp07v4/20037-QGIAJABKFW';
+    const res = await fetch(url);
+    const result = await res.json();
+    console.log(result);
   }
 }
