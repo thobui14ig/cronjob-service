@@ -1,5 +1,10 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
-import { delay, getHttpAgent, handleDataComment } from '@common/utils/helper';
+import {
+  delay,
+  getHttpAgent,
+  getHttpAgentV1,
+  handleDataComment,
+} from '@common/utils/helper';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { LinkEntity } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
@@ -114,9 +119,7 @@ export class SyncOldCmtUseCase {
     cursor: string | null,
   ) {
     const encodedPostId = this.encodePostId(postId);
-    const proxyAgent = await this.getProxyAgent(userId);
-    if (!proxyAgent) return null;
-    const { httpsAgent } = proxyAgent;
+    const httpsAgent = getHttpAgentV1();
 
     try {
       const res = await this.postRequest(
