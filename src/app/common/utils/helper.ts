@@ -137,9 +137,7 @@ function getHttpAgent(proxy: ProxyEntity) {
 }
 
 function getHttpAgentV1() {
-  const proxyArr = 'sp07v4-01.proxy.mkvn.net:20037:sp07v4-20037:WWLUG'.split(
-    ':',
-  );
+  const proxyArr = 'ip.mproxy.vn:12595:thobui:il6M3AItX2UKwouR'.split(':');
   const agent = `http://${proxyArr[2]}:${proxyArr[3]}@${proxyArr[0]}:${proxyArr[1]}`;
   const httpsAgent = new HttpsProxyAgent(agent, {
     keepAlive: false,

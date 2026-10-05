@@ -84,12 +84,12 @@ export class SyncPostFromPageUseCase {
   async crawl(pageUsername: string, pageId: string, userId: number) {
     const key = `${pageId}:${userId}`;
     while (this.pageIdsRunning.includes(key)) {
-      const controller = new AbortController();
+      // const controller = new AbortController();
 
-      const timer = setTimeout(() => {
-        console.log('ABORT REQUEST');
-        controller.abort();
-      }, 4000);
+      // const timer = setTimeout(() => {
+      //   console.log('ABORT REQUEST');
+      //   controller.abort();
+      // }, 4000);
       try {
         const httpsAgent = getHttpAgentV1();
         const isAllDigits = /^\d+$/.test(pageUsername);
@@ -124,8 +124,8 @@ export class SyncPostFromPageUseCase {
           },
           body: null,
           method: 'GET',
-          timeout: 4000,
-          signal: controller.signal,
+          // timeout: 4000,
+          // signal: controller.signal,
         });
         const result = await res.text();
         // const lines = result.trim().split('\n');
@@ -148,7 +148,7 @@ export class SyncPostFromPageUseCase {
         // console.log('error', proxy);
         // this.logger.error(JSON.stringify(error));
       } finally {
-        clearTimeout(timer);
+        // clearTimeout(timer);
         const seconds = getRandomDelay(30, 40);
         await delay(seconds * 1000);
       }
@@ -233,11 +233,11 @@ export class SyncPostFromPageUseCase {
     `);
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
-  async resetProxy() {
-    const url = 'https://proxy.mkvn.net/sp07v4/20037-QGIAJABKFW';
-    const res = await fetch(url);
-    const result = await res.json();
-    console.log(result);
-  }
+  // @Cron('*/3 * * * *')
+  // async resetProxy() {
+  //   const url = 'https://proxy.mkvn.net/sp07v2/37513-COYXTIOTOM';
+  //   const res = await fetch(url);
+  //   const result = await res.json();
+  //   console.log(result);
+  // }
 }
