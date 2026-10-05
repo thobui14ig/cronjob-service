@@ -1,7 +1,7 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
-import { delay, getHttpAgent } from '@common/utils/helper';
+import { delay, extractFacebookId, getHttpAgent } from '@common/utils/helper';
 import { LinkType } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
@@ -136,43 +136,46 @@ export class AutoGetProfileUrlUseCase {
   }
 
   async resolveProfile(url: string) {
-    // const postId = extractFacebookId(url);
-    const postId1 = await this.getIdLinkByIMTA(url);
-    if (postId1 == 'PRIVATE') {
+    let postId = extractFacebookId(url);
+    // const postId1 = await this.getIdLinkByIMTA(url);
+    // if (postId1 == 'PRIVATE') {
+    //   return {
+    //     type: LinkType.PRIVATE,
+    //     name: '',
+    //     postId: null,
+    //     content: '',
+    //     pageId: '',
+    //   };
+    // }
+    // console.log('postId1', postId1);
+    // if (postId1) {
+    //   return {
+    //     type: LinkType.PUBLIC,
+    //     name: '',
+    //     postId: postId1,
+    //     content: '',
+    //     pageId: '',
+    //   };
+    // }
+
+    if (!postId) {
+      postId = await this.getIdByAlolike(url);
+      console.log('postId2', postId);
+    }
+    if (!postId) {
+      postId = await this.getIdByMkt(url);
+      console.log('postId2', postId);
+    }
+    if (postId) {
+      const hasPublicComment = await this.hasPublicComment(postId);
+
       return {
-        type: LinkType.PRIVATE,
+        type: hasPublicComment ? LinkType.PUBLIC : LinkType.PRIVATE,
         name: '',
-        postId: null,
+        postId: postId,
         content: '',
         pageId: '',
       };
-    }
-    console.log('postId1', postId1);
-    if (postId1) {
-      return {
-        type: LinkType.PUBLIC,
-        name: '',
-        postId: postId1,
-        content: '',
-        pageId: '',
-      };
-    }
-
-    if (!postId1) {
-      const postId2 = await this.getIdForLinkShare(url);
-      console.log('postId2', postId2);
-
-      if (postId2) {
-        const hasPublicComment = await this.hasPublicComment(postId2);
-
-        return {
-          type: hasPublicComment ? LinkType.PUBLIC : LinkType.PRIVATE,
-          name: '',
-          postId: postId2,
-          content: '',
-          pageId: '',
-        };
-      }
     } else {
       this.logger.error({
         message: 'Không tìm được postId',
@@ -363,22 +366,51 @@ export class AutoGetProfileUrlUseCase {
   }
 
   async getIdByMkt(url: string) {
-    const res = await fetch('https://mktsoftware.vn/api/fbuid', {
-      headers: {
-        accept: 'application/json',
-        'accept-language': 'en-US,en;q=0.9',
-        'content-type': 'application/json',
-        priority: 'u=1, i',
-        'x-csrf-token': 'KCLriwenaPHEI96PX41ktFR6dPRwV7xOong8D6Pf',
-        cookie:
-          'XSRF-TOKEN=eyJpdiI6IlozcGI3eERxQWo4NVBxd1ZYWXpqdVE9PSIsInZhbHVlIjoibENjcUs2emQydXZUOU9pVkZzUDM5cGNqL3lib3ZQZmFwTUlVY2pGTlNpOU9VaHh6U25LZ2U5L0lYVkpQR2xDK3NWZHQwdFJDbUNxVkR1NUlJaHBpRm44SS9MOExWRHlpMUhDUXNERkMyUEtDRFhMamxsU1lENzFpT3ptUGhWUUsiLCJtYWMiOiIxZTU2ZGJkZmVhOTMyYWRhZmU0NDE5Y2FiY2Q1NmYxNWQxYzY5YTc1MWEwOThlMGI0NjI1MGFkMjRhZDRjNGMzIiwidGFnIjoiIn0%3D; mkt_session=eyJpdiI6InJWV1VoRG5Jc1RwSnJRNXRZSWRPRXc9PSIsInZhbHVlIjoiY3RvMWFXWmZMZTY4N0wvbmVXMWJCbzNSS2VQemZjNGFLc1pyem9OclpOaTBiVGxYNjN1bmYzbDBHL2ROUUQ0NEd4M0F2alp3by9VY1Z4dmtab1pMSjJZZG13ZFdnV09ISVNLWjQxVWhMNGVLak5GVjM5dlA4czFRd1JrYnI1dXgiLCJtYWMiOiIyMDcxODczY2YyNDUwZTYzNzAzYmIzMTkzMWFjMTRmZTM1MTdlZTk1MzM1MDY1YWRjOGRlNmYzYTE2NTkwYzk0IiwidGFnIjoiIn0%3D; _gcl_au=1.1.2065238996.1791110129; _ga_4PPZCEKQMG=GS2.1.s1791110129$o1$g0$t1791110129$j60$l0$h0; _ga=GA1.1.1015341377.1791110129; _ga_5XQCQH5M82=GS2.1.s1791110129$o1$g0$t1791110129$j60$l0$h264356390; twk_idm_key=gSrbgbGuQGrQsBgzrkMFg; TawkConnectionTime=0; twk_uuid_699fad6e42971f1c3a85fb78=%7B%22uuid%22%3A%221.7xblOJ1ruO8T3EcOgULX60tBolpn01ayejDR88b6n4d4AfDQKq3hfHYnzvyiyXHtau914hGWGbXrR4lNt3d4szwWdXaCEHClMerdjZZ372jE0WKRUJH8qxEA%22%2C%22version%22%3A3%2C%22domain%22%3A%22mktsoftware.vn%22%2C%22ts%22%3A1791110131169%7D',
-        Referer: 'https://mktsoftware.vn/fbuid',
-      },
-      body: `{"link":"${url}"}`,
-      method: 'POST',
-    });
-    const result = await res.json();
-    return result?.id;
+    try {
+      const res = await fetch('https://mktsoftware.vn/api/fbuid', {
+        headers: {
+          accept: 'application/json',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/json',
+          priority: 'u=1, i',
+          'x-csrf-token': 'KCLriwenaPHEI96PX41ktFR6dPRwV7xOong8D6Pf',
+          cookie:
+            'XSRF-TOKEN=eyJpdiI6IlozcGI3eERxQWo4NVBxd1ZYWXpqdVE9PSIsInZhbHVlIjoibENjcUs2emQydXZUOU9pVkZzUDM5cGNqL3lib3ZQZmFwTUlVY2pGTlNpOU9VaHh6U25LZ2U5L0lYVkpQR2xDK3NWZHQwdFJDbUNxVkR1NUlJaHBpRm44SS9MOExWRHlpMUhDUXNERkMyUEtDRFhMamxsU1lENzFpT3ptUGhWUUsiLCJtYWMiOiIxZTU2ZGJkZmVhOTMyYWRhZmU0NDE5Y2FiY2Q1NmYxNWQxYzY5YTc1MWEwOThlMGI0NjI1MGFkMjRhZDRjNGMzIiwidGFnIjoiIn0%3D; mkt_session=eyJpdiI6InJWV1VoRG5Jc1RwSnJRNXRZSWRPRXc9PSIsInZhbHVlIjoiY3RvMWFXWmZMZTY4N0wvbmVXMWJCbzNSS2VQemZjNGFLc1pyem9OclpOaTBiVGxYNjN1bmYzbDBHL2ROUUQ0NEd4M0F2alp3by9VY1Z4dmtab1pMSjJZZG13ZFdnV09ISVNLWjQxVWhMNGVLak5GVjM5dlA4czFRd1JrYnI1dXgiLCJtYWMiOiIyMDcxODczY2YyNDUwZTYzNzAzYmIzMTkzMWFjMTRmZTM1MTdlZTk1MzM1MDY1YWRjOGRlNmYzYTE2NTkwYzk0IiwidGFnIjoiIn0%3D; _gcl_au=1.1.2065238996.1791110129; _ga_4PPZCEKQMG=GS2.1.s1791110129$o1$g0$t1791110129$j60$l0$h0; _ga=GA1.1.1015341377.1791110129; _ga_5XQCQH5M82=GS2.1.s1791110129$o1$g0$t1791110129$j60$l0$h264356390; twk_idm_key=gSrbgbGuQGrQsBgzrkMFg; TawkConnectionTime=0; twk_uuid_699fad6e42971f1c3a85fb78=%7B%22uuid%22%3A%221.7xblOJ1ruO8T3EcOgULX60tBolpn01ayejDR88b6n4d4AfDQKq3hfHYnzvyiyXHtau914hGWGbXrR4lNt3d4szwWdXaCEHClMerdjZZ372jE0WKRUJH8qxEA%22%2C%22version%22%3A3%2C%22domain%22%3A%22mktsoftware.vn%22%2C%22ts%22%3A1791110131169%7D',
+          Referer: 'https://mktsoftware.vn/fbuid',
+        },
+        body: `{"link":"${url}"}`,
+        method: 'POST',
+      });
+      const result = await res.json();
+      return result?.id;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async getIdByAlolike(url: string) {
+    try {
+      const res = await fetch(
+        `https://alolike.vn/api/v1/tools/get-uidv3?link=${encodeURIComponent(url)}`,
+        {
+          headers: {
+            accept: 'application/json',
+            'accept-language': 'en-US,en;q=0.9',
+            priority: 'u=1, i',
+            cookie:
+              '_ga_B9NQV4B1NF=GS2.1.s1791189763$o1$g0$t1791189763$j60$l0$h0; _ga=GA1.1.377600792.1791189763',
+            Referer: 'https://alolike.vn/get-id-fb/',
+          },
+          body: null,
+          method: 'GET',
+        },
+      );
+      const result = await res.json();
+      return result?.data?.id;
+    } catch (error) {
+      console.error('getIdByAlolike error:', error);
+      return null;
+    }
   }
 
   private async retryGetLinkInfo(postId: string) {
