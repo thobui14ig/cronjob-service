@@ -233,11 +233,12 @@ export class SyncPostFromPageUseCase {
     `);
   }
 
-  // @Cron('*/3 * * * *')
-  // async resetProxy() {
-  //   const url = 'https://proxy.mkvn.net/sp07v2/37513-COYXTIOTOM';
-  //   const res = await fetch(url);
-  //   const result = await res.json();
-  //   console.log(result);
-  // }
+  @Cron(CronExpression.EVERY_5_MINUTES)
+  async resetProxy() {
+    const url =
+      'https://mproxy.vn/capi/i5F0BO6PLGSh-IfhvLE20p1mLLU9qJLoMGo0hlWIW6I/key/kdatvWmCw358Y/resetIp';
+    const res = await fetch(url);
+    const result = await res.json();
+    console.log(result);
+  }
 }
