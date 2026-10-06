@@ -121,7 +121,7 @@ export class CommentConsumer {
 
   @Process({
     name: KEY_HANDLE_QUEUE.SYNC_OLD_CMT,
-    concurrency: 5,
+    concurrency: 2,
   })
   syncOldCmt(job: Job<LinkEntity>) {
     console.log(job.data);
