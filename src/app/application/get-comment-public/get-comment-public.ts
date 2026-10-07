@@ -9,7 +9,6 @@ import { firstValueFrom } from 'rxjs';
 import { IGetCmtPublicResponse } from './get-comment-public.i';
 
 dayjs.extend(utc);
-Ø
 @Injectable()
 export class GetCommentPublicUseCase {
   fbUrl = 'https://www.facebook.com';
