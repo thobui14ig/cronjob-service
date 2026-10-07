@@ -2,6 +2,7 @@ import { LoadResource } from '@application/auto-load-resource/auto-load-resource
 import {
   delay,
   getHttpAgent,
+  getHttpAgentCrawlPost,
   getHttpAgentV1,
   handleDataComment,
 } from '@common/utils/helper';
@@ -119,22 +120,48 @@ export class SyncOldCmtUseCase {
     cursor: string | null,
   ) {
     const encodedPostId = this.encodePostId(postId);
-    const httpsAgent = getHttpAgentV1();
+    const httpsAgent = getHttpAgentCrawlPost();
 
-    try {
-      const res = await this.postRequest(
-        this.fbGraphql,
-        encodedPostId,
-        httpsAgent,
-        cursor,
-      );
+    const MAX_RETRIES = 5;
 
-      const result = this.parseEdges(res);
-      return result;
-    } catch (err) {
-      console.error('[FacebookPublicService] fetch error:', err?.message);
-      return null;
+    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+      try {
+        const res = await this.postRequest(
+          this.fbGraphql,
+          encodedPostId,
+          httpsAgent,
+          cursor,
+        );
+
+        const result = this.parseEdges(res);
+        return result;
+      } catch (err) {
+        const message = err?.message || '';
+
+        console.error(
+          `[FacebookPublicService] fetch error (attempt ${attempt}/${MAX_RETRIES}):`,
+          message,
+        );
+
+        // Chỉ retry khi lỗi do proxy
+        if (!message.includes('Proxy connection ended before receiving')) {
+          return null;
+        }
+
+        // Đã retry đủ 5 lần
+        if (attempt === MAX_RETRIES) {
+          console.error(
+            `[FacebookPublicService] Proxy error after ${MAX_RETRIES} attempts`,
+          );
+          return null;
+        }
+
+        // Delay trước khi retry
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
     }
+
+    return null;
   }
 
   private parseEdges(raw: any) {
