@@ -136,35 +136,39 @@ export class AutoGetProfileUrlUseCase {
   }
 
   async resolveProfile(url: string) {
-    let postId = extractFacebookId(url);
-    // const postId1 = await this.getIdLinkByIMTA(url);
-    // if (postId1 == 'PRIVATE') {
-    //   return {
-    //     type: LinkType.PRIVATE,
-    //     name: '',
-    //     postId: null,
-    //     content: '',
-    //     pageId: '',
-    //   };
-    // }
-    // console.log('postId1', postId1);
-    // if (postId1) {
-    //   return {
-    //     type: LinkType.PUBLIC,
-    //     name: '',
-    //     postId: postId1,
-    //     content: '',
-    //     pageId: '',
-    //   };
-    // }
+    let postId = null;
 
+    if (url.includes('permalink.php?story_fbid')) {
+      console.log('Là dạng link permalink.php?story_fbid');
+      postId = extractFacebookId(url);
+    } else {
+      console.log('Không phải là dạng link permalink.php?story_fbid');
+      const postId = await this.getIdLinkByIMTA(url);
+      if (postId == 'PRIVATE') {
+        return {
+          type: LinkType.PRIVATE,
+          name: '',
+          postId: null,
+          content: '',
+          pageId: '',
+        };
+      }
+      if (postId) {
+        return {
+          type: LinkType.PUBLIC,
+          name: '',
+          postId: postId,
+          content: '',
+          pageId: '',
+        };
+      }
+    }
+    console.log('getIdLinkByIMTA', postId);
     if (!postId) {
       postId = await this.getIdByAlolike(url);
-      console.log('postId2', postId);
     }
     if (!postId) {
       postId = await this.getIdByMkt(url);
-      console.log('postId2', postId);
     }
     if (postId) {
       const hasPublicComment = await this.hasPublicComment(postId);
@@ -271,12 +275,6 @@ export class AutoGetProfileUrlUseCase {
   async getIdLinkByIMTA(url: string) {
     try {
       const encodedUrl = encodeURIComponent(url);
-      const proxy = await this.proxyRepository.getRandomProxy(
-        ProxyType.GET_INFO,
-        LoadResource.PROXY_INFO,
-      );
-      const httpsAgent = getHttpAgent(proxy);
-
       const MAX_RETRY = 3;
 
       for (let attempt = 1; attempt <= MAX_RETRY; attempt++) {
