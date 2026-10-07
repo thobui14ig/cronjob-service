@@ -63,7 +63,7 @@ export class LinkRepository {
               AND link.is_deleted = false
               AND (
                 link.page_id IS NULL 
-                OR (link.page_id IS NOT NULL AND page.is_active = true)
+                OR (link.page_id IS NOT NULL AND page.is_active = true AND link.created_at >= NOW() - INTERVAL '24 hours')
               )
               and link.type = 'public'
       `);
