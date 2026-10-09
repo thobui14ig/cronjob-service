@@ -1,4 +1,4 @@
-import { VpsEntity, VpsStatus } from '@domain/entities/vps.entity';
+import { VpsEntity } from '@domain/entities/vps.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
@@ -10,15 +10,11 @@ export class VpsRepository {
     private repo: Repository<VpsEntity>,
     private connection: DataSource,
   ) {
-    this.updateVpsStatis(1, 0.13)
+    // this.updateVpsStatis(1, 0.13)
   }
 
   getVpsLive() {
-    return this.repo.find({
-      where: {
-        status: VpsStatus.Live,
-      },
-    });
+    return this.repo.find();
   }
 
   findAll() {
