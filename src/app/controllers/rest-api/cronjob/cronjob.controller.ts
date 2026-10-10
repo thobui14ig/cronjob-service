@@ -45,7 +45,7 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_10_SECONDS)
   async shareLinkExecuteComment() {
     await this.shareLinkExecuteCommentUseCase.executeFacebook();
-    await this.shareLinkExecuteCommentUseCase.executeTiktok();
+    // await this.shareLinkExecuteCommentUseCase.executeTiktok();
   }
 
   @Cron(CronExpression.EVERY_5_SECONDS)
@@ -83,7 +83,7 @@ export class CronjobControler {
     return this.syncNewPostGroupUseCase.execute();
   }
 
-  @Cron('0 0 1 * * *')
+  @Cron(CronExpression.EVERY_10_SECONDS)
   updateDelayPostAfterDay() {
     return this.updateDelayPostAfterDayUseCase.execute();
   }
@@ -121,11 +121,6 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_10_SECONDS)
   syncOldCmt() {
     return this.syncOldCmtUseCase.execute();
-  }
-
-  @Cron(CronExpression.EVERY_10_SECONDS)
-  autoByResource() {
-    return this.autoGetResourcePhoneNumberUseCase.execute();
   }
 
   @Cron(CronExpression.EVERY_10_SECONDS)
