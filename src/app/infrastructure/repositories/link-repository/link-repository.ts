@@ -66,6 +66,7 @@ export class LinkRepository {
                 OR (link.page_id IS NOT NULL AND page.is_active = true AND link.created_at >= (NOW() AT TIME ZONE 'UTC')  - INTERVAL '5 hours')
               )
               and link.type = 'public'
+              ORDER BY RANDOM();
       `);
   }
 
