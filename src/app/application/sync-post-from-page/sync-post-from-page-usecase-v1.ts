@@ -178,7 +178,7 @@ export class SyncPostFromPageUseCaseV1 {
           postId: item.postId,
           type: LinkType.PUBLIC,
           status: LinkStatus.Started,
-          delayTime: 4,
+          delayTime: 1,
           userId,
           isLinkGroup: false,
           process: true,
