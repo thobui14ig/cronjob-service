@@ -233,7 +233,7 @@ export class SyncPostFromPageUseCase {
     `);
   }
 
-  @Cron('0 */3 * * * *')
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async resetProxy() {
     const url =
       'https://mproxy.vn/capi/i5F0BO6PLGSh-IfhvLE20p1mLLU9qJLoMGo0hlWIW6I/key/kdatvWmCw358Y/resetIp';
