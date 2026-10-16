@@ -3,8 +3,7 @@ import {
   delay,
   getHttpAgent,
   getHttpAgentCrawlPost,
-  getHttpAgentV1,
-  handleDataComment,
+  handleDataComment
 } from '@common/utils/helper';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { LinkEntity } from '@domain/entities/links.entity';
@@ -159,6 +158,34 @@ export class SyncOldCmtUseCase {
         // Delay trước khi retry
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
+    }
+
+    return null;
+  }
+
+  async checkActiveProxy(postId: string) {
+    const encodedPostId = this.encodePostId(postId);
+    const httpsAgent = getHttpAgentCrawlPost();
+
+    try {
+      const res = await this.postRequest(
+        this.fbGraphql,
+        encodedPostId,
+        httpsAgent,
+      );
+
+      const result = this.parseEdges(res);
+      return result;
+    } catch (err) {
+      const message = err?.message || '';
+
+      // Chỉ retry khi lỗi do proxy
+      if (!message.includes('Proxy connection ended before receiving')) {
+        return null;
+      }
+
+      // Delay trước khi retry
+      await new Promise((resolve) => setTimeout(resolve, 500));
     }
 
     return null;
