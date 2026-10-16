@@ -22,29 +22,21 @@ export class CheckProxyBlockUseCase {
     const proxyInActive = await this.proxyRepository.getAll();
 
     for (const proxy of proxyInActive) {
-      const [host, port, username, password] = proxy.proxyAddress.split(':');
-      const config = {
-        host,
-        port,
-        proxyAuth: `${username}:${password}`,
-      };
-      proxy_check(config)
-        .then(async (res) => {
-          if (res) {
-            proxy.status = ProxyStatus.ACTIVE;
-            const result = await this.proxyCheck.checkActiveProxy(
-              'pfbid0ZayFXYkwVXoDsKpMsfR32VKz6bF7yfxGWbHUYBrzuGuNL6iEmChD1uvqfh3dsjVxl',
-            );
-            if (!result?.edges?.length) {
-              await this.proxyRepository.updateProxyDie(proxy);
-            }
-          } else {
-            await this.proxyRepository.updateProxyDie(proxy);
-          }
-        })
-        .catch(async () => {
-          await this.proxyRepository.updateProxyDie(proxy);
-        });
+      // const [host, port, username, password] = proxy.proxyAddress.split(':');
+      // const config = {
+      //   host,
+      //   port,
+      //   proxyAuth: `${username}:${password}`,
+      // };
+      const result = await this.proxyCheck.checkActiveProxy(
+        'pfbid0ZayFXYkwVXoDsKpMsfR32VKz6bF7yfxGWbHUYBrzuGuNL6iEmChD1uvqfh3dsjVxl',
+        proxy,
+      );
+      if (!result?.edges?.length) {
+        await this.proxyRepository.updateProxyDie(proxy);
+      } else {
+        await this.proxyRepository.updateProxyActive(proxy);
+      }
     }
     this.isRunning = false;
   }

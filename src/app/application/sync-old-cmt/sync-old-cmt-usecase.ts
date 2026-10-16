@@ -7,7 +7,7 @@ import {
 } from '@common/utils/helper';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { LinkEntity } from '@domain/entities/links.entity';
-import { ProxyType } from '@domain/entities/proxy.entity';
+import { ProxyEntity, ProxyType } from '@domain/entities/proxy.entity';
 import { KEY_HANDLE_QUEUE, KEY_QUEUE } from '@infrastructure/queue/queue.i';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
@@ -163,9 +163,9 @@ export class SyncOldCmtUseCase {
     return null;
   }
 
-  async checkActiveProxy(postId: string) {
+  async checkActiveProxy(postId: string, proxy: ProxyEntity) {
     const encodedPostId = this.encodePostId(postId);
-    const httpsAgent = getHttpAgentCrawlPost();
+    const httpsAgent = getHttpAgent(proxy);
 
     try {
       const res = await this.postRequest(
