@@ -2,8 +2,8 @@ import { LoadResource } from '@application/auto-load-resource/auto-load-resource
 import {
   delay,
   getHttpAgent,
-  getHttpAgentCrawlPost,
-  handleDataComment
+  getHttpAgentV1,
+  handleDataComment,
 } from '@common/utils/helper';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { LinkEntity } from '@domain/entities/links.entity';
@@ -119,7 +119,7 @@ export class SyncOldCmtUseCase {
     cursor: string | null,
   ) {
     const encodedPostId = this.encodePostId(postId);
-    const httpsAgent = getHttpAgentCrawlPost();
+    const httpsAgent = getHttpAgentV1();
 
     const MAX_RETRIES = 5;
 

@@ -1,5 +1,7 @@
-import { delay, getHttpAgentV1, getRandomDelay } from '@common/utils/helper';
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
+import { delay, getHttpAgent, getRandomDelay } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
+import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
@@ -86,12 +88,12 @@ export class SyncPostFromPageUseCase {
     while (this.pageIdsRunning.includes(key)) {
       // const controller = new AbortController();
 
-      // const timer = setTimeout(() => {
-      //   console.log('ABORT REQUEST');
-      //   controller.abort();
-      // }, 4000);
+      const proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_CMT,
+        LoadResource.PROXY_CMT,
+      );
       try {
-        const httpsAgent = getHttpAgentV1();
+        const httpsAgent = getHttpAgent(proxy);
         const isAllDigits = /^\d+$/.test(pageUsername);
         const url = isAllDigits
           ? `https://www.facebook.com/profile.php?id=${pageUsername}#`
