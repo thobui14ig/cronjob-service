@@ -1,5 +1,5 @@
 import { getBodyComment, getHeaderComment } from '@application/utils';
-import { getHttpAgentCrawlPost } from '@common/utils/helper';
+import { getHttpAgent } from '@common/utils/helper';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
@@ -7,6 +7,8 @@ import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
 import { firstValueFrom } from 'rxjs';
 import { IGetCmtPublicResponse } from './get-comment-public.i';
+import { ProxyType } from '@domain/entities/proxy.entity';
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 
 dayjs.extend(utc);
 @Injectable()
@@ -26,8 +28,11 @@ export class GetCommentPublicUseCase {
     try {
       const headers = getHeaderComment(this.fbUrl);
       const body = getBodyComment(encodedPostId);
-
-      const httpsAgent = getHttpAgentCrawlPost();
+      const proxy = await this.proxyRepository.getRandomProxy(
+        ProxyType.GET_CMT,
+        LoadResource.PROXY_CMT,
+      );
+      const httpsAgent = getHttpAgent(proxy);
       const response = await firstValueFrom(
         this.httpService.post(this.fbGraphql, body, {
           headers,
