@@ -8,13 +8,11 @@ import { TokenEntity } from '@domain/entities/token.entity';
 import { UserEntity } from '@domain/entities/user.entity';
 import { VpsEntity } from '@domain/entities/vps.entity';
 import { CommentQueueModule } from '@infrastructure/queue/comment/comment-queue.module';
+import { BullModule } from '@nestjs/bull';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
-import { RestApiModule } from './app/controllers/rest-api/rest-api.module';
-import { BullModule } from '@nestjs/bull';
-import { ClickHouseModule } from '@infrastructure/database/clickhouse/clickhouse.module';
 
 @Module({
   imports: [
@@ -54,9 +52,7 @@ import { ClickHouseModule } from '@infrastructure/database/clickhouse/clickhouse
       inject: [ConfigService],
     }),
     ScheduleModule.forRoot(),
-    RestApiModule,
     CommentQueueModule,
-    ClickHouseModule,
   ],
   controllers: [],
   providers: [],
