@@ -1,17 +1,8 @@
 import { CommentEntity } from '@domain/entities/comment.entity';
-import { CookieEntity } from '@domain/entities/cookie.entity';
-import { GroupEntity } from '@domain/entities/group.entity';
-import { LinkEntity } from '@domain/entities/links.entity';
-import { PageEntity } from '@domain/entities/page.entity';
-import { ProxyEntity } from '@domain/entities/proxy.entity';
-import { TokenEntity } from '@domain/entities/token.entity';
-import { UserEntity } from '@domain/entities/user.entity';
-import { VpsEntity } from '@domain/entities/vps.entity';
 import { CommentQueueModule } from '@infrastructure/queue/comment/comment-queue.module';
 import { BullModule } from '@nestjs/bull';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 
 @Module({
@@ -29,17 +20,7 @@ import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
         username: configService.get<string>('DB_USER_NAME'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
-        entities: [
-          LinkEntity,
-          VpsEntity,
-          ProxyEntity,
-          TokenEntity,
-          CookieEntity,
-          CommentEntity,
-          GroupEntity,
-          PageEntity,
-          UserEntity,
-        ],
+        entities: [CommentEntity],
       }),
     }),
     BullModule.forRootAsync({
@@ -51,7 +32,6 @@ import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
       }),
       inject: [ConfigService],
     }),
-    ScheduleModule.forRoot(),
     CommentQueueModule,
   ],
   controllers: [],
