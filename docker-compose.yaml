@@ -47,3 +47,27 @@ services:
 
     ports:
       - '5001:5001'
+
+  cronjob-service-2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cronjob-service-2
+    container_name: cronjob-service-2
+    restart: always
+    environment:
+      PORT: 5002
+      DB_TYPE: postgres
+      DB_HOST: 103.211.206.96
+      DB_PORT: 5432
+      DB_USER_NAME: thobui14ig
+      DB_PASSWORD: thobui14ig
+      DB_DATABASE: crawl
+
+      REDIS_HOST: 103.211.206.96
+      REDIS_PORT: 2002
+      REDIS_TYPE: single
+      GEN_TOKEN_SERVICE: gen-token-service:8000
+
+    ports:
+      - '5002:5002'
