@@ -1,12 +1,11 @@
+import { ProxyType } from '@domain/entities/proxy.entity';
 import { RedisService } from '@infrastructure/redis/redis.service';
 import { CookieRepository } from '@infrastructure/repositories/cookie-repository/cookie-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable } from '@nestjs/common';
-import { LoadResource } from './auto-load-resource-usecase.i';
-import { ProxyType } from '@domain/entities/proxy.entity';
 import { DataSource } from 'typeorm';
-import { LinkRepository } from '@infrastructure/repositories/link-repository/link-repository';
+import { LoadResource } from './auto-load-resource-usecase.i';
 
 @Injectable()
 export class AutoLoadResourceUseCase {
@@ -15,7 +14,6 @@ export class AutoLoadResourceUseCase {
     private readonly proxyRepository: ProxyRepository,
     private readonly tokenRepository: TokenRepository,
     private readonly cookieRepository: CookieRepository,
-    private readonly linkRepository: LinkRepository,
     private readonly redisService: RedisService,
     private readonly connection: DataSource,
   ) {}
@@ -31,7 +29,6 @@ export class AutoLoadResourceUseCase {
       await this.loadCookie();
       await this.loadToken();
       await this.loadFbNumber();
-      await this.loadPostByPage();
     } catch (error) {
       console.log(error.message);
     } finally {
@@ -43,11 +40,6 @@ export class AutoLoadResourceUseCase {
     const proxies = await this.proxyRepository.getAllProxyActive(type);
 
     return this.setRedis(proxies, typeResource);
-  }
-
-  async loadPostByPage() {
-    const links = await this.linkRepository.getPostByPageStarted();
-    return this.setRedis(links, LoadResource.LINKS_BY_PAGE);
   }
 
   async loadCookie() {

@@ -42,7 +42,9 @@ export class LinkRepository {
     });
   }
 
-  getPostStarted(platform: EPlatform): Promise<LinkEntity[]> {
+  getPostStarted(type: 'post' | 'livestream'): Promise<LinkEntity[]> {
+    const condition =
+      type === 'post' ? 'link.page_id is null' : 'link.page_id is not null';
     return this.conenction.query(`
      SELECT 
               link.id,
@@ -59,37 +61,9 @@ export class LinkRepository {
             WHERE link.status IN ('started', 'pending')
               AND link.type NOT IN ('die', 'undefined')
               AND link.delay_time >= 0  
-              AND link.platform = '${platform}'
+              AND link.platform = 'facebook'
               AND link.is_deleted = false
-              AND link.page_id is null
-              AND (
-                link.page_id IS NULL 
-                OR (link.page_id IS NOT NULL AND page.is_active = true AND link.created_at >= (NOW() AT TIME ZONE 'UTC')  - INTERVAL '5 hours')
-              )
-              and link.type = 'public'
-              ORDER BY RANDOM();
-      `);
-  }
-
-  getPostByPageStarted(): Promise<LinkEntity[]> {
-    return this.conenction.query(`
-     SELECT 
-              link.id,
-              link.post_id AS "postId",
-              link.post_id_v1 AS "postIdV1", 
-              link.delay_time AS "delayTime",
-              link.link_url AS "linkUrl",
-              link.type,
-              page.id AS "pageId",
-              page.is_active AS "pageIsActive"
-            FROM links link
-            LEFT JOIN page page ON page.page_id = link.page_id and link.user_id =page.user_id 
-            join users u on u.id= link.user_id and u.is_active =true
-            WHERE link.status IN ('started', 'pending')
-              AND link.type NOT IN ('die', 'undefined')
-              AND link.delay_time >= 0  
-              AND link.is_deleted = false
-              AND link.page_id is not null
+              AND ${condition}
               AND (
                 link.page_id IS NULL 
                 OR (link.page_id IS NOT NULL AND page.is_active = true AND link.created_at >= (NOW() AT TIME ZONE 'UTC')  - INTERVAL '5 hours')

@@ -118,14 +118,6 @@ export class CommentConsumer {
       }
     }
   }
-
-  @Process({
-    name: KEY_HANDLE_QUEUE.SYNC_OLD_CMT,
-    concurrency: 2,
-  })
-  syncOldCmt(job: Job<LinkEntity>) {
-    console.log(job.data);
-  }
 }
 
 @Processor(KEY_QUEUE.SYNC_OLD_CMT)

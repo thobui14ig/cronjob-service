@@ -1,4 +1,4 @@
-import { VpsEntity } from '@domain/entities/vps.entity';
+import { VpsEntity, VpsType } from '@domain/entities/vps.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
@@ -13,8 +13,12 @@ export class VpsRepository {
     // this.updateVpsStatis(1, 0.13)
   }
 
-  getVpsLive() {
-    return this.repo.find();
+  getVpsLive(type: VpsType) {
+    return this.repo.find({
+      where: {
+        type,
+      },
+    });
   }
 
   findAll() {

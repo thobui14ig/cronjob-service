@@ -1,8 +1,13 @@
-import { EPlatform } from '@domain/entities/links.entity';
+import { VpsType } from '@domain/entities/vps.entity';
 import { RedisService } from '@infrastructure/redis/redis.service';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { VpsRepository } from '@infrastructure/repositories/vps-repository/vps-repository';
 import { Injectable } from '@nestjs/common';
+
+export enum KeyExecuteComment {
+  ExecuteCommentPost = 'share-link:execute-comment',
+  ExecuteCommentLivestream = 'share-link:execute-comment-livestream',
+}
 
 @Injectable()
 export class ShareLinkExecuteCommentUseCase {
@@ -12,23 +17,22 @@ export class ShareLinkExecuteCommentUseCase {
     private readonly redisService: RedisService,
   ) {}
 
-  async executeFacebook() {
+  async executeFacebook(
+    vpsType: VpsType,
+    linkType: 'post' | 'livestream',
+    key: KeyExecuteComment,
+  ) {
     const linkVps = {};
-    const vpsLive = await this.vpsRepository.getVpsLive();
+    const vpsLive = await this.vpsRepository.getVpsLive(vpsType);
 
-    const postsStarted = await this.linkRepository.getPostStarted(
-      EPlatform.FACEBOOK,
-    );
+    const postsStarted = await this.linkRepository.getPostStarted(linkType);
     console.log(postsStarted.length);
     if (!postsStarted?.length) {
       for (const vps of vpsLive) {
         linkVps[vps.port] = [];
       }
 
-      return await this.redisService.setJson(
-        'share-link:execute-comment',
-        linkVps,
-      );
+      return await this.redisService.setJson(key, linkVps);
     }
 
     const chunkSize = Math.ceil(postsStarted.length / vpsLive.length);
@@ -41,27 +45,6 @@ export class ShareLinkExecuteCommentUseCase {
       stt = stt + 1;
     }
 
-    return await this.redisService.setJson(
-      'share-link:execute-comment',
-      linkVps,
-    );
-  }
-
-  async executeTiktok() {
-    const postsStarted = await this.linkRepository.getPostStarted(
-      EPlatform.TIKTOK,
-    );
-    console.log(postsStarted.length);
-    if (!postsStarted?.length) {
-      return await this.redisService.setJson(
-        'share-link-tiktok:execute-comment',
-        [],
-      );
-    }
-
-    return await this.redisService.setJson(
-      'share-link-tiktok:execute-comment',
-      postsStarted,
-    );
+    return await this.redisService.setJson(key, linkVps);
   }
 }

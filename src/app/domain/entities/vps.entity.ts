@@ -5,6 +5,11 @@ export enum VpsStatus {
   Die = 'die',
 }
 
+export enum VpsType {
+  Post = 'post',
+  Livestream = 'livestream',
+}
+
 @Entity('vps')
 export class VpsEntity {
   @PrimaryGeneratedColumn()
@@ -21,4 +26,7 @@ export class VpsEntity {
 
   @Column({ default: VpsStatus.Live })
   status: VpsStatus;
+
+  @Column({ default: VpsType.Post })
+  type: VpsType;
 }

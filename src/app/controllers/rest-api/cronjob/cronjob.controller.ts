@@ -8,7 +8,10 @@ import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-pro
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
 import { GetUuidUserUseCase } from '@application/get-uuid-user/get-uuid-user-usecase';
 import { HealthCheckVpsUsecase } from '@application/health-check-vps/health-check-vps-usecase';
-import { ShareLinkExecuteCommentUseCase } from '@application/share-link-execute-comment/share-link-execute-comment.usecase';
+import {
+  KeyExecuteComment,
+  ShareLinkExecuteCommentUseCase,
+} from '@application/share-link-execute-comment/share-link-execute-comment.usecase';
 import { SyncNewPostGroupUseCase } from '@application/sync-new-post-group/sync-new-post-group.usecase';
 import { SyncOldCmtUseCase } from '@application/sync-old-cmt/sync-old-cmt-usecase';
 import { SyncPostFromPageUseCase } from '@application/sync-post-from-page/sync-post-from-page-usecase';
@@ -16,6 +19,7 @@ import { SyncPostFromPageUseCaseV1 } from '@application/sync-post-from-page/sync
 import { UpdateDelayPostAfterDayUseCase } from '@application/update-delay-post-affter-day/update-delay-post-affter-day-usecase';
 import { UpdatePostIdV1UseCase } from '@application/update-post-id-v1/update-post-id-v1-usecase';
 import { UpdateUserActiveUseCase } from '@application/update-user-active/update-user-active-usecase';
+import { VpsType } from '@domain/entities/vps.entity';
 import { Controller, Get } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
@@ -44,8 +48,16 @@ export class CronjobControler {
 
   @Cron(CronExpression.EVERY_10_SECONDS)
   async shareLinkExecuteComment() {
-    await this.shareLinkExecuteCommentUseCase.executeFacebook();
-    // await this.shareLinkExecuteCommentUseCase.executeTiktok();
+    await this.shareLinkExecuteCommentUseCase.executeFacebook(
+      VpsType.Post,
+      'post',
+      KeyExecuteComment.ExecuteCommentPost,
+    );
+    await this.shareLinkExecuteCommentUseCase.executeFacebook(
+      VpsType.Livestream,
+      'livestream',
+      KeyExecuteComment.ExecuteCommentLivestream,
+    );
   }
 
   @Cron(CronExpression.EVERY_5_SECONDS)
