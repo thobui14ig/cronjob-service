@@ -143,25 +143,25 @@ export class AutoGetProfileUrlUseCase {
       postId = extractFacebookId(url);
     } else {
       console.log('Không phải là dạng link permalink.php?story_fbid');
-      const postId = await this.getIdLinkByIMTA(url);
-      if (postId == 'PRIVATE') {
-        return {
-          type: LinkType.PRIVATE,
-          name: '',
-          postId: null,
-          content: '',
-          pageId: '',
-        };
-      }
-      if (postId) {
-        return {
-          type: LinkType.PUBLIC,
-          name: '',
-          postId: postId,
-          content: '',
-          pageId: '',
-        };
-      }
+      postId = await this.getIdLinkByIMTA(url);
+      // if (postId == 'PRIVATE') {
+      //   return {
+      //     type: LinkType.PRIVATE,
+      //     name: '',
+      //     postId: null,
+      //     content: '',
+      //     pageId: '',
+      //   };
+      // }
+      // if (postId) {
+      //   return {
+      //     type: LinkType.PUBLIC,
+      //     name: '',
+      //     postId: postId,
+      //     content: '',
+      //     pageId: '',
+      //   };
+      // }
     }
     console.log('getIdLinkByIMTA', postId);
     if (!postId) {
