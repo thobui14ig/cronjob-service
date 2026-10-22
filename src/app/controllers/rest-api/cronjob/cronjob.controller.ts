@@ -1,7 +1,6 @@
 import { AutoDeleteUseCase } from '@application/auto-delete/auto-delete-usecase';
 import { AutoGenTokenUseCase } from '@application/auto-gen-token/auto-gen-token-usecase';
 import { AutoGetProfileUrlUseCase } from '@application/auto-get-profile-url/auto-get-profile-url-usecase';
-import { AutoGetResourcePhoneNumberUseCase } from '@application/auto-get-resource-phone-number/auto-get-resource-phone-number-usecase';
 import { AutoLoadResourceUseCase } from '@application/auto-load-resource/auto-load-resource-usecase';
 import { CheckAccountExpiredUseCase } from '@application/check-account-expired/check-account-expired-usecase';
 import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-proxy-block-usecase';
@@ -12,7 +11,6 @@ import {
   KeyExecuteComment,
   ShareLinkExecuteCommentUseCase,
 } from '@application/share-link-execute-comment/share-link-execute-comment.usecase';
-import { SyncNewPostGroupUseCase } from '@application/sync-new-post-group/sync-new-post-group.usecase';
 import { SyncOldCmtUseCase } from '@application/sync-old-cmt/sync-old-cmt-usecase';
 import { SyncPostFromPageUseCase } from '@application/sync-post-from-page/sync-post-from-page-usecase';
 import { SyncPostFromPageUseCaseV1 } from '@application/sync-post-from-page/sync-post-from-page-usecase-v1';
@@ -32,7 +30,6 @@ export class CronjobControler {
     private readonly getUuidUserUseCase: GetUuidUserUseCase,
     private readonly updatePostIdV1UseCase: UpdatePostIdV1UseCase,
     private readonly autoLoadResourceUseCase: AutoLoadResourceUseCase,
-    private readonly syncNewPostGroupUseCase: SyncNewPostGroupUseCase,
     private readonly updateDelayPostAfterDayUseCase: UpdateDelayPostAfterDayUseCase,
     private readonly syncPostFromPageUseCase: SyncPostFromPageUseCase,
     private readonly syncPostFromPageUseCaseV1: SyncPostFromPageUseCaseV1,
@@ -42,7 +39,6 @@ export class CronjobControler {
     private readonly checkAccountExpiredUseCase: CheckAccountExpiredUseCase,
     private readonly syncOldCmtUseCase: SyncOldCmtUseCase,
     private readonly healthCheckVpsUseCase: HealthCheckVpsUsecase,
-    private readonly autoGetResourcePhoneNumberUseCase: AutoGetResourcePhoneNumberUseCase,
     private readonly autoDeleteUseCase: AutoDeleteUseCase,
   ) {}
 
@@ -88,11 +84,6 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_10_SECONDS)
   autoLoadResource() {
     return this.autoLoadResourceUseCase.execute();
-  }
-
-  @Cron(CronExpression.EVERY_10_SECONDS)
-  syncNewPostGroup() {
-    return this.syncNewPostGroupUseCase.execute();
   }
 
   @Cron(CronExpression.EVERY_10_SECONDS)
