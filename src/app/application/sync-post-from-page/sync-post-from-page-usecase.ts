@@ -134,7 +134,7 @@ export class SyncPostFromPageUseCase {
         // const dataJson = JSON.parse(lines[0]);
         // await writeFile('a.json', JSON.stringify(result, null, 2), 'utf8');
         const liveId = this.extractAssociatedVideoId(result);
-        // console.log('page', pageUsername, 'userId', userId, 'liveId', liveId);
+        console.log('page', pageUsername, 'userId', userId, 'liveId', liveId);
 
         if (liveId) {
           const link = {
