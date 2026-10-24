@@ -52,6 +52,11 @@ export class CronjobControler {
       'livestream',
       KeyExecuteComment.ExecuteCommentLivestream,
     );
+    await this.shareLinkExecuteCommentUseCase.executeFacebook(
+      VpsType.User,
+      'user',
+      KeyExecuteComment.ExecuteCommentUser,
+    );
   }
 
   @Cron(CronExpression.EVERY_5_SECONDS)

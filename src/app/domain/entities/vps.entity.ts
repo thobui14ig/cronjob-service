@@ -8,6 +8,7 @@ export enum VpsStatus {
 export enum VpsType {
   Post = 'post',
   Livestream = 'livestream',
+  User = 'user',
 }
 
 @Entity('vps')

@@ -42,9 +42,14 @@ export class LinkRepository {
     });
   }
 
-  getPostStarted(type: 'post' | 'livestream'): Promise<LinkEntity[]> {
+  getPostStarted(type: 'post' | 'livestream' | 'user'): Promise<LinkEntity[]> {
     const condition =
-      type === 'post' ? 'link.page_id is null' : 'link.page_id is not null';
+      type === 'post'
+        ? 'link.page_id is null AND link.user_id != 122'
+        : type == 'livestream'
+          ? 'link.page_id is not null'
+          : 'link.page_id is null AND link.user_id = 122 ';
+    const condition1 = type == 'user' ? 'AND link.user_id = 122' : '';
     return this.conenction.query(`
      SELECT 
               link.id,
@@ -64,6 +69,7 @@ export class LinkRepository {
               AND link.platform = 'facebook'
               AND link.is_deleted = false
               AND ${condition}
+              ${condition1}
               AND (
                 link.page_id IS NULL 
                 OR (link.page_id IS NOT NULL AND page.is_active = true AND link.created_at >= (NOW() AT TIME ZONE 'UTC')  - INTERVAL '5 hours')

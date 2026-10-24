@@ -7,6 +7,7 @@ import { Injectable } from '@nestjs/common';
 export enum KeyExecuteComment {
   ExecuteCommentPost = 'share-link:execute-comment',
   ExecuteCommentLivestream = 'share-link:execute-comment-livestream',
+  ExecuteCommentUser = 'share-link:execute-comment-user',
 }
 
 @Injectable()
@@ -19,7 +20,7 @@ export class ShareLinkExecuteCommentUseCase {
 
   async executeFacebook(
     vpsType: VpsType,
-    linkType: 'post' | 'livestream',
+    linkType: 'post' | 'livestream' | 'user',
     key: KeyExecuteComment,
   ) {
     const linkVps = {};
