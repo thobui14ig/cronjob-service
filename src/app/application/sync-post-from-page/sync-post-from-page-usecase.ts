@@ -29,7 +29,7 @@ export class SyncPostFromPageUseCase {
     const users = await this.connection.query(`
         select u.id, u.plan_id as "planId", count(l.id) as "totalLink", u.total_link as "maxLink" from users u
         left join links l  on u.id = l.user_id
-        where u.is_active = true and (u."level" = 0 or u."level" = 3) and (u.plan_id is not null or  u.plan_id != 0)
+        where u.is_active = true and (u."level" = 0 or u."level" = 3) and u.plan_id is not null and  u.plan_id != 0
         group by u.id
     `);
 
@@ -86,21 +86,23 @@ export class SyncPostFromPageUseCase {
   async crawl(pageUsername: string, pageId: string, userId: number) {
     const key = `${pageId}:${userId}`;
     while (this.pageIdsRunning.includes(key)) {
-      // const controller = new AbortController();
-
-      const proxy = await this.proxyRepository.getRandomProxy(
-        ProxyType.GET_CMT,
-        LoadResource.PROXY_CMT,
-      );
+      let timer: NodeJS.Timeout;
       try {
+        const proxy = await this.proxyRepository.getRandomProxy(
+          ProxyType.GET_CMT,
+          LoadResource.PROXY_CMT,
+        );
         const httpsAgent = getHttpAgent(proxy);
         const isAllDigits = /^\d+$/.test(pageUsername);
         const url = isAllDigits
           ? `https://www.facebook.com/profile.php?id=${pageUsername}#`
           : `https://www.facebook.com/${pageUsername}`;
 
+        const controller = new AbortController();
+        timer = setTimeout(() => controller.abort(), 30_000);
         const res = await fetch(url, {
           agent: httpsAgent,
+          signal: controller.signal,
           headers: {
             accept:
               'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
@@ -147,10 +149,10 @@ export class SyncPostFromPageUseCase {
           await this.insertLinks([link], userId, pageId);
         }
       } catch (error) {
-        // console.log('error', proxy);
-        // this.logger.error(JSON.stringify(error));
       } finally {
-        // clearTimeout(timer);
+        if (timer) {
+          clearTimeout(timer);
+        }
         const seconds = getRandomDelay(30, 40);
         await delay(seconds * 1000);
       }
@@ -226,7 +228,7 @@ export class SyncPostFromPageUseCase {
 
       await this.updateLastRunTimePage(pageId, now);
       return await this.linkRepository.save(links);
-    } catch (_) {}
+    } catch (error) {}
   }
 
   updateLastRunTimePage(pageId: string, lastUpdateTime: string) {
