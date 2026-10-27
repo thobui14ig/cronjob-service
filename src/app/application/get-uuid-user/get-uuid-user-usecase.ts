@@ -17,7 +17,6 @@ export class GetUuidUserUseCase {
     this.isRunning = true;
 
     const comments = await this.commentRepository.getCommentCrawlUuid();
-    console.log(2222, comments.length);
     if (!comments.length) {
       this.isRunning = false;
       return;

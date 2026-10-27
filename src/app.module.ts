@@ -15,6 +15,7 @@ import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { RestApiModule } from './app/controllers/rest-api/rest-api.module';
 import { BullModule } from '@nestjs/bull';
 import { ClickHouseModule } from '@infrastructure/database/clickhouse/clickhouse.module';
+import { AppController } from './app.controller';
 
 @Module({
   imports: [
@@ -58,7 +59,7 @@ import { ClickHouseModule } from '@infrastructure/database/clickhouse/clickhouse
     CommentQueueModule,
     ClickHouseModule,
   ],
-  controllers: [],
+  controllers: [AppController],
   providers: [],
 })
 export class AppModule {}
