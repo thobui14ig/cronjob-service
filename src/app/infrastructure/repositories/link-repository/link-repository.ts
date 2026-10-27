@@ -138,6 +138,19 @@ export class LinkRepository {
     return this.repo.save(link);
   }
 
+  updateProfile(
+    id: number,
+    userId: number,
+    profile: Partial<
+      Pick<
+        LinkEntity,
+        'linkName' | 'type' | 'process' | 'postId' | 'content' | 'postIdV1'
+      >
+    >,
+  ) {
+    return this.repo.update({ id, userId }, profile);
+  }
+
   getByPostId(postId: string, userId: number) {
     return this.repo.findOne({
       where: {

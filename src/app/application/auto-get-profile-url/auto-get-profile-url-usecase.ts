@@ -96,7 +96,21 @@ export class AutoGetProfileUrlUseCase {
       }
 
       this.updateLinkEntity(link, profile);
-      await this.linkRepository.save(link);
+      const result = await this.linkRepository.updateProfile(
+        link.id,
+        link.userId,
+        {
+          linkName: link.linkName,
+          type: link.type,
+          process: link.process,
+          postId: link.postId,
+          content: link.content,
+          postIdV1: link.postIdV1,
+        },
+      );
+      if (!result.affected) {
+        this.logger.warn(`Skip profile update for deleted link ${link.id}`);
+      }
     } catch (error) {
       console.error(
         `[AutoGetProfileUrlUseCase] handleLink error (linkId=${link.id})`,
@@ -463,15 +477,31 @@ export class AutoGetProfileUrlUseCase {
   }
 
   private async markUndefined(link: any): Promise<void> {
-    link.type = LinkType.UNDEFINED;
-    link.process = false;
-    await this.linkRepository.save(link);
+    const result = await this.linkRepository.updateProfile(
+      link.id,
+      link.userId,
+      {
+        type: LinkType.UNDEFINED,
+        process: false,
+      },
+    );
+    if (!result.affected) {
+      this.logger.warn(`Skip profile update for deleted link ${link.id}`);
+    }
   }
 
   private async markDie(link: any): Promise<void> {
-    link.type = LinkType.DIE;
-    link.process = false;
-    await this.linkRepository.save(link);
+    const result = await this.linkRepository.updateProfile(
+      link.id,
+      link.userId,
+      {
+        type: LinkType.DIE,
+        process: false,
+      },
+    );
+    if (!result.affected) {
+      this.logger.warn(`Skip profile update for deleted link ${link.id}`);
+    }
   }
 
   private sleep(ms: number): Promise<void> {
