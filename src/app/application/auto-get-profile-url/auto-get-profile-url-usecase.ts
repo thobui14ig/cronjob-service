@@ -95,7 +95,7 @@ export class AutoGetProfileUrlUseCase {
         }
       }
 
-      this.updateLinkEntity(link, profile);
+      await this.updateLinkEntity(link, profile);
       const result = await this.linkRepository.updateProfile(
         link.id,
         link.userId,
@@ -447,7 +447,7 @@ export class AutoGetProfileUrlUseCase {
     return Boolean(response?.hasData);
   }
 
-  private updateLinkEntity(link: any, profile: any): void {
+  private async updateLinkEntity(link: any, profile: any) {
     if (!link.linkName) {
       link.linkName = profile.name;
     }
@@ -462,7 +462,9 @@ export class AutoGetProfileUrlUseCase {
     // }
 
     if (profile.type === LinkType.PUBLIC && profile.postId) {
-      link.postIdV1 = this.facebookService.getPostIdPublicV1(link.linkUrl);
+      link.postIdV1 = await this.facebookService.getPostIdPublicV1(
+        link.linkUrl,
+      );
     }
     // if (profile.type === LinkType.PRIVATE && profile.postId) {
     //   link.postIdV1 = this.facebookService.getPostIdPrivateV1(link.linkUrl);
