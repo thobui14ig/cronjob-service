@@ -9,10 +9,6 @@ import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { FacebookService } from '@infrastructure/services/facebook-service';
 import { Injectable, Logger } from '@nestjs/common';
 import fetch from 'node-fetch';
-
-const MAX_RETRY_GET_INFO = 5;
-const RETRY_DELAY_MS = 300;
-
 @Injectable()
 export class AutoGetProfileUrlUseCase {
   private readonly logger = new Logger(AutoGetProfileUrlUseCase.name);
@@ -423,22 +419,6 @@ export class AutoGetProfileUrlUseCase {
       console.error('getIdByAlolike error:', error);
       return null;
     }
-  }
-
-  private async retryGetLinkInfo(postId: string) {
-    let info: any = null;
-
-    for (let attempt = 1; attempt <= MAX_RETRY_GET_INFO; attempt++) {
-      info = await this.getInfoUseCase.getInfoLink(postId);
-
-      if (info?.linkType !== 'Die') {
-        return info;
-      }
-
-      await this.sleep(RETRY_DELAY_MS);
-    }
-
-    return info;
   }
 
   private async hasPublicComment(postId: string): Promise<boolean> {

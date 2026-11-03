@@ -13,7 +13,6 @@ import { SyncNewPostGroupUseCaseModule } from '@application/sync-new-post-group/
 import { SyncOldCmtUseCaseModule } from '@application/sync-old-cmt/sync-old-cmt-usecase.module';
 import { SyncPostFromPageUseCaseModule } from '@application/sync-post-from-page/sync-post-from-page-usecase.module';
 import { UpdateDelayPostAfterDayUseCaseModule } from '@application/update-delay-post-affter-day/update-delay-post-affter-day-usecase.module';
-import { UpdateInfoLinkUseCaseModule } from '@application/update-info-link/update-info-link-usecase.module';
 import { UpdatePostIdV1UseCaseModule } from '@application/update-post-id-v1/update-post-id-v1-usecase.module';
 import { UpdateUserActiveUseCaseModule } from '@application/update-user-active/update-user-active-usecase.module';
 import { Module } from '@nestjs/common';
@@ -30,7 +29,6 @@ import { AutoDeleteUseCaseModule } from '@application/auto-delete/auto-delete-us
     UpdatePostIdV1UseCaseModule,
     AutoLoadResourceUseCaseModule,
     SyncNewPostGroupUseCaseModule,
-    UpdateInfoLinkUseCaseModule,
     UpdateDelayPostAfterDayUseCaseModule,
     SyncPostFromPageUseCaseModule,
     GetTotalCountUseCaseModule,
