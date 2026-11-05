@@ -8,7 +8,7 @@ import {
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { LinkEntity } from '@domain/entities/links.entity';
 import { ProxyEntity, ProxyType } from '@domain/entities/proxy.entity';
-import { KEY_HANDLE_QUEUE, KEY_QUEUE } from '@infrastructure/queue/queue.i';
+import { KEY_QUEUE } from '@infrastructure/queue/queue.i';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { InjectQueue } from '@nestjs/bull';
@@ -17,6 +17,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Queue } from 'bull';
 import fetch from 'node-fetch';
 import { DataSource, Repository } from 'typeorm';
+import { KEY_HANDLE_QUEUE } from '@infrastructure/queue/queue.i';
 
 @Injectable()
 export class SyncOldCmtUseCase {
@@ -236,170 +237,111 @@ export class SyncOldCmtUseCase {
     httpsAgent,
     cursor: string | null = null,
   ) {
-    let res = null;
-    if (!cursor) {
-      const formData = new URLSearchParams({
-        av: '0',
-        __aaid: '0',
-        __user: '0',
-        __a: '1',
-        __req: 'x',
-        __hs: '20537.HYP:comet_loggedout_pkg.2.1...0',
-        dpr: '2',
-        __ccg: 'EXCELLENT',
-        __rev: '1035929135',
-        __s: 'qhmhi6:k3msa5:c9zcnq',
-        __hsi: '7621234488287236020',
-        __dyn:
-          '7xeUmwlEnwn8yEqxemh0no6u5U4e1Nxt3odEc88EW0CEboG0x820xi3y4o11U1lVE4W0qafwwwto2awgo9oO0-E4a3a4oaEd82lwv89k2C1FwIwNwoE2swlo5qfK0zEkxe2GewbS2SU5G3y1lUlwhE2FBwxw4BwWwLyES1TwmEcU2ZwhEkxe3u362-2B0bK1hxG1FwgWx21JwBwIwGBG2O7E4-8wLwlE2Two8',
-        __csr:
-          'gMBJ5k9qNaaj42V9Ug69EajjjNA-yKqRlBCYJGBnysgWKSQybaWvGKVdDGqBydUCiqqJbjAvjKgwLghVFoWOpAh4DCa9Dzo-9CxC8Bg99p8Sfy7K48yfLCBDVUPCxC-489oKEx1m5-VKKlacDHwwCCyUsxWaBG788U8p46E0Oq9EwfE3nw7MgOaBg2uDypE2ox60jO9wm817Q2u02kW09lJ00w6g1xE0K609uxi0gW0yU0HW09Rwww5XCVo1lo0kwg8Uty4t01-G1Qw0eGC09_w4FxNw3Bo2iw4fwko0ye0lEE3Zg1ho0Dd04Wg5Si1_yJwAwNw18C0ZEy0pV0be0j-U3hwto1ho0G-mbw8y1HwnU0K2UyEKkM15o0Nqaw76w1421bgfUdoBU08b96t0rU0gBwbe09ko2ma05TE1RE38w4rwKwGwaW0bLw2fUHxVy80Da06Ep20bh4wIw6Gwfm08Iw6PwbGm',
-        __hsdp:
-          'gcj8jp0hU9vsYdn204YeNksa9i4gUc68Ggyyhktd5AxSgIW2MHgsix9mewN41h4ExpOUOiwjGYwB34i5UC9jxq4N1O2m0MWgdu0Q828wdO0BC1gg621CyU1pEfP0QwjU5a2S1RzU1zWwqohwo87u4E2_U1L80gIwgU3qwPw5Iwa63O0D8fUswEwro2Gw5Vw7iw4Gw',
-        __hblp:
-          '0dG0UEcQdK4EdEgixmu1vwMxii7oqwYx29g4-0-K0Q828wOw9WuGw9i22310o8dUbEK0mqE4aq6UgzE42m1cwAy8uwhogzUfE1kawqohwdy4E31w6Yw4cw40wxwq82Fway10wgU2xyEbocU2Yw9K4U3uw9O5UG4EC15wro2Gwcy2G0xo6e0CE52q9wsoy3i1hw-U5C',
-        __sjsp:
-          'gcj8jp0wwy2vTpgRub81f3h1ksa9i4p0Kc9cOK8EBjNaq8kgi7p2PEb0GgllzEch0kha8eAxS10g9EB0',
-        __comet_req: '15',
-        lsd: 'AdQEHlYvRukoP04CmkJWDDgQENI',
-        jazoest: '22283',
-        __spin_r: '1035929135',
-        __spin_b: 'trunk',
-        __spin_t: '1774456931',
-        __crn: 'comet.fbweb.CometVideoHomeLOEVideoPermalinkRoute',
-        fb_api_caller_class: 'RelayModern',
-        fb_api_req_friendly_name: 'CommentListComponentsRootQuery',
-        server_timestamps: 'true',
-        variables: JSON.stringify({
-          commentsIntentToken:
-            'RANKED_UNFILTERED_CHRONOLOGICAL_REPLIES_INTENT_V1',
-          feedLocation: 'TAHOE',
-          feedbackSource: 41,
-          focusCommentID: null,
-          scale: 2,
-          useDefaultActor: false,
-          id: encodedPostId,
-          __relay_internal__pv__CometUFICommentAutoTranslationTyperelayprovider:
-            'ORIGINAL',
-          __relay_internal__pv__CometUFICommentAvatarStickerAnimatedImagerelayprovider:
-            false,
-          __relay_internal__pv__CometUFICommentActionLinksRewriteEnabledrelayprovider:
-            false,
-          __relay_internal__pv__IsWorkUserrelayprovider: false,
-        }),
-        doc_id: '26157119873979655',
-      });
+    const isPagination = !!cursor;
+    const formData = new URLSearchParams({
+      av: '0',
+      __aaid: '0',
+      __user: '0',
+      __a: '1',
+      __req: isPagination ? 'r' : 'j',
+      __hs: '20762.HYP:comet_loggedout_pkg.2.1...0',
+      dpr: '2',
+      __ccg: 'GOOD',
+      __rev: '1053212622',
+      __s: isPagination ? 'clqu3j:122k71:ix323j' : 'xn0cz0:122k71:ix323j',
+      __hsi: '7704586599697456381',
+      __dyn:
+        '7xe6E5q5U5O8G6EjBAg5S1Dxu13wsongS3q2ibwNw9G2Saw8i2S1DwUx609vCwjE1EEc87m0yE462mcwfG12wOx62G3i1ywOwv89k2C1FwnE6a0AEC1lwlE-U2exi4UaEW0Lobrwh8lwUwlu5o4q0Gpo8o1o8bUGdwtU5G3e0Lo4q58jwTwKG2-2B0bK1hxG1FwgWzU6PhA6bwIxu5QA2K7E5y2-1mwto464o1oE0wy6EdoGE2vQ9BG',
+      __csr:
+        'g_t2aTOlfekL5MBn3tcviQgx6D2cjihaO8AXQlJlGRhqn-CzGZkkLW_AGuriVqRlXF4jyQoMR4FpAQjhAy5mynmVkqehbBzpprzEWUKGzEmCBK9AwEBh8OuE-UhjAVEy9x2VF8-WyUNq-4FEsGuQfxKu4qz8CJ5GiFu5E9FEa8R2bK8iwwF0ea0Lo6W5k1cxyimt0h81l8a8nwyo7m1_geUy582nxSmiA0Uo5G1eK0y85i0c5AxRw9-0D80AW0dLw1jW0H80ER04lw3ZS2a0z83Yg7N0b17hQ06LU0gjw850Ew2hS0gq3K0C8N09h7g9F61uw4iw4OwdW0V1-2y04B83qyE0kMg030vw0mt40lK0bew6tw4Ra0qK0byz8S0sm05kUvwaIw1sER12980lC0Fo1C8Kbw6vw_wu80NC1gwIe0GS0Li05tU3cwe24h2xR04nyU1cE5K0k20bLw3to511C360G40YU0f3j01bG0SkaIw0rkxK0_E0oFwzwbam04240u60qN0vV81N40me01aOw25p2wywmk2614xG5p83Ow5Bo',
+      __hsdp:
+        'gebE7t12L12wsh422wN12FF4y48N4F4bwAa2Ozd2EC8uEc9ayUa44qaUlyBhgi2m2Bjw5WwLwxF7g7e0g22e3S9w8wFS3XwA7w8h3E984S0G1obEra2y0olw6ow9i0lS3-3K0rG1gw3NEC0my0Orw1by1rwl85q6o5W0G8hwbi3e1dDw4rxG1kw55wMwfC0vG1gw7RwEw4Ew',
+      __hblp:
+        '0dG3pyo2jDwygCu1lxu3m1ixO5UcUN0i818o4a0QE39wSwzxC2e9wvElwCxK2i0EE984S0Gob8G6UlwQxq2ady84C0P8ow61w9i1qwtEbE5O1XwfK13wuE520Bo1pU3awai1owcy1QwQwcS1_g1p82lw8i2N0oUtxi0OE9U5K6U1MU7yi2e9y8y2G3m5VU2UzU5ai5o1CE660O81-E5278C14gqAx50mE4q1awq8a815UNVVo',
+      __sjsp: 'gebE9jNdJ0xHMgE6pGKxa1GwNElC6aqh9BhjIx430Eb98iw8y780Cl02tA',
+      __comet_req: '15',
+      lsd: 'AdQkJCLwokrvRXHCMxWgRpRUxaM',
+      jazoest: '22490',
+      __spin_r: '1053212622',
+      __spin_b: 'trunk',
+      __spin_t: '1793863857',
+      __crn: 'comet.fbweb.CometSinglePostDialogRoute',
+      fb_api_caller_class: 'RelayModern',
+      fb_api_req_friendly_name: isPagination
+        ? 'CommentsListComponentsPaginationQuery'
+        : 'CommentListComponentsRootQuery',
+      server_timestamps: 'true',
+      variables: JSON.stringify(
+        isPagination
+          ? {
+              commentsAfterCount: -1,
+              commentsAfterCursor: cursor,
+              commentsBeforeCount: null,
+              commentsBeforeCursor: null,
+              commentsIntentToken:
+                'RANKED_UNFILTERED_CHRONOLOGICAL_REPLIES_INTENT_V1',
+              feedLocation: 'POST_PERMALINK_DIALOG',
+              focusCommentID: null,
+              scale: 2,
+              targetDialect: null,
+              useDefaultActor: false,
+              id: encodedPostId,
+              __relay_internal__pv__CometUFICommentAutoTranslationTyperelayprovider:
+                'AUTO_TRANSLATE',
+              __relay_internal__pv__IsWorkUserrelayprovider: false,
+              __relay_internal__pv__CometUFICommentAvatarStickerAnimatedImagerelayprovider:
+                false,
+              __relay_internal__pv__CometUFICommentActionLinksRewriteEnabledrelayprovider:
+                false,
+            }
+          : {
+              commentsIntentToken:
+                'RANKED_UNFILTERED_CHRONOLOGICAL_REPLIES_INTENT_V1',
+              feedLocation: 'POST_PERMALINK_DIALOG',
+              feedbackSource: 2,
+              focusCommentID: null,
+              scale: 2,
+              useDefaultActor: false,
+              id: encodedPostId,
+              __relay_internal__pv__CometUFICommentAutoTranslationTyperelayprovider:
+                'AUTO_TRANSLATE',
+              __relay_internal__pv__IsWorkUserrelayprovider: false,
+              __relay_internal__pv__CometUFICommentAvatarStickerAnimatedImagerelayprovider:
+                false,
+              __relay_internal__pv__CometUFICommentActionLinksRewriteEnabledrelayprovider:
+                false,
+            },
+      ),
+      doc_id: isPagination ? '29013552121638010' : '28607664095599849',
+    });
 
-      res = await fetch(url, {
-        agent: httpsAgent,
-        headers: {
-          accept: '*/*',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded',
-          priority: 'u=1, i',
-          'sec-ch-prefers-color-scheme': 'light',
-          'sec-ch-ua':
-            '"Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"',
-          'sec-ch-ua-full-version-list':
-            '"Chromium";v="146.0.7680.153", "Not-A.Brand";v="24.0.0.0", "Google Chrome";v="146.0.7680.153"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-model': '""',
-          'sec-ch-ua-platform': '"macOS"',
-          'sec-ch-ua-platform-version': '"26.0.1"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'x-asbd-id': '359341',
-          'x-fb-friendly-name': 'CommentListComponentsRootQuery',
-          'x-fb-lsd': 'AdQEHlYvRukoP04CmkJWDDgQENI',
-        },
-        body: formData,
-        method: 'POST',
-      });
-    } else {
-      const formData = new URLSearchParams({
-        av: '0',
-        __aaid: '0',
-        __user: '0',
-        __a: '1',
-        __req: 'p',
-        __hs: '20537.HYP:comet_loggedout_pkg.2.1...0',
-        dpr: '2',
-        __ccg: 'EXCELLENT',
-        __rev: '1035929135',
-        __s: '7gxifu:k3msa5:pkkfe7',
-        __hsi: '7621237978716060198',
-        __dyn:
-          '7xeUmwlEnwn8yEqxemh0no6u5U4e1Nxt3odEc88EW0CEboG0x820xi3y4o11U1lVE4W0qafwwwto2awgo9oO0-E4a3a4oaEd82lwv89k2C1FwIwNwoE2swlo5qfK0zEkxe2GewbS2SU5G3y1lUlwhE2FBwxw4BwWwLyES1TwmEcU2ZwhEkxe3u362-2B0bK1hxG1FwgWx21JwBwIwGBG2O7E4-8wLwlE2Two8',
-        __csr:
-          'gMBJ5k9qNaaj42V9Ug69EajjjNA-yKqRlBCYJGBnVYgWKyd8Bi-DWHKjpWCFozu9ACCHiQV7QXA8VZ17CBzH9Ch4iuoECudzVGCxC8Bg99p8SfVDKbAy8--rKvDzeq6rUgBx-bG8gK9xvKrHBiz9WU89FEK78pAABBG78gxa26h1G08GwfK9Exoe82jwgU1Y4cgCl09Wu9Cw9y4o1f8C1ow4vg9U08J8y0A85TU1YXg081A0oq0kt06ow2nEkw4eF08u0HU0wW08NwgU881uxJw5lw4Vw3VA2e7ox7g0vGwt81nE3Jw0e5O09_w4FxNw3Bo2iw4fwko0ye0lEE3Zg1ho0Dd04Wg5Si1_yJwAwNw18C0ZEy0x816kU2Lw4_K0Qo7m0km0aLByU28wqU5-0bwK8GbBc0hm088w4dyE2jw4Ow1421bgfUrxC9u04x80WuhDg6-7U3rw3ao2Pw2l60Byw1q5oeo1RE2awZw4om2W2G0HE0K-08_yK7C8w2sE0qxA81Rgfki2O0qG0Zo2Lw5Yw6zgW0KFo',
-        __hsdp:
-          'gcj8jp0hU9vsYdn204YeNksa9i4gUc68Ggyyhktd5AxSgIW2MHgqQEilzEchgiha8msKcAE4WL89gN4xu9ykUmxcgswBwceA3nwd20y83sw9pwk41wwpEK0mq3YMd84-1iwJwpo-fw6fG1Fx61wwtUiwb_wZw5-w12O13wbq2e3e0mO0Eof82sw_xO2y1JwaG0QE2CwqE1pU1aE4q',
-        __hblp:
-          '0dG0zC1hwPgSUiwSx1a5pU-1fwMxii7oqwYypEB0jU3WU3gw8y3a0DFWG1owXwwwMg623u2Wbw5CG12CxKu8zE42m1cwAy8jyE4l3U-3W0l2E6C4o3oz4i0Mofo1vE3kx62m0PocE8o6y0Go8o26wg84e0EoG9wzwPwbO0CUjwdW3y1zxuazWyo4m1JwaG15wVyEF3oC6oC220xo6eq0AU52qii9g6q8wQxK3mawPUaEK2a3Kaw',
-        __sjsp:
-          'gcj8jp0wwy2vTpgRub81f3h1ksa9i4p0Kc9cOK8EBjNaq8kgi7p2PEb0EQ5loW34k4Aiy3F8twg42q9g',
-        __comet_req: '15',
-        lsd: 'AdQEHlYvRukoP04CmkJWDDgQMSA',
-        jazoest: '22288',
-        __spin_r: '1035929135',
-        __spin_b: 'trunk',
-        __spin_t: '1774457744',
-        __crn: 'comet.fbweb.CometVideoHomeLOEVideoPermalinkRoute',
-        fb_api_caller_class: 'RelayModern',
-        fb_api_req_friendly_name: 'CommentsListComponentsPaginationQuery',
-        server_timestamps: 'true',
-        variables: JSON.stringify({
-          commentsAfterCount: -1,
-          commentsAfterCursor: cursor,
-          commentsBeforeCount: null,
-          commentsBeforeCursor: null,
-          commentsIntentToken:
-            'RANKED_UNFILTERED_CHRONOLOGICAL_REPLIES_INTENT_V1',
-          feedLocation: 'TAHOE',
-          focusCommentID: null,
-          scale: 2,
-          useDefaultActor: false,
-          id: encodedPostId,
-          __relay_internal__pv__CometUFICommentAutoTranslationTyperelayprovider:
-            'ORIGINAL',
-          __relay_internal__pv__CometUFICommentAvatarStickerAnimatedImagerelayprovider:
-            false,
-          __relay_internal__pv__CometUFICommentActionLinksRewriteEnabledrelayprovider:
-            false,
-          __relay_internal__pv__IsWorkUserrelayprovider: false,
-        }),
-        doc_id: '26453147327643148',
-      });
+    const headers = {
+      accept: '*/*',
+      'accept-language': 'en-US,en;q=0.9',
+      'content-type': 'application/x-www-form-urlencoded',
+      priority: 'u=1, i',
+      'x-asbd-id': '359341',
+      'x-fb-entry-nonce': '29VxCNU1',
+      'x-fb-friendly-name': isPagination
+        ? 'CommentsListComponentsPaginationQuery'
+        : 'CommentListComponentsRootQuery',
+      'x-fb-lsd': 'AdQkJCLwokrvRXHCMxWgRpRUxaM',
+      'x-fb-navigation-chain':
+        'CometSinglePostDialogRoot.react,comet.post.single_dialog,via_cold_start,1793863858826,491837,,,',
+      cookie:
+        'datr=sTDsalVXObfs6hf1qDWwCc9O; sb=sTDsat3Jhygeee9njckGdFia; wd=760x812',
+      Referer:
+        'https://www.facebook.com/permalink.php?story_fbid=pfbid021NBEpPTydRbJDjjtVZGXpT2TiYA86eJ6SjKLTe69cYRCFyuoJ3PNhGzzF8pQzH7Rl&id=61557146655869',
+    };
 
-      res = await fetch('https://www.facebook.com/api/graphql/', {
-        agent: httpsAgent,
-        method: 'POST',
-        headers: {
-          accept: '*/*',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded',
-          priority: 'u=1, i',
-          'sec-ch-prefers-color-scheme': 'light',
-          'sec-ch-ua':
-            '"Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"',
-          'sec-ch-ua-full-version-list':
-            '"Chromium";v="146.0.7680.153", "Not-A.Brand";v="24.0.0.0", "Google Chrome";v="146.0.7680.153"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-model': '""',
-          'sec-ch-ua-platform': '"macOS"',
-          'sec-ch-ua-platform-version': '"26.0.1"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'x-asbd-id': '359341',
-          'x-fb-friendly-name': 'CommentsListComponentsPaginationQuery',
-          'x-fb-lsd': 'AdQEHlYvRukoP04CmkJWDDgQMSA',
-        },
-        body: formData,
-        credentials: 'include',
-      });
-    }
+    const res = await fetch(url, {
+      agent: httpsAgent,
+      method: 'POST',
+      headers,
+      body: formData,
+      credentials: 'include',
+    });
+
     const result = await res.text();
 
     return result;
