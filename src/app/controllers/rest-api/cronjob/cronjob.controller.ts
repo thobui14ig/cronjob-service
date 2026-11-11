@@ -131,11 +131,6 @@ export class CronjobControler {
     return this.autoDeleteUseCase.execute();
   }
 
-  // @Cron(CronExpression.EVERY_10_SECONDS)
-  async extractPublicStoryTokens() {
-    return this.extractPublicStoryTokensUseCase.execute();
-  }
-
   @Get('restart')
   restart() {
     console.log('Restart service...');

@@ -1,6 +1,7 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import { ExtractPublicStoryTokensUseCase } from '@application/extract-public-story-tokens/extract-public-story-tokens-usecase';
 import { delay, getHttpAgent, getRandomDelay } from '@common/utils/helper';
+import { LinkStatus } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
@@ -213,7 +214,7 @@ export class SyncPostFromPageUseCase {
           content: item.content,
           // postId: item.postId,
           // type: LinkType.PUBLIC,
-          // status: LinkStatus.Started,
+          status: LinkStatus.Started,
           delayTime: 1,
           userId,
           isLinkGroup: false,

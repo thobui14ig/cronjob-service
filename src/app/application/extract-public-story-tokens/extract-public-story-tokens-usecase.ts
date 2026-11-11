@@ -94,7 +94,7 @@ export class ExtractPublicStoryTokensUseCase {
         });
 
         const html = await response.text();
-        const storyToken = this.getStoryTokenFromHtml(html);
+        const storyToken = await this.getStoryTokenFromHtml(html);
         console.log(`Extracted story_token from ${linkUrl}: ${storyToken}`);
         if (storyToken) {
           this.logger.log(JSON.stringify({ linkUrl, storyToken }));
@@ -127,14 +127,16 @@ export class ExtractPublicStoryTokensUseCase {
     }
   }
 
-  private getStoryTokenFromHtml(html: string): string | undefined {
+  private async getStoryTokenFromHtml(
+    html: string,
+  ): Promise<string | undefined> {
     const encodedStoryToken =
       html.match(/"parent_feedback"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/)?.[1] ??
       html.match(
         /"if_viewer_can_see_comments"\s*:\s*(?:\{\s*"id"\s*:\s*)?"([^"]+)"/,
       )?.[1] ??
       html.match(
-        /"if_viewer_can_see_standards_in_comments_banner"\s*:\s*"([^"]+)"/,
+        /"if_viewer_can_see_standards_in_comments_banner"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/,
       )?.[1];
     if (!encodedStoryToken) return undefined;
 

@@ -81,11 +81,15 @@ export class LinkRepository {
 
   getLinksWithoutProfile() {
     return this.repo.find({
+      relations: ['user'],
       where: {
         process: false,
         postId: IsNull(),
         type: LinkType.UNDEFINED,
         platform: EPlatform.FACEBOOK,
+        user: {
+          isActive: true,
+        },
       },
     });
   }
@@ -120,8 +124,7 @@ export class LinkRepository {
         type: LinkType.PUBLIC,
         platform: EPlatform.FACEBOOK,
         isDelete: false,
-        pageId: IsNull(),
-        // storyToken: IsNull(),
+        postId: IsNull(),
       },
     });
   }
