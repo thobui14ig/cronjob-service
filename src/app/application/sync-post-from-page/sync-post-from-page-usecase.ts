@@ -217,13 +217,13 @@ export class SyncPostFromPageUseCase {
           linkUrl: item.url,
           linkName: item.pageName,
           content: item.content,
-          postId: item.postId,
-          type: LinkType.PUBLIC,
-          status: LinkStatus.Started,
+          // postId: item.postId,
+          // type: LinkType.PUBLIC,
+          // status: LinkStatus.Started,
           delayTime: 1,
           userId,
           isLinkGroup: false,
-          process: true,
+          // process: true,
           pageId: item.pageId,
         };
       });
