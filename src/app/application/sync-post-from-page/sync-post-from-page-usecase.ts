@@ -1,10 +1,10 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
+import { ExtractPublicStoryTokensUseCase } from '@application/extract-public-story-tokens/extract-public-story-tokens-usecase';
 import { delay, getHttpAgent, getRandomDelay } from '@common/utils/helper';
 import { LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
-import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import * as dayjs from 'dayjs';
@@ -21,7 +21,7 @@ export class SyncPostFromPageUseCase {
   constructor(
     private readonly linkRepository: LinkRepository,
     private readonly proxyRepository: ProxyRepository,
-    private readonly tokenRepository: TokenRepository,
+    private readonly extractPublicStoryTokensUseCase: ExtractPublicStoryTokensUseCase,
     private connection: DataSource,
   ) {}
 
@@ -140,7 +140,10 @@ export class SyncPostFromPageUseCase {
 
         if (liveId) {
           const link = {
-            postId: liveId,
+            postId:
+              await this.extractPublicStoryTokensUseCase.extractStoryTokens(
+                `https://www.facebook.com/${liveId}`,
+              ),
             content: '',
             url: `https://www.facebook.com/${liveId}`,
             pageName: '',

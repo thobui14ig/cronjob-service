@@ -120,8 +120,8 @@ export class LinkRepository {
         type: LinkType.PUBLIC,
         platform: EPlatform.FACEBOOK,
         isDelete: false,
-        process: false,
-        storyToken: IsNull(),
+        pageId: IsNull(),
+        // storyToken: IsNull(),
       },
     });
   }
