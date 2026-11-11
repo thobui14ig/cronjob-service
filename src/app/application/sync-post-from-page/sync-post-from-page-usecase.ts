@@ -140,10 +140,7 @@ export class SyncPostFromPageUseCase {
 
         if (liveId) {
           const link = {
-            postId:
-              await this.extractPublicStoryTokensUseCase.extractStoryTokens(
-                `https://www.facebook.com/${liveId}`,
-              ),
+            postId: undefined,
             content: '',
             url: `https://www.facebook.com/${liveId}`,
             pageName: '',
