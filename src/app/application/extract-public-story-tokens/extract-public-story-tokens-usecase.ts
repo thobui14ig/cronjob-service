@@ -128,16 +128,11 @@ export class ExtractPublicStoryTokensUseCase {
   }
 
   private getStoryTokenFromHtml(html: string): string | undefined {
-    const storyTokens = [
-      ...new Set(
-        Array.from(
-          html.matchAll(/"parent_feedback"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/g),
-          (match) => match[1],
-        ),
-      ),
-    ];
-
-    const encodedStoryToken = storyTokens[0];
+    const encodedStoryToken =
+      html.match(/"parent_feedback"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/)?.[1] ??
+      html.match(
+        /"if_viewer_can_see_comments"\s*:\s*(?:\{\s*"id"\s*:\s*)?"([^"]+)"/,
+      )?.[1];
     if (!encodedStoryToken) return undefined;
 
     const decodedStoryToken = Buffer.from(encodedStoryToken, 'base64').toString(
