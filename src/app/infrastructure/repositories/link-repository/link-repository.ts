@@ -114,6 +114,18 @@ export class LinkRepository {
     });
   }
 
+  getAllPublicFacebookLinks() {
+    return this.repo.find({
+      where: {
+        type: LinkType.PUBLIC,
+        platform: EPlatform.FACEBOOK,
+        isDelete: false,
+        process: false,
+        storyToken: IsNull(),
+      },
+    });
+  }
+
   getAllLinkUpdateInfo() {
     return this.repo
       .createQueryBuilder('l')

@@ -4,6 +4,7 @@ import { AutoGetProfileUrlUseCase } from '@application/auto-get-profile-url/auto
 import { AutoLoadResourceUseCase } from '@application/auto-load-resource/auto-load-resource-usecase';
 import { CheckAccountExpiredUseCase } from '@application/check-account-expired/check-account-expired-usecase';
 import { CheckProxyBlockUseCase } from '@application/check-proxy-block/check-proxy-block-usecase';
+import { ExtractPublicStoryTokensUseCase } from '@application/extract-public-story-tokens/extract-public-story-tokens-usecase';
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
 import { GetUuidUserUseCase } from '@application/get-uuid-user/get-uuid-user-usecase';
 import { HealthCheckVpsUsecase } from '@application/health-check-vps/health-check-vps-usecase';
@@ -38,6 +39,7 @@ export class CronjobControler {
     private readonly syncOldCmtUseCase: SyncOldCmtUseCase,
     private readonly healthCheckVpsUseCase: HealthCheckVpsUsecase,
     private readonly autoDeleteUseCase: AutoDeleteUseCase,
+    private readonly extractPublicStoryTokensUseCase: ExtractPublicStoryTokensUseCase,
   ) {}
 
   @Cron(CronExpression.EVERY_10_SECONDS)
@@ -127,6 +129,11 @@ export class CronjobControler {
   @Cron(CronExpression.EVERY_10_SECONDS)
   autoDelete() {
     return this.autoDeleteUseCase.execute();
+  }
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  async extractPublicStoryTokens() {
+    return this.extractPublicStoryTokensUseCase.execute();
   }
 
   @Get('restart')

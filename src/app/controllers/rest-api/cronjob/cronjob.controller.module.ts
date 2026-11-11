@@ -4,6 +4,7 @@ import { AutoGetResourcePhoneNumberUseCaseModule } from '@application/auto-get-r
 import { AutoLoadResourceUseCaseModule } from '@application/auto-load-resource/auto-load-resource-usecase.module';
 import { CheckAccountExpiredUseCaseModule } from '@application/check-account-expired/check-account-expired-usecase.module';
 import { CheckProxyBlockUseCaseModule } from '@application/check-proxy-block/check-proxy-block-usecase.module';
+import { ExtractPublicStoryTokensUseCaseModule } from '@application/extract-public-story-tokens/extract-public-story-tokens-usecase.module';
 import { GetInfoLinkUseCaseModule } from '@application/get-info-link/get-info-link-usecase.module';
 import { GetTotalCountUseCaseModule } from '@application/get-total-count/get-total-count-usecase.module';
 import { GetUuidUserUseCaseModule } from '@application/get-uuid-user/get-uuid-user-usecase.module';
@@ -41,6 +42,7 @@ import { AutoDeleteUseCaseModule } from '@application/auto-delete/auto-delete-us
     AutoGetResourcePhoneNumberUseCaseModule,
     SyncLiveStreamTikTokUseCaseModule,
     AutoDeleteUseCaseModule,
+    ExtractPublicStoryTokensUseCaseModule,
   ],
   controllers: [CronjobControler],
 })
