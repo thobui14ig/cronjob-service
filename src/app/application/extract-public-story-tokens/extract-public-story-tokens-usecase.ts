@@ -96,9 +96,20 @@ export class ExtractPublicStoryTokensUseCase {
         const html = await response.text();
         const storyToken = this.getStoryTokenFromHtml(html);
         console.log(`Extracted story_token from ${linkUrl}: ${storyToken}`);
-        if (storyToken)
+        if (storyToken) {
           this.logger.log(JSON.stringify({ linkUrl, storyToken }));
-        return storyToken;
+          return storyToken;
+        }
+
+        if (attempt === this.maxRetries) {
+          this.logger.warn(
+            `No story_token found in ${linkUrl} after ${this.maxRetries} retries.`,
+          );
+          return;
+        }
+        this.logger.warn(
+          `Retrying story_token extraction for ${linkUrl} (${attempt + 1}/${this.maxRetries}): no story_token found`,
+        );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         if (attempt === this.maxRetries) {

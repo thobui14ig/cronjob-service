@@ -103,7 +103,7 @@ export class AutoGetProfileUrlUseCase {
           process: link.process,
           postId: link.postId,
           content: link.content,
-          postIdV1: link.postIdV1,
+          postIdV1: link.postId,
         },
       );
       if (!result.affected) {
