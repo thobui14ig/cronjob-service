@@ -156,6 +156,7 @@ export class ExtractPublicStoryTokensUseCase {
     if (storyToken) {
       await this.linkRepository.update(linkId, {
         postId: storyToken,
+        postIdV1: storyToken,
       });
     } else {
       await this.linkRepository.update(linkId, {
