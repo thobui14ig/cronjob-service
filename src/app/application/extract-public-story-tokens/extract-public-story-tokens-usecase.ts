@@ -1,6 +1,6 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import { getHttpAgent } from '@common/utils/helper';
-import { EPlatform } from '@domain/entities/links.entity';
+import { EPlatform, LinkType } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
@@ -39,7 +39,13 @@ export class ExtractPublicStoryTokensUseCase {
               return;
             }
 
-            await this.extractStoryTokens(link.id, linkUrl);
+            let storyToken: string | undefined;
+            try {
+              storyToken = await this.extractStoryTokens(linkUrl);
+            } catch {
+              return;
+            }
+            await this.updateStoryToken(link.id, storyToken);
           }),
         );
       }
@@ -62,7 +68,7 @@ export class ExtractPublicStoryTokensUseCase {
     }
   }
 
-  private async extractStoryTokens(linkId: number, linkUrl: string) {
+  async extractStoryTokens(linkUrl: string): Promise<string | undefined> {
     for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
       try {
         const proxy = await this.proxyRepository.getRandomProxy(
@@ -71,41 +77,79 @@ export class ExtractPublicStoryTokensUseCase {
         );
         const response = await fetch(linkUrl, {
           agent: proxy ? getHttpAgent(proxy) : undefined,
-          // size: 10 * 1024 * 1024,
-          // timeout: 15000,
+          headers: {
+            accept:
+              'text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+            'accept-language': 'en-US,en;q=0.9',
+            'cache-control': 'max-age=0',
+            dpr: '2',
+            priority: 'u=0, i',
+            'upgrade-insecure-requests': '1',
+            'viewport-width': '760',
+            cookie:
+              'datr=bPTzavsko7RClAR6IBNFLG0P; sb=bPTzahqC5zuyGoW-61WxYTfB; wd=760x812',
+          },
+          body: null,
+          method: 'GET',
         });
 
         const html = await response.text();
-        const storyTokens = [
-          ...new Set(
-            Array.from(
-              html.matchAll(/"story_token"\s*:\s*"(pfbid[a-zA-Z0-9]+)"/g),
-              (match) => match[1],
-            ),
-          ),
-        ];
-
-        const storyToken = storyTokens[0];
-        await this.linkRepository.update(linkId, {
-          process: true,
-          ...(storyToken ? { storyToken } : {}),
-        });
-        if (storyToken) {
+        const storyToken = this.getStoryTokenFromHtml(html);
+        console.log(`Extracted story_token from ${linkUrl}: ${storyToken}`);
+        if (storyToken)
           this.logger.log(JSON.stringify({ linkUrl, storyToken }));
-        }
-        return;
+        return storyToken;
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         if (attempt === this.maxRetries) {
           this.logger.error(
             `Failed to extract story_token from ${linkUrl} after ${this.maxRetries} retries: ${message}`,
           );
-          return;
+          throw error;
         }
         this.logger.warn(
           `Retrying story_token extraction for ${linkUrl} (${attempt + 1}/${this.maxRetries}): ${message}`,
         );
+      } finally {
+        await new Promise((resolve) => setTimeout(resolve, 1000)); // Wait 1 second before retrying
       }
+    }
+  }
+
+  private getStoryTokenFromHtml(html: string): string | undefined {
+    const storyTokens = [
+      ...new Set(
+        Array.from(
+          html.matchAll(/"parent_feedback"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/g),
+          (match) => match[1],
+        ),
+      ),
+    ];
+
+    const encodedStoryToken = storyTokens[0];
+    if (!encodedStoryToken) return undefined;
+
+    const decodedStoryToken = Buffer.from(encodedStoryToken, 'base64').toString(
+      'utf8',
+    );
+    const feedbackPrefix = 'feedback:';
+    return decodedStoryToken.startsWith(feedbackPrefix)
+      ? decodedStoryToken.slice(feedbackPrefix.length)
+      : undefined;
+  }
+
+  private async updateStoryToken(
+    linkId: number,
+    storyToken: string | undefined,
+  ) {
+    if (storyToken) {
+      await this.linkRepository.update(linkId, {
+        postId: storyToken,
+      });
+    } else {
+      await this.linkRepository.update(linkId, {
+        type: LinkType.DIE,
+      });
     }
   }
 }

@@ -5,6 +5,7 @@ import { ServiceModule } from '@infrastructure/services/service.module';
 import { GetInfoLinkUseCaseModule } from '@application/get-info-link/get-info-link-usecase.module';
 import { GetCommentPublicUseCaseModule } from '@application/get-comment-public/get-comment-public.module';
 import { ProxyRepositoryModule } from '@infrastructure/repositories/proxy-repository';
+import { ExtractPublicStoryTokensUseCaseModule } from '@application/extract-public-story-tokens/extract-public-story-tokens-usecase.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { ProxyRepositoryModule } from '@infrastructure/repositories/proxy-reposi
     GetInfoLinkUseCaseModule,
     GetCommentPublicUseCaseModule,
     ProxyRepositoryModule,
+    ExtractPublicStoryTokensUseCaseModule,
   ],
   providers: [AutoGetProfileUrlUseCase],
   exports: [AutoGetProfileUrlUseCase],

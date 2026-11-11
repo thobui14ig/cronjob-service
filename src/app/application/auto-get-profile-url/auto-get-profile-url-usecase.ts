@@ -1,7 +1,8 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
+import { ExtractPublicStoryTokensUseCase } from '@application/extract-public-story-tokens/extract-public-story-tokens-usecase';
 import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
 import { GetInfoLinkUseCase } from '@application/get-info-link/get-info-link';
-import { delay, extractFacebookId, getHttpAgent } from '@common/utils/helper';
+import { delay, getHttpAgent } from '@common/utils/helper';
 import { LinkType } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
@@ -20,6 +21,7 @@ export class AutoGetProfileUrlUseCase {
     private getInfoUseCase: GetInfoLinkUseCase,
     private getCommentPublicUseCase: GetCommentPublicUseCase,
     private readonly proxyRepository: ProxyRepository,
+    private readonly extractPublicStoryTokensUseCase: ExtractPublicStoryTokensUseCase,
   ) {}
 
   async execute(): Promise<void> {
@@ -146,79 +148,58 @@ export class AutoGetProfileUrlUseCase {
   }
 
   async resolveProfile(url: string) {
-    let postId = null;
+    const postId =
+      await this.extractPublicStoryTokensUseCase.extractStoryTokens(url);
 
-    if (url.includes('permalink.php?story_fbid')) {
-      console.log('Là dạng link permalink.php?story_fbid');
-      postId = extractFacebookId(url);
-    } else {
-      console.log('Không phải là dạng link permalink.php?story_fbid');
-      postId = await this.getIdLinkByIMTA(url);
-      // if (postId == 'PRIVATE') {
-      //   return {
-      //     type: LinkType.PRIVATE,
-      //     name: '',
-      //     postId: null,
-      //     content: '',
-      //     pageId: '',
-      //   };
-      // }
-      // if (postId) {
-      //   return {
-      //     type: LinkType.PUBLIC,
-      //     name: '',
-      //     postId: postId,
-      //     content: '',
-      //     pageId: '',
-      //   };
-      // }
-    }
-    console.log('getIdLinkByIMTA', postId);
-    if (!postId) {
-      postId = await this.getIdByAlolike(url);
-    }
-    if (!postId) {
-      postId = await this.getIdByMkt(url);
-    }
+    // if (url.includes('permalink.php?story_fbid')) {
+    //   console.log('Là dạng link permalink.php?story_fbid');
+    //   postId = extractFacebookId(url);
+    // } else {
+    //   console.log('Không phải là dạng link permalink.php?story_fbid');
+    //   postId = await this.getIdLinkByIMTA(url);
+    //   // if (postId == 'PRIVATE') {
+    //   //   return {
+    //   //     type: LinkType.PRIVATE,
+    //   //     name: '',
+    //   //     postId: null,
+    //   //     content: '',
+    //   //     pageId: '',
+    //   //   };
+    //   // }
+    //   // if (postId) {
+    //   //   return {
+    //   //     type: LinkType.PUBLIC,
+    //   //     name: '',
+    //   //     postId: postId,
+    //   //     content: '',
+    //   //     pageId: '',
+    //   //   };
+    //   // }
+    // }
+    // console.log('getIdLinkByIMTA', postId);
+    // if (!postId) {
+    //   postId = await this.getIdByAlolike(url);
+    // }
+    // if (!postId) {
+    //   postId = await this.getIdByMkt(url);
+    // }
     if (postId) {
-      const hasPublicComment = await this.hasPublicComment(postId);
-
       return {
-        type: hasPublicComment ? LinkType.PUBLIC : LinkType.PRIVATE,
+        type: LinkType.PUBLIC,
         name: '',
         postId: postId,
         content: '',
         pageId: '',
       };
     } else {
-      this.logger.error({
-        message: 'Không tìm được postId',
-        url,
-      });
-      return { type: LinkType.UNDEFINED };
+      return {
+        type: LinkType.PRIVATE,
+        name: '',
+        postId: postId,
+        content: '',
+        pageId: '',
+      };
     }
-    //else {
-    //   return {
-    //     type: LinkType.PRIVATE,
-    //     name: '',
-    //     postId: postId1,
-    //     content: '',
-    //     pageId: '',
-    //   };
-    // }
-
-    // if (!postId) {
-    //   this.logger.error({
-    //     message: 'Không tìm được postId',
-    //     url,
-    //   });
-    //   return { type: LinkType.UNDEFINED };
-    // }
-
-    // const info = await this.retryGetLinkInfo(postId);
-    // if (!info?.id) {
-    //   return { type: info?.linkType ?? LinkType.UNDEFINED };
-    // }
   }
 
   async getIdForLinkShare(url: string) {
