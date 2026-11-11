@@ -131,7 +131,7 @@ export class CronjobControler {
     return this.autoDeleteUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
+  // @Cron(CronExpression.EVERY_10_SECONDS)
   async extractPublicStoryTokens() {
     return this.extractPublicStoryTokensUseCase.execute();
   }
