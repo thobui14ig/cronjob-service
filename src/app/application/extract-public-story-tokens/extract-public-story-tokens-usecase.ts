@@ -132,6 +132,9 @@ export class ExtractPublicStoryTokensUseCase {
       html.match(/"parent_feedback"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/)?.[1] ??
       html.match(
         /"if_viewer_can_see_comments"\s*:\s*(?:\{\s*"id"\s*:\s*)?"([^"]+)"/,
+      )?.[1] ??
+      html.match(
+        /"if_viewer_can_see_standards_in_comments_banner"\s*:\s*"([^"]+)"/,
       )?.[1];
     if (!encodedStoryToken) return undefined;
 
