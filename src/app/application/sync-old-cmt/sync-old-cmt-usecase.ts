@@ -240,7 +240,7 @@ export class SyncOldCmtUseCase {
   ) {
     if (!cursor) {
       const res = await fetch('https://www.facebook.com/api/graphql/', {
-        // agent: httpsAgent,
+        agent: httpsAgent,
         headers: {
           accept: '*/*',
           'accept-language': 'en-US,en;q=0.9',
@@ -260,8 +260,9 @@ export class SyncOldCmtUseCase {
 
       return result;
     }
-    console.log(222);
+
     const res = await fetch('https://www.facebook.com/api/graphql/', {
+      agent: httpsAgent,
       headers: {
         accept: '*/*',
         'accept-language': 'en-US,en;q=0.9',
