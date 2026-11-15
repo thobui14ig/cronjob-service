@@ -131,10 +131,8 @@ export class ExtractPublicStoryTokensUseCase {
     html: string,
   ): Promise<string | undefined> {
     const encodedStoryToken =
+      html.match(/ZmVlZGJhY2s6[A-Za-z0-9+/]+={0,2}/)?.[0] ??
       html.match(/"parent_feedback"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/)?.[1] ??
-      html.match(
-        /"if_viewer_can_see_comments"\s*:\s*(?:\{\s*"id"\s*:\s*)?"([^"]+)"/,
-      )?.[1] ??
       html.match(
         /"if_viewer_can_see_standards_in_comments_banner"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/,
       )?.[1];
@@ -144,9 +142,10 @@ export class ExtractPublicStoryTokensUseCase {
       'utf8',
     );
     const feedbackPrefix = 'feedback:';
-    return decodedStoryToken.startsWith(feedbackPrefix)
-      ? decodedStoryToken.slice(feedbackPrefix.length)
-      : undefined;
+    if (!decodedStoryToken.startsWith(feedbackPrefix)) return undefined;
+
+    const storyToken = decodedStoryToken.slice(feedbackPrefix.length);
+    return storyToken || undefined;
   }
 
   private async updateStoryToken(
