@@ -76,7 +76,7 @@ export class ExtractPublicStoryTokensUseCase {
           LoadResource.PROXY_CMT,
         );
         const response = await fetch(linkUrl, {
-          agent: proxy ? getHttpAgent(proxy) : undefined,
+          // agent: proxy ? getHttpAgent(proxy) : undefined,
           headers: {
             accept:
               'text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
@@ -131,8 +131,10 @@ export class ExtractPublicStoryTokensUseCase {
     html: string,
   ): Promise<string | undefined> {
     const encodedStoryToken =
-      html.match(/ZmVlZGJhY2s6[A-Za-z0-9+/]+={0,2}/)?.[0] ??
       html.match(/"parent_feedback"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/)?.[1] ??
+      html.match(
+        /"if_viewer_can_see_comments"\s*:\s*(?:\{\s*"id"\s*:\s*)?"([^"]+)"/,
+      )?.[1] ??
       html.match(
         /"if_viewer_can_see_standards_in_comments_banner"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/,
       )?.[1];
@@ -142,10 +144,9 @@ export class ExtractPublicStoryTokensUseCase {
       'utf8',
     );
     const feedbackPrefix = 'feedback:';
-    if (!decodedStoryToken.startsWith(feedbackPrefix)) return undefined;
-
-    const storyToken = decodedStoryToken.slice(feedbackPrefix.length);
-    return storyToken || undefined;
+    return decodedStoryToken.startsWith(feedbackPrefix)
+      ? decodedStoryToken.slice(feedbackPrefix.length)
+      : undefined;
   }
 
   private async updateStoryToken(
