@@ -72,11 +72,11 @@ export class ExtractPublicStoryTokensUseCase {
     for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
       try {
         const proxy = await this.proxyRepository.getRandomProxy(
-          ProxyType.GET_CMT,
-          LoadResource.PROXY_CMT,
+          ProxyType.GET_PAGE,
+          LoadResource.PROXY_PAGE,
         );
         const response = await fetch(linkUrl, {
-          // agent: proxy ? getHttpAgent(proxy) : undefined,
+          agent: proxy ? getHttpAgent(proxy) : undefined,
           headers: {
             accept:
               'text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
