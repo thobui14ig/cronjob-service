@@ -1,7 +1,7 @@
 import { CookieEntity, CookieStatus } from '@domain/entities/cookie.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { Repository, UpdateResult } from 'typeorm';
 
 @Injectable()
 export class CookieRepository {
@@ -25,9 +25,13 @@ export class CookieRepository {
   getAllCookieActive() {
     return this.repo.find({
       where: {
-        status: In([CookieStatus.INACTIVE, CookieStatus.ACTIVE]),
+        status: CookieStatus.ACTIVE,
       },
     });
+  }
+
+  updateStatusById(id: number, status: CookieStatus): Promise<UpdateResult> {
+    return this.repo.update(id, { status });
   }
 
   async getCookieActiveFromDb(): Promise<CookieEntity> {

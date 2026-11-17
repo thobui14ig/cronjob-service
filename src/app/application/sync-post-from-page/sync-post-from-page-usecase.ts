@@ -6,7 +6,6 @@ import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { Injectable, Logger } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
 import * as dayjs from 'dayjs';
 import * as utc from 'dayjs/plugin/utc';
 import fetch from 'node-fetch';
@@ -233,14 +232,5 @@ export class SyncPostFromPageUseCase {
     return this.connection.query(`
       update page set last_update_time = '${lastUpdateTime}' where page_id='${pageId}'  
     `);
-  }
-
-  @Cron(CronExpression.EVERY_MINUTE)
-  async resetProxy() {
-    const url =
-      'https://mproxy.vn/capi/i5F0BO6PLGSh-IfhvLE20p1mLLU9qJLoMGo0hlWIW6I/key/kdatvWmCw358Y/resetIp';
-    const res = await fetch(url);
-    const result = await res.json();
-    console.log(result);
   }
 }

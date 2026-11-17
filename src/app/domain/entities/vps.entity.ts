@@ -9,6 +9,7 @@ export enum VpsType {
   Post = 'post',
   Livestream = 'livestream',
   User = 'user',
+  UserPrivate = 'user_private',
 }
 
 @Entity('vps')

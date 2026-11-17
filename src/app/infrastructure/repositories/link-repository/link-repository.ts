@@ -4,6 +4,7 @@ import {
   LinkStatus,
   LinkType,
 } from '@domain/entities/links.entity';
+import { VpsType } from '@domain/entities/vps.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as dayjs from 'dayjs';
@@ -17,6 +18,7 @@ import {
   Not,
   Repository,
 } from 'typeorm';
+import { LEVEL } from '@domain/entities/user.entity';
 
 dayjs.extend(utc);
 
@@ -42,14 +44,20 @@ export class LinkRepository {
     });
   }
 
-  getPostStarted(type: 'post' | 'livestream' | 'user'): Promise<LinkEntity[]> {
+  getPostStarted(type: VpsType): Promise<LinkEntity[]> {
     const condition =
-      type === 'post'
-        ? 'link.page_id is null AND link.user_id != 122'
-        : type == 'livestream'
-          ? 'link.page_id is not null'
-          : 'link.page_id is null AND link.user_id = 122 ';
-    const condition1 = type == 'user' ? 'AND link.user_id = 122' : '';
+      type === VpsType.Post
+        ? `link.page_id is null AND link.user_id != 122 AND u.level != ${LEVEL.USER_PRIVATE}`
+        : type === VpsType.Livestream
+          ? `link.page_id is not null AND u.level != ${LEVEL.USER_PRIVATE}`
+          : type === VpsType.UserPrivate
+            ? `u.level = ${LEVEL.USER_PRIVATE}`
+            : `link.user_id = 122 AND u.level != ${LEVEL.USER_PRIVATE}`;
+    let condition2 = '';
+    if (!LEVEL.USER_PRIVATE) {
+      condition2 = `and link.type = 'public'`;
+    }
+
     return this.conenction.query(`
      SELECT 
               link.id,
@@ -57,6 +65,7 @@ export class LinkRepository {
               link.post_id_v1 AS "postIdV1", 
               link.delay_time AS "delayTime",
               link.link_url AS "linkUrl",
+              link.user_id AS "userId",
               link.type,
               page.id AS "pageId",
               page.is_active AS "pageIsActive"
@@ -69,13 +78,11 @@ export class LinkRepository {
               AND link.platform = 'facebook'
               AND link.is_deleted = false
               AND ${condition}
-              ${condition1}
               AND (
                 link.page_id IS NULL 
                 OR (link.page_id IS NOT NULL AND page.is_active = true AND link.created_at >= (NOW() AT TIME ZONE 'UTC')  - INTERVAL '5 hours')
               )
-              and link.type = 'public'
-              ORDER BY RANDOM();
+              ${condition2}
       `);
   }
 

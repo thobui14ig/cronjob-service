@@ -43,9 +43,19 @@ export class AutoLoadResourceUseCase {
   }
 
   async loadCookie() {
-    const proxies = await this.cookieRepository.getAllCookieActive();
+    const cookies = await this.cookieRepository.getAllCookieActive();
+    const cookiesByUserId = cookies.reduce<
+      Record<
+        string,
+        { id: number; cookie: string; fbDtsg: string; jazoest: string }[]
+      >
+    >((grouped, { id, createdBy, cookie, fbDtsg, jazoest }) => {
+      const userId = String(createdBy);
+      (grouped[userId] ??= []).push({ id, cookie, fbDtsg, jazoest });
+      return grouped;
+    }, {});
 
-    return this.setRedis(proxies, LoadResource.COOKIE);
+    return this.setRedis(cookiesByUserId, LoadResource.COOKIE);
   }
 
   async loadToken() {

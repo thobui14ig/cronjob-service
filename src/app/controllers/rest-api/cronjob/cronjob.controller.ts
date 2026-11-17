@@ -46,18 +46,19 @@ export class CronjobControler {
   async shareLinkExecuteComment() {
     await this.shareLinkExecuteCommentUseCase.executeFacebook(
       VpsType.Post,
-      'post',
       KeyExecuteComment.ExecuteCommentPost,
     );
     await this.shareLinkExecuteCommentUseCase.executeFacebook(
       VpsType.Livestream,
-      'livestream',
       KeyExecuteComment.ExecuteCommentLivestream,
     );
     await this.shareLinkExecuteCommentUseCase.executeFacebook(
       VpsType.User,
-      'user',
       KeyExecuteComment.ExecuteCommentUser,
+    );
+    await this.shareLinkExecuteCommentUseCase.executeFacebook(
+      VpsType.UserPrivate,
+      KeyExecuteComment.ExecuteCommentUserPrivate,
     );
   }
 

@@ -20,6 +20,8 @@ import { Module } from '@nestjs/common';
 import { CronjobControler } from './cronjob.controller';
 import { SyncLiveStreamTikTokUseCaseModule } from '@application/sync-livestream-tiktok/sync-livestream-tiktok-usecase.module';
 import { AutoDeleteUseCaseModule } from '@application/auto-delete/auto-delete-usecase.module';
+import { MarkCookieInactiveUseCaseModule } from '@application/mark-cookie-inactive/mark-cookie-inactive.module';
+import { CookieController } from '../cookie/cookie.controller';
 
 @Module({
   imports: [
@@ -43,7 +45,8 @@ import { AutoDeleteUseCaseModule } from '@application/auto-delete/auto-delete-us
     SyncLiveStreamTikTokUseCaseModule,
     AutoDeleteUseCaseModule,
     ExtractPublicStoryTokensUseCaseModule,
+    MarkCookieInactiveUseCaseModule,
   ],
-  controllers: [CronjobControler],
+  controllers: [CronjobControler, CookieController],
 })
 export class CronjobControlerModule {}

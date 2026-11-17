@@ -8,6 +8,7 @@ export enum KeyExecuteComment {
   ExecuteCommentPost = 'share-link:execute-comment',
   ExecuteCommentLivestream = 'share-link:execute-comment-livestream',
   ExecuteCommentUser = 'share-link:execute-comment-user',
+  ExecuteCommentUserPrivate = 'share-link:execute-comment-user-private',
 }
 
 @Injectable()
@@ -18,16 +19,16 @@ export class ShareLinkExecuteCommentUseCase {
     private readonly redisService: RedisService,
   ) {}
 
-  async executeFacebook(
-    vpsType: VpsType,
-    linkType: 'post' | 'livestream' | 'user',
-    key: KeyExecuteComment,
-  ) {
+  async executeFacebook(vpsType: VpsType, key: KeyExecuteComment) {
     const linkVps = {};
     const vpsLive = await this.vpsRepository.getVpsLive(vpsType);
 
-    const postsStarted = await this.linkRepository.getPostStarted(linkType);
+    const postsStarted = await this.linkRepository.getPostStarted(vpsType);
     console.log(postsStarted.length);
+    if (!vpsLive.length) {
+      return this.redisService.setJson(key, linkVps);
+    }
+
     if (!postsStarted?.length) {
       for (const vps of vpsLive) {
         linkVps[vps.port] = [];

@@ -17,7 +17,7 @@ export class UserRepository {
         id,
         expired_at::TEXT as "expiredAt"
         from users 
-        where is_active = true and (level = 0 or level = 3)
+        where is_active = true and (level = 0 or level = 3 or level = 4)
     `);
   }
 

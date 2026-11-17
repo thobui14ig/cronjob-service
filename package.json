@@ -79,6 +79,12 @@
       "ts"
     ],
     "rootDir": "src",
+    "moduleNameMapper": {
+      "^@application/(.*)$": "<rootDir>/app/application/$1",
+      "^@domain/(.*)$": "<rootDir>/app/domain/$1",
+      "^@infrastructure/(.*)$": "<rootDir>/app/infrastructure/$1",
+      "^@common/(.*)$": "<rootDir>/app/common/$1"
+    },
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"

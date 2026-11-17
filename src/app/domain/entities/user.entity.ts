@@ -10,6 +10,7 @@ import { LinkEntity } from './links.entity';
 export enum LEVEL {
   ADMIN = 1,
   USER = 0,
+  USER_PRIVATE = 4,
 }
 
 @Entity({ name: 'users' })
