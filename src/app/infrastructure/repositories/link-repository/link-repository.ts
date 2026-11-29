@@ -195,14 +195,15 @@ export class LinkRepository {
 
     const arr1 = await this.repo.find({
       where: {
-        userId: Not(In([102, 1, 2, 4, 81, 82])),
-        isGetOldComment: false,
-        createdAt: MoreThanOrEqual(currentDay) as any,
-        type: In([LinkType.PUBLIC]),
-        platform: EPlatform.FACEBOOK,
-        user: {
-          isActive: true,
-        },
+        // userId: Not(In([102, 1, 2, 4, 81, 82])),
+        // isGetOldComment: false,
+        // createdAt: MoreThanOrEqual(currentDay) as any,
+        // type: In([LinkType.PUBLIC]),
+        // platform: EPlatform.FACEBOOK,
+        // user: {
+        //   isActive: true,
+        // },
+        id: 8213407,
       },
     });
 

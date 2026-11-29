@@ -137,7 +137,7 @@ function getHttpAgent(proxy: ProxyEntity) {
 }
 
 function getHttpAgentV1() {
-  const proxyArr = 'ip.mproxy.vn:12343:thobui:kdatvWmCw358Y'.split(':');
+  const proxyArr = 'fb1055.proxyfb.com:26493:cog28:z3nwp'.split(':');
   const agent = `http://${proxyArr[2]}:${proxyArr[3]}@${proxyArr[0]}:${proxyArr[1]}`;
   const httpsAgent = new HttpsProxyAgent(agent, {
     keepAlive: false,
