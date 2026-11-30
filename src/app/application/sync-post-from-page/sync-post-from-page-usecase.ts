@@ -140,7 +140,7 @@ export class SyncPostFromPageUseCase {
         if (liveId) {
           const link = {
             content: '',
-            url: `https://www.facebook.com/${liveId}`,
+            url: `https://www.facebook.com/${pageUsername}/videos/${liveId}`,
             pageName: '',
             pageId,
           };
