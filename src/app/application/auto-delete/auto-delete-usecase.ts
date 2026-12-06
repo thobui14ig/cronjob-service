@@ -21,7 +21,7 @@ export class AutoDeleteUseCase {
     try {
       const currentTime = dayjs()
         .utc()
-        .subtract(24, 'hours')
+        .subtract(26, 'hours')
         .format('YYYY-MM-DD HH:mm:ss');
 
       return await this.connection.query(`
