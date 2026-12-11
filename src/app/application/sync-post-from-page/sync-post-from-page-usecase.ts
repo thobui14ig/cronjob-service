@@ -88,8 +88,8 @@ export class SyncPostFromPageUseCase {
       let timer: NodeJS.Timeout;
       try {
         const proxy = await this.proxyRepository.getRandomProxy(
-          ProxyType.GET_CMT,
-          LoadResource.PROXY_CMT,
+          ProxyType.GET_PAGE,
+          LoadResource.PROXY_PAGE,
         );
         const httpsAgent = getHttpAgent(proxy);
         const isAllDigits = /^\d+$/.test(pageUsername);
