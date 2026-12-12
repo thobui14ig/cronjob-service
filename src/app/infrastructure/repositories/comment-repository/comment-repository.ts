@@ -88,8 +88,6 @@ export class CommentRepository {
       .createQueryBuilder('comment')
       .where('comment.user_uid LIKE :like1', { like1: 'Y29tb%' })
       .orWhere('comment.user_uid LIKE :like2', { like2: '%pfbid%' })
-      .leftJoin('links', 'link', 'comment.link_id = link.id')
-      .andWhere('link.page_id IS NULL')
       .getMany();
   }
 
