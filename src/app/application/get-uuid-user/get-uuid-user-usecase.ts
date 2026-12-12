@@ -17,12 +17,13 @@ export class GetUuidUserUseCase {
     this.isRunning = true;
 
     const comments = await this.commentRepository.getCommentCrawlUuid();
+    console.log('Số lượng comment cần lấy uid:', comments.length);
     if (!comments.length) {
       this.isRunning = false;
       return;
     }
 
-    const BATCH_SIZE = 20;
+    const BATCH_SIZE = 10000;
 
     try {
       for (let i = 0; i < comments.length; i += BATCH_SIZE) {
