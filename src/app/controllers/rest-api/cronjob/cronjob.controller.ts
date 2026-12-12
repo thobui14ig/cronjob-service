@@ -72,7 +72,7 @@ export class CronjobControler {
     return this.getInfoLinkUseCase.getInfoPage();
   }
 
-  // @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_MINUTE)
   checkProxy() {
     return this.checkProxyBlockUseCase.execute();
   }
