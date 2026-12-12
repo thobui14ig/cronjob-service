@@ -20,7 +20,11 @@ export class ProxyRepository {
   ) {}
 
   getAll() {
-    return this.repo.find();
+    return this.repo.find({
+      where: {
+        type: ProxyType.GET_CMT,
+      },
+    });
   }
 
   findOne(id: number) {
