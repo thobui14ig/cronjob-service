@@ -1,7 +1,11 @@
-import { delay } from '@common/utils/helper';
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
+import { delay, getHttpAgent } from '@common/utils/helper';
+import { ProxyType } from '@domain/entities/proxy.entity';
 import { CommentRepository } from '@infrastructure/repositories/comment-repository/comment-repository';
+import { ProxyRepository } from '@infrastructure/repositories/proxy-repository/proxy-repository';
 import { FacebookService } from '@infrastructure/services/facebook-service';
 import { Injectable, Logger } from '@nestjs/common';
+import fetch from 'node-fetch';
 
 @Injectable()
 export class GetUuidUserUseCase {
@@ -10,6 +14,7 @@ export class GetUuidUserUseCase {
   constructor(
     private facebookService: FacebookService,
     private commentRepository: CommentRepository,
+    private proxyRepository: ProxyRepository,
   ) {}
 
   async execute() {
@@ -23,7 +28,7 @@ export class GetUuidUserUseCase {
       return;
     }
 
-    const BATCH_SIZE = 10000;
+    const BATCH_SIZE = 1000;
 
     try {
       for (let i = 0; i < comments.length; i += BATCH_SIZE) {
@@ -33,7 +38,7 @@ export class GetUuidUserUseCase {
           batch.map(async (comment) => {
             try {
               const uid = await this.getUuidUser(comment.userUid);
-              // console.log(comment.userUid, uid);
+              console.log(comment.userUid, uid);
               if (uid) {
                 comment.userUid = uid;
                 await this.commentRepository.save(comment);
@@ -71,6 +76,8 @@ export class GetUuidUserUseCase {
     if (uidPrivate) return uidPrivate;
     const id3 = await this.getUid3(uuid);
     if (id3) return id3;
+    const idAlolike = await this.getUidbyAlolike(uuid);
+    if (idAlolike) return idAlolike;
     // if (uidPrivate) return uidPrivate;
 
     return null;
@@ -159,5 +166,31 @@ export class GetUuidUserUseCase {
     const result = await res.json();
 
     return result.results?.[0]?.uid;
+  }
+
+  async getUidbyAlolike(uid: string) {
+    const proxy = await this.proxyRepository.getRandomProxy(
+      ProxyType.GET_CMT,
+      LoadResource.PROXY_CMT,
+    );
+
+    const res = await fetch(
+      `https://alolike.vn/api/v1/tools/get-uidv3?link=https%3A%2F%2Fwww.facebook.com%2F${uid}`,
+      {
+        agent: proxy ? getHttpAgent(proxy) : undefined,
+        headers: {
+          accept: 'application/json',
+          'accept-language': 'en-US,en;q=0.9',
+          priority: 'u=1, i',
+          cookie:
+            '_ga=GA1.1.377600792.1791189763; _ga_B9NQV4B1NF=GS2.1.s1797047850$o6$g0$t1797047850$j60$l0$h0',
+          Referer: 'https://alolike.vn/get-id-fb/',
+        },
+        body: null,
+        method: 'GET',
+      },
+    );
+    const result = await res.json();
+    return result?.data?.id;
   }
 }
