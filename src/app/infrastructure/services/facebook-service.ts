@@ -4,7 +4,7 @@ import {
   formatCookies,
   getHttpAgent,
 } from '@common/utils/helper';
-import { ProxyType } from '@domain/entities/proxy.entity';
+import { ProxyEntity, ProxyType } from '@domain/entities/proxy.entity';
 import { TokenStatus } from '@domain/entities/token.entity';
 import { CookieRepository } from '@infrastructure/repositories/cookie-repository/cookie-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
@@ -146,12 +146,11 @@ export class FacebookService {
     }
   }
 
-  async getUuidUserPublic(uuid: string): Promise<string | null> {
+  async getUuidUserPublic(
+    uuid: string,
+    proxy: ProxyEntity | null,
+  ): Promise<string | null> {
     try {
-      const proxy = await this.proxyRepository.getRandomProxy(
-        ProxyType.GET_CMT,
-        LoadResource.PROXY_CMT,
-      );
       if (!proxy) {
         return null;
       }

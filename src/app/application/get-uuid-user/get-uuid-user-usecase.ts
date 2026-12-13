@@ -1,6 +1,6 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import { delay, getHttpAgent } from '@common/utils/helper';
-import { ProxyType } from '@domain/entities/proxy.entity';
+import { ProxyEntity, ProxyType } from '@domain/entities/proxy.entity';
 import { CommentRepository } from '@infrastructure/repositories/comment-repository/comment-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository/proxy-repository';
 import { FacebookService } from '@infrastructure/services/facebook-service';
@@ -28,7 +28,7 @@ export class GetUuidUserUseCase {
       return;
     }
 
-    const BATCH_SIZE = 1000;
+    const BATCH_SIZE = 100;
 
     try {
       for (let i = 0; i < comments.length; i += BATCH_SIZE) {
@@ -67,25 +67,31 @@ export class GetUuidUserUseCase {
   }
 
   async getUuidUser(uuid: string) {
-    const uidPublic = await this.facebookService.getUuidUserPublic(uuid);
+    const proxy = await this.proxyRepository.getRandomProxy(
+      ProxyType.GET_PAGE,
+      LoadResource.PROXY_PAGE,
+    );
+
+    const uidPublic = await this.facebookService.getUuidUserPublic(uuid, proxy);
     if (uidPublic) return uidPublic;
-    const idTraoDoiSub = await this.getUidTraoDoiSub(uuid);
+    const idTraoDoiSub = await this.getUidTraoDoiSub(uuid, proxy);
     if (idTraoDoiSub) return idTraoDoiSub;
-    const uidPrivate = await this.getUidVnFarm(uuid);
+    const uidPrivate = await this.getUidVnFarm(uuid, proxy);
 
     if (uidPrivate) return uidPrivate;
-    const id3 = await this.getUid3(uuid);
+    const id3 = await this.getUid3(uuid, proxy);
     if (id3) return id3;
-    const idAlolike = await this.getUidbyAlolike(uuid);
+    const idAlolike = await this.getUidbyAlolike(uuid, proxy);
     if (idAlolike) return idAlolike;
     // if (uidPrivate) return uidPrivate;
 
     return null;
   }
 
-  async getUidTraoDoiSub(uid: string) {
+  async getUidTraoDoiSub(uid: string, proxy: ProxyEntity | null) {
     try {
       const res = await fetch('https://id.traodoisub.com/api.php', {
+        agent: proxy ? getHttpAgent(proxy) : undefined,
         headers: {
           accept: '*/*',
           'accept-language': 'en-US,en;q=0.9',
@@ -110,9 +116,10 @@ export class GetUuidUserUseCase {
     }
   }
 
-  async getUidVnFarm(uid: string) {
+  async getUidVnFarm(uid: string, proxy: ProxyEntity | null) {
     try {
       const res = await fetch('https://vnfame.com/wp-admin/admin-ajax.php', {
+        agent: proxy ? getHttpAgent(proxy) : undefined,
         headers: {
           accept: 'application/json, text/plain, */*',
           'accept-language': 'en-US,en;q=0.9',
@@ -139,8 +146,9 @@ export class GetUuidUserUseCase {
     }
   }
 
-  async getUid3(uid: string) {
+  async getUid3(uid: string, proxy: ProxyEntity | null) {
     const res = await fetch('https://socialautopro.com/api/tools', {
+      agent: proxy ? getHttpAgent(proxy) : undefined,
       headers: {
         accept: '*/*',
         'accept-language': 'en-US,en;q=0.9',
@@ -168,12 +176,7 @@ export class GetUuidUserUseCase {
     return result.results?.[0]?.uid;
   }
 
-  async getUidbyAlolike(uid: string) {
-    const proxy = await this.proxyRepository.getRandomProxy(
-      ProxyType.GET_CMT,
-      LoadResource.PROXY_CMT,
-    );
-
+  async getUidbyAlolike(uid: string, proxy: ProxyEntity | null) {
     const res = await fetch(
       `https://alolike.vn/api/v1/tools/get-uidv3?link=https%3A%2F%2Fwww.facebook.com%2F${uid}`,
       {
