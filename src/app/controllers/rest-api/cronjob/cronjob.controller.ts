@@ -77,7 +77,7 @@ export class CronjobControler {
     return this.checkProxyBlockUseCase.execute();
   }
 
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  // @Cron(CronExpression.EVERY_5_SECONDS)
   async updateUUIDUser() {
     return this.getUuidUserUseCase.execute();
   }
