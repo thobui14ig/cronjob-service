@@ -234,43 +234,31 @@ export class FacebookService {
   }
 
   async getUuidUserToken(uuid: string): Promise<string | null> {
-    const proxy = await this.proxyRepository.getRandomProxy(
-      ProxyType.GET_CMT,
-      LoadResource.PROXY_CMT,
-    );
-    const token = await this.tokenRepository.getTokenGetInfoActiveFromDb();
-    if (!proxy || !token) {
-      return null;
-    }
-    const httpsAgent = getHttpAgent(proxy);
-    const params = {
-      access_token: token.tokenValue,
-    };
-    const cookies = changeCookiesFb(token.cookie);
-
     try {
-      const response = await firstValueFrom(
-        this.httpService.get(`https://graph.facebook.com/${uuid}`, {
-          httpsAgent,
-          params,
-          headers: {
-            cookie: formatCookies(cookies),
-          },
-        }),
-      );
-      if (response.data.id) {
-        return response.data.id;
+      const response = await fetch(`https://www.facebook.com/${uuid}`, {
+        headers: {
+          accept:
+            'text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+          'accept-language': 'en-US,en;q=0.9',
+          'cache-control': 'max-age=0',
+          dpr: '2',
+          priority: 'u=0, i',
+          'upgrade-insecure-requests': '1',
+          'viewport-width': '727',
+          cookie:
+            'sb=umHDam_NG98nh1sCHnclqEb0; ps_l=1; ps_n=1; oo=v1; m_pixel_ratio=3; locale=en_US; pas=100012345991862%3AnweBKhAnbX%2C61594037636242%3ApqXLofeuXX; wl_cbv=v2%3Bclient_version%3A3389%3Btimestamp%3A1796978296; vpd=v1%3B852x393x3; dpr=2; datr=IJsea5uEcq5zuh6fn3NDbRgh; c_user=61594015520888; fr=1N9w3DNODpsjC3IDA.AWfgU8ZsRmcs-8JO9CH2oZQ-nUbVkBGNFzmAy3NfUKEh_mB-BkE.BrHps5..AAA.0.0.BrHps5.AWeK89G4OJk3REDdBYrcx1cRG5g; xs=27%3AeXLhLwjQ6zBqaQ%3A2%3A1797167927%3A-1%3A-1%3A%3AAc2UsNxhmA1vf4CKsqapWxa0xiP8-IjK9LX2CFEqDg; presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1797168656776%2C%22v%22%3A1%7D; wd=727x778',
+        },
+        body: null,
+        method: 'GET',
+      });
+      const responseData = await response.text();
+      const selectedId = responseData.match(/"selectedID"\s*:\s*"(\d+)"/)?.[1];
+      if (selectedId) {
+        return selectedId;
       }
 
       return null;
     } catch (error) {
-      if (
-        error.response?.data?.error?.code === 190 ||
-        error.response?.data?.error?.code === 459
-      ) {
-        //check point
-        await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
-      }
       this.logger.error({
         message: 'Lấy uid user lỗi',
         response: error.response?.data,

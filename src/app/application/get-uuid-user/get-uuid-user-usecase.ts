@@ -67,25 +67,57 @@ export class GetUuidUserUseCase {
   }
 
   async getUuidUser(uuid: string) {
-    const proxy = await this.proxyRepository.getRandomProxy(
-      ProxyType.GET_PAGE,
-      LoadResource.PROXY_PAGE,
+    const proxy = await this.withTimeout(() =>
+      this.proxyRepository.getRandomProxy(
+        ProxyType.GET_PAGE,
+        LoadResource.PROXY_PAGE,
+      ),
     );
 
-    const uidPublic = await this.facebookService.getUuidUserPublic(uuid, proxy);
+    const uidPublic = await this.withTimeout(() =>
+      this.facebookService.getUuidUserPublic(uuid, proxy),
+    );
     if (uidPublic) return uidPublic;
-    const idTraoDoiSub = await this.getUidTraoDoiSub(uuid, proxy);
+
+    const idTraoDoiSub = await this.withTimeout(() =>
+      this.getUidTraoDoiSub(uuid, proxy),
+    );
     if (idTraoDoiSub) return idTraoDoiSub;
-    const uidPrivate = await this.getUidVnFarm(uuid, proxy);
+    const uidPrivate = await this.withTimeout(() =>
+      this.getUidVnFarm(uuid, proxy),
+    );
 
     if (uidPrivate) return uidPrivate;
-    const id3 = await this.getUid3(uuid, proxy);
+    const id3 = await this.withTimeout(() => this.getUid3(uuid, proxy));
     if (id3) return id3;
-    const idAlolike = await this.getUidbyAlolike(uuid, proxy);
+    const idAlolike = await this.withTimeout(() =>
+      this.getUidbyAlolike(uuid, proxy),
+    );
     if (idAlolike) return idAlolike;
-    // if (uidPrivate) return uidPrivate;
+    const uidToken = await this.withTimeout(() =>
+      this.facebookService.getUuidUserToken(uuid),
+    );
+    if (uidToken) return uidToken;
 
     return null;
+  }
+
+  private withTimeout<T>(operation: () => Promise<T>): Promise<T | null> {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => resolve(null), 5000);
+      Promise.resolve()
+        .then(operation)
+        .then(
+          (result) => {
+            clearTimeout(timer);
+            resolve(result);
+          },
+          (error) => {
+            clearTimeout(timer);
+            reject(error);
+          },
+        );
+    });
   }
 
   async getUidTraoDoiSub(uid: string, proxy: ProxyEntity | null) {
