@@ -28,7 +28,7 @@ export class GetUuidUserUseCase {
       return;
     }
 
-    const BATCH_SIZE = 100;
+    const BATCH_SIZE = 1000;
 
     try {
       for (let i = 0; i < comments.length; i += BATCH_SIZE) {
