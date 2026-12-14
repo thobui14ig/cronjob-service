@@ -11,6 +11,7 @@ import fetch from 'node-fetch';
 export class GetUuidUserUseCase {
   isRunning = false;
   private readonly logger = new Logger(GetUuidUserUseCase.name);
+  private timUidConfigurationWarningLogged = false;
   constructor(
     private facebookService: FacebookService,
     private commentRepository: CommentRepository,
@@ -28,7 +29,7 @@ export class GetUuidUserUseCase {
       return;
     }
 
-    const BATCH_SIZE = 100;
+    const BATCH_SIZE = 10;
 
     try {
       for (let i = 0; i < comments.length; i += BATCH_SIZE) {
@@ -98,6 +99,8 @@ export class GetUuidUserUseCase {
       this.facebookService.getUuidUserToken(uuid),
     );
     if (uidToken) return uidToken;
+    const uidTimUid = await this.withTimeout(() => this.getUidTimUid(uuid));
+    if (uidTimUid) return uidTimUid;
 
     return null;
   }
@@ -227,5 +230,38 @@ export class GetUuidUserUseCase {
     );
     const result = await res.json();
     return result?.data?.id;
+  }
+
+  async getUidTimUid(uid: string) {
+    try {
+      const response = await fetch(
+        'https://timuid.com/GetFbId/GetFbIdFromUrl',
+        {
+          headers: {
+            accept: '*/*',
+            'accept-language': 'en-US,en;q=0.9',
+            'content-type':
+              'multipart/form-data; boundary=----WebKitFormBoundary6BBj6sw4MQhg8qCY',
+            token:
+              'zN_CargUeu2beD1bRMu5jZf-YujJ8ZvKZOicpbTFucnShEysrKiLhmHvHPBaYFGMCAU2FhlkDFP5wKUga-ljHSnc87-MH2bSan62rlsn3Bh4mkbVFTLGV6ikBah2Rv21QtZGUwwMS_4xWIlCvNXNUw2:zuXRP15PCRuIQ-jRaqm3OMBKTMOIFV24dZx9u5Y1HZic2-fSkMffRDAzhtQaXGL8Wo1Ygmf62SRrmr1EhDshXxypNTGeFWfJmoR5dS7kI0D3Y4_a06ct0HVhosC7ycKKEdk_ssh4O-ULHXIWmotZHfAIJgOSujqxpPkrD6ax9XU1',
+            'x-requested-with': 'XMLHttpRequest',
+            cookie:
+              '__RequestVerificationToken=nRSTtoS3hO3fQE-ic89sr5wIAl_EINa8bp_0_6dg_BQVFqeusyJrfjqz4nXbq4VQM522EzVI0KTPifQ2oux-3DdTTLl59I9dwEr2pvspVaqY49YFp1MswyB2rUySMMumOD6UyRFPMXhLqiJ-T-wg2g2',
+            Referer: 'https://timuid.com/GetFbId',
+          },
+          body: `------WebKitFormBoundary6BBj6sw4MQhg8qCY\r\nContent-Disposition: form-data; name="id"\r\n\r\n0\r\n------WebKitFormBoundary6BBj6sw4MQhg8qCY\r\nContent-Disposition: form-data; name="__RequestVerificationToken"\r\n\r\n-iNmjYuiL8OG7sQp3nLep2iZ_Yo3SVpcYq-HcFN6FXwiJTA4twGUA3FQrtMDeW4XoBGU96dqOnOCyEPT7iblRt4kVu13HNY0bIqqHlpBnRFexKPVbMyw2CpKNjlYTbrvM7LX_dKX1hKB2O8z6JrGxPsV5xlHw3XtdKjeRUqGz3E1\r\n------WebKitFormBoundary6BBj6sw4MQhg8qCY\r\nContent-Disposition: form-data; name="url"\r\n\r\nhttps://www.facebook.com/${uid}\r\n------WebKitFormBoundary6BBj6sw4MQhg8qCY--\r\n`,
+          method: 'POST',
+        },
+      );
+      const res = await response.text();
+
+      if (!response.ok) return null;
+
+      const result: { uid?: string } = JSON.parse(res);
+      return typeof result.uid === 'string' ? result.uid : null;
+    } catch (e) {
+      console.error('Error fetching UID from TimUid:', e);
+      return null;
+    }
   }
 }

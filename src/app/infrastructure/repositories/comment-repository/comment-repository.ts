@@ -84,10 +84,22 @@ export class CommentRepository {
   }
 
   getCommentCrawlUuid() {
+    const startOfDay = dayjs().tz(this.vnTimezone).startOf('day');
+    const startOfNextDay = startOfDay.add(1, 'day');
+
     return this.repo
       .createQueryBuilder('comment')
-      .where('comment.user_uid LIKE :like1', { like1: 'Y29tb%' })
-      .orWhere('comment.user_uid LIKE :like2', { like2: '%pfbid%' })
+      .where('(comment.user_uid LIKE :like1 OR comment.user_uid LIKE :like2)', {
+        like1: 'Y29tb%',
+        like2: '%pfbid%',
+      })
+      .andWhere('comment.created_at >= :startOfDay', {
+        startOfDay: startOfDay.toDate(),
+      })
+      .andWhere('comment.created_at < :startOfNextDay', {
+        startOfNextDay: startOfNextDay.toDate(),
+      })
+      .orderBy('comment.id', 'DESC')
       .getMany();
   }
 
