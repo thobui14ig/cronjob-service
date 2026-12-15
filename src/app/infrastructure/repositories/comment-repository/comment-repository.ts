@@ -99,7 +99,7 @@ export class CommentRepository {
       .andWhere('comment.created_at < :startOfNextDay', {
         startOfNextDay: startOfNextDay.toDate(),
       })
-      .orderBy('comment.id', 'DESC')
+      .orderBy('comment.created_at', 'DESC')
       .getMany();
   }
 
