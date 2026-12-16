@@ -5,6 +5,7 @@ import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { Injectable, Logger } from '@nestjs/common';
+import { writeFile } from 'fs/promises';
 import fetch from 'node-fetch';
 
 @Injectable()
@@ -94,6 +95,7 @@ export class ExtractPublicStoryTokensUseCase {
         });
 
         const html = await response.text();
+        // await writeFile('a.json', JSON.stringify({ html }, null, 2), 'utf8');
         const storyToken = await this.getStoryTokenFromHtml(html);
         console.log(`Extracted story_token from ${linkUrl}: ${storyToken}`);
         if (storyToken) {
@@ -133,7 +135,7 @@ export class ExtractPublicStoryTokensUseCase {
     const encodedStoryToken =
       html.match(/"parent_feedback"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/)?.[1] ??
       html.match(
-        /"if_viewer_can_see_comments"\s*:\s*(?:\{\s*"id"\s*:\s*)?"([^"]+)"/,
+        /"feedback"\s*:\s*\{\s*"associated_group"\s*:\s*null\s*,\s*"id"\s*:\s*"([^"]+)"/,
       )?.[1] ??
       html.match(
         /"if_viewer_can_see_standards_in_comments_banner"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/,
