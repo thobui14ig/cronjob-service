@@ -1,6 +1,6 @@
 import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
 import { ExtractPublicStoryTokensUseCase } from '@application/extract-public-story-tokens/extract-public-story-tokens-usecase';
-import { delay, getHttpAgent, getRandomDelay } from '@common/utils/helper';
+import { delay, getHttpAgentV1, getRandomDelay } from '@common/utils/helper';
 import { LinkStatus } from '@domain/entities/links.entity';
 import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
@@ -27,8 +27,8 @@ export class SyncPostFromPageUseCase {
   async execute() {
     const users = await this.connection.query(`
         select u.id, u.plan_id as "planId", count(l.id) as "totalLink", u.total_link as "maxLink" from users u
-        left join links l  on u.id = l.user_id
-        where u.is_active = true and (u."level" = 0 or u."level" = 3) and u.plan_id is not null and  u.plan_id != 0
+        left join links l  on u.id = l.user_id 
+        where u.is_active = true and (u."level" = 0 or u."level" = 3) and u.plan_id is not null and  u.plan_id != 0 
         group by u.id
     `);
 
@@ -49,7 +49,7 @@ export class SyncPostFromPageUseCase {
           p.username 
         FROM page p
         join users u on u.id = p.user_id and u.is_active = true
-        where p.is_active = true and u.id = ANY($1) and p.username is not null
+        where p.is_active = true and u.id = ANY($1) and p.username is not null 
       `,
       [usersValid],
     );
@@ -91,7 +91,7 @@ export class SyncPostFromPageUseCase {
           ProxyType.GET_PAGE,
           LoadResource.PROXY_PAGE,
         );
-        const httpsAgent = getHttpAgent(proxy);
+        const httpsAgent = getHttpAgentV1();
         const isAllDigits = /^\d+$/.test(pageUsername);
         const url = isAllDigits
           ? `https://www.facebook.com/profile.php?id=${pageUsername}#`
@@ -100,40 +100,27 @@ export class SyncPostFromPageUseCase {
         const controller = new AbortController();
         timer = setTimeout(() => controller.abort(), 30_000);
         const res = await fetch(url, {
-          agent: httpsAgent,
           signal: controller.signal,
+          agent: httpsAgent,
+
           headers: {
             accept:
-              'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+              'text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
             'accept-language': 'en-US,en;q=0.9',
             'cache-control': 'max-age=0',
             dpr: '2',
             priority: 'u=0, i',
-            'sec-ch-prefers-color-scheme': 'light',
-            'sec-ch-ua':
-              '"Not:A-Brand";v="99", "Google Chrome";v="145", "Chromium";v="145"',
-            'sec-ch-ua-full-version-list':
-              '"Not:A-Brand";v="99.0.0.0", "Google Chrome";v="145.0.7632.160", "Chromium";v="145.0.7632.160"',
-            'sec-ch-ua-mobile': '?0',
-            'sec-ch-ua-model': '""',
-            'sec-ch-ua-platform': '"macOS"',
-            'sec-ch-ua-platform-version': '"26.0.1"',
-            'sec-fetch-dest': 'document',
-            'sec-fetch-mode': 'navigate',
-            'sec-fetch-site': 'same-origin',
-            'sec-fetch-user': '?1',
             'upgrade-insecure-requests': '1',
-            'viewport-width': '806',
+            'viewport-width': '727',
+            cookie:
+              'sb=umHDam_NG98nh1sCHnclqEb0; ps_l=1; ps_n=1; oo=v1; m_pixel_ratio=3; locale=en_US; pas=100012345991862%3AnweBKhAnbX%2C61594037636242%3ApqXLofeuXX; wl_cbv=v2%3Bclient_version%3A3389%3Btimestamp%3A1796978296; vpd=v1%3B852x393x3; dpr=2; datr=IJsea5uEcq5zuh6fn3NDbRgh; fr=1HNOoLjpXuUWPWj7d.AWcWk-BwtT4F3moAyO71IIfAamG-kuiYnJiaqoqxU0TSmGOxNy8.BrH0ST..AAA.0.0.BrIN2y.AWe4Qo9MsyOScifTUlSIlHBjo4I; wd=727x778',
           },
           body: null,
           method: 'GET',
-          // timeout: 4000,
-          // signal: controller.signal,
         });
         const result = await res.text();
         // const lines = result.trim().split('\n');
         // const dataJson = JSON.parse(lines[0]);
-        // await writeFile('a.json', JSON.stringify(result, null, 2), 'utf8');
         const liveId = this.extractAssociatedVideoId(result);
         console.log('page', pageUsername, 'userId', userId, 'liveId', liveId);
 
