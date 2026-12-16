@@ -1,5 +1,7 @@
-import { delay, getHttpAgentV1, getRandomDelay } from '@common/utils/helper';
+import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
+import { delay, getHttpAgent, getRandomDelay } from '@common/utils/helper';
 import { LinkStatus } from '@domain/entities/links.entity';
+import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { Injectable, Logger } from '@nestjs/common';
@@ -98,11 +100,11 @@ export class SyncPostFromPageUseCase {
     while (this.pageIdsRunning.includes(pageId)) {
       let timer: NodeJS.Timeout;
       try {
-        // const proxy = await this.proxyRepository.getRandomProxy(
-        //   ProxyType.GET_PAGE,
-        //   LoadResource.PROXY_PAGE,
-        // );
-        const httpsAgent = getHttpAgentV1();
+        const proxy = await this.proxyRepository.getRandomProxy(
+          ProxyType.GET_PAGE,
+          LoadResource.PROXY_PAGE,
+        );
+        const httpsAgent = getHttpAgent(proxy);
         const isAllDigits = /^\d+$/.test(pageUsername);
         const url = isAllDigits
           ? `https://www.facebook.com/profile.php?id=${pageUsername}#`
