@@ -1,8 +1,5 @@
-import { LoadResource } from '@application/auto-load-resource/auto-load-resource-usecase.i';
-import { ExtractPublicStoryTokensUseCase } from '@application/extract-public-story-tokens/extract-public-story-tokens-usecase';
 import { delay, getHttpAgentV1, getRandomDelay } from '@common/utils/helper';
 import { LinkStatus } from '@domain/entities/links.entity';
-import { ProxyType } from '@domain/entities/proxy.entity';
 import { LinkRepository } from '@infrastructure/repositories/link-repository';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { Injectable, Logger } from '@nestjs/common';
@@ -16,11 +13,11 @@ dayjs.extend(utc);
 @Injectable()
 export class SyncPostFromPageUseCase {
   pageIdsRunning: string[] = [];
+  private pageUserIds = new Map<string, number[]>();
   private readonly logger = new Logger(SyncPostFromPageUseCase.name);
   constructor(
     private readonly linkRepository: LinkRepository,
     private readonly proxyRepository: ProxyRepository,
-    private readonly extractPublicStoryTokensUseCase: ExtractPublicStoryTokensUseCase,
     private connection: DataSource,
   ) {}
 
@@ -61,36 +58,50 @@ export class SyncPostFromPageUseCase {
     //     username: '100063482233256',
     //   },
     // ];
-    const allPageStart = res.map((item) => `${item.pageId}:${item.userId}`);
-    if ((allPageStart as any[]).length === 0) {
+    const pages = new Map<string, { username: string; userIds: number[] }>();
+    for (const item of res) {
+      const page = pages.get(item.pageId);
+      if (page) {
+        page.userIds.push(item.userId);
+      } else {
+        pages.set(item.pageId, {
+          username: item.username,
+          userIds: [item.userId],
+        });
+      }
+    }
+
+    const allPageStart = [...pages.keys()];
+    if (allPageStart.length === 0) {
+      this.pageUserIds.clear();
       return (this.pageIdsRunning = []);
     }
 
+    this.pageUserIds = new Map(
+      [...pages].map(([pageId, page]) => [pageId, page.userIds]),
+    );
     const pageIdsRunning = new Set(this.pageIdsRunning);
-    const groupIdsShouldStart = allPageStart.filter(
+    const pageIdsShouldStart = allPageStart.filter(
       (item) => !pageIdsRunning.has(item),
     );
     this.pageIdsRunning = allPageStart;
 
-    const postHandle = res
-      .filter((page) => {
-        const key = `${page.pageId}:${page.userId}`;
-        return groupIdsShouldStart.includes(key);
-      })
-      .map((page) => this.crawl(page.username, page.pageId, page.userId));
+    const postHandle = pageIdsShouldStart.map((pageId) => {
+      const page = pages.get(pageId);
+      return this.crawl(page.username, pageId);
+    });
 
     return Promise.all(postHandle);
   }
 
-  async crawl(pageUsername: string, pageId: string, userId: number) {
-    const key = `${pageId}:${userId}`;
-    while (this.pageIdsRunning.includes(key)) {
+  async crawl(pageUsername: string, pageId: string) {
+    while (this.pageIdsRunning.includes(pageId)) {
       let timer: NodeJS.Timeout;
       try {
-        const proxy = await this.proxyRepository.getRandomProxy(
-          ProxyType.GET_PAGE,
-          LoadResource.PROXY_PAGE,
-        );
+        // const proxy = await this.proxyRepository.getRandomProxy(
+        //   ProxyType.GET_PAGE,
+        //   LoadResource.PROXY_PAGE,
+        // );
         const httpsAgent = getHttpAgentV1();
         const isAllDigits = /^\d+$/.test(pageUsername);
         const url = isAllDigits
@@ -122,16 +133,17 @@ export class SyncPostFromPageUseCase {
         // const lines = result.trim().split('\n');
         // const dataJson = JSON.parse(lines[0]);
         const liveId = this.extractAssociatedVideoId(result);
-        console.log('page', pageUsername, 'userId', userId, 'liveId', liveId);
+        const userIds = this.pageUserIds.get(pageId) ?? [];
+        console.log('page', pageUsername, 'userIds', userIds, 'liveId', liveId);
 
-        if (liveId) {
+        if (liveId && userIds.length > 0) {
           const link = {
             content: '',
             url: `https://www.facebook.com/${pageUsername}/videos/${liveId}`,
             pageName: '',
             pageId,
           };
-          await this.insertLinks([link], userId, pageId);
+          await this.insertLinks([link], userIds);
         }
       } catch (error) {
       } finally {
@@ -189,12 +201,11 @@ export class SyncPostFromPageUseCase {
       pageName: string;
       pageId: string;
     }[],
-    userId: number,
-    pageId: string,
+    userIds: number[],
   ) {
     try {
-      const links = posts.map((item) => {
-        return {
+      const links = posts.flatMap((item) =>
+        [...new Set(userIds)].map((userId) => ({
           linkUrl: item.url,
           linkName: item.pageName,
           content: item.content,
@@ -206,11 +217,9 @@ export class SyncPostFromPageUseCase {
           isLinkGroup: false,
           // process: true,
           pageId: item.pageId,
-        };
-      });
-      const now = dayjs().utc().format('YYYY-MM-DD HH:mm:ss');
+        })),
+      );
 
-      await this.updateLastRunTimePage(pageId, now);
       return await this.linkRepository.save(links);
     } catch (error) {}
   }
